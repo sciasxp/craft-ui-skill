@@ -7,7 +7,8 @@
 # Env:     SCAN_EXCLUDE="a:b"              extra path substrings to skip
 # Output:  TSV, header first: kind origin name value uses files where (references/identity.md § The inventory).
 #          origin: token (a colorset of an asset catalog, a `static let` Color, Font or CGFloat whose name says
-#          radius or spacing, named `Type.name`), system (text styles, semantic colors and hues, weights, SF Symbols,
+#          radius or spacing, named `Type.name`, also when it names a system value; a View extension that sets
+#          a font, named `name()`), system (text styles, semantic colors and hues, weights, SF Symbols,
 #          animation presets, .padding() with no value), literal (a raw value outside a token definition: a
 #          deviation). Then one `#` summary line per kind.
 # Masked:  #Preview blocks and PreviewProvider types.
@@ -81,8 +82,12 @@ for my $file (@swift) {
     for my $i (0 .. $#l) {
         my ($l, $n) = ($l[$i], $i + 1);
         $type = $1 if $l =~ /^\s*(?:(?:public|internal|private|fileprivate)\s+)?(?:enum|struct|extension|class)\s+(\w+)/;
+        # A text style as a View modifier: func readerBody() -> some View { font(.body) }
+        if ($l =~ /\bfunc\s+(\w+)\(\)\s*->\s*some\s+View\s*\{\s*(?:self\.)?font\(\s*(?:Font)?(\.[^{}]*?)\)\s*\}/) {
+            def("$1()", "size", $2, $file, $n, qr/\.\Q$1\E\(\)/); next;
+        }
         next unless $l =~ /\bstatic\s+(?:let|var)\s+(\w+)\s*(?::\s*(\w+)\s*)?(?:=|\{)\s*(.*)$/;
-        my ($name, $rhs) = ($1, $3);
+        my ($name, $t, $rhs) = ($1, $2 // "", $3);
         my $full = "$type.$name";
         my $re = $type =~ /^(?:Color|Font|ShapeStyle|CGFloat|Double)$/ ? qr/(?:\b\Q$type\E|(?<![\w"]))\.\Q$name\E\b/ : qr/\b\Q$type\E\.\Q$name\E\b/;
         if ($rhs =~ /Color\(\s*red:\s*([\d.]+)\s*,\s*green:\s*([\d.]+)\s*,\s*blue:\s*([\d.]+)/) { def($full, "color", rgb($1, $2, $3), $file, $n, $re) }
@@ -93,6 +98,9 @@ for my $file (@swift) {
             def($full, "font", $family, $file, $n, $re); def($full, "size", num($size) . "pt", $file, $n, $re) if defined $size;
         }
         elsif ($rhs =~ /(?:Font)?\.system\(\s*size:\s*([\d.]+)/) { def($full, "size", num($1) . "pt", $file, $n, $re) }
+        elsif ($t =~ /^(?:Color|Font)$/ && $rhs =~ /^(?:Color|Font)?(\.\w+(?:\.\w+(?:\([^)]*\))?)*)/) {   # a role over a system value
+            def($full, $t eq "Color" ? "color" : "size", $1, $file, $n, $re);
+        }
         elsif ($rhs =~ /^([\d.]+)\s*$/) {
             my $v = num($1) . "pt";
             if    ("$type.$name" =~ /radius|corner|round/i) { def($full, "radius", $v, $file, $n, $re) }

@@ -18,6 +18,8 @@ struct LibraryView: View {
             Text("x").animation(.easeInOut(duration: 0.3), value: 1).animation(.snappy, value: 2).foregroundStyle(Color.accentColor)
             // expect next: font literal Avenir and size literal 15pt; a use of Spacing.gutter
             Text("y").font(.custom("Avenir", size: 15)).padding(Spacing.gutter)
+            // expect next: uses of Palette.error and readerBody()
+            Text("z").foregroundStyle(Palette.error).readerBody()
         }
         .navigationTitle("Library")
     }

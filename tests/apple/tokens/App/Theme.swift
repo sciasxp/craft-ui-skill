@@ -12,6 +12,15 @@ extension Font {
 enum Radius {
     static let card: CGFloat = 12
 }
+// expect: color tokens Palette.error .red (1 use) and Palette.muted .primary.opacity(0.65) (0 uses): roles over system values
+enum Palette {
+    static let error: Color = .red
+    static let muted: Color = .primary.opacity(0.65)
+}
+// expect: size token readerBody() .body (1 use), a text style set through a View extension
+extension View {
+    func readerBody() -> some View { font(.body) }
+}
 enum Spacing {
     static let gutter: CGFloat = 16
     static let tight = 8.0
