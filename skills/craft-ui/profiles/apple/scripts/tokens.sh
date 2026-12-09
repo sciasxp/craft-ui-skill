@@ -11,6 +11,8 @@
 #          a font, named `name()`), system (text styles, semantic colors and hues, weights, SF Symbols,
 #          animation presets, .padding() with no value), literal (a raw value outside a token definition: a
 #          deviation). Then one `#` summary line per kind.
+#          The AccentColor colorset tints every control, link and selection with no reference in code: its row
+#          says so in `where` ("... (global tint)"), and its `uses` count only the explicit Color.accentColor.
 # Masked:  #Preview blocks and PreviewProvider types.
 # Skipped: .build, DerivedData, Pods, Carthage, *Tests/ and *UITests/ folders.
 set -euo pipefail
@@ -57,6 +59,7 @@ for my $file (@files) {
             next unless keys %c == 3;
             def($name, "color", rgb(@c{qw(red green blue)}), $file, 1, qr/\bColor\(\s*"\Q$name\E"|(?:\bColor|(?<![\w"]))\.\Q${\ lcfirst $name}\E\b/);
         }
+        $def{"color\tAccentColor"}{tint} = 1 if $name eq "AccentColor" && $def{"color\tAccentColor"};   # tints every control unreferenced
         next;
     }
     my ($in, $depth, $opened) = (0, 0, 0);
@@ -110,7 +113,7 @@ for my $file (@swift) {
 }
 for my $d (values %def) {
     my $key = join "\t", $d->{kind}, "token", $d->{name}, join(" / ", @{ $d->{values} });
-    $row{$key} = { uses => 0, files => {}, where => $d->{where} };
+    $row{$key} = { uses => 0, files => {}, where => $d->{where} . ($d->{tint} ? " (global tint)" : "") };
     for my $file (@swift) {
         my $n = 0;
         for my $i (0 .. $#{ $lines{$file} }) {

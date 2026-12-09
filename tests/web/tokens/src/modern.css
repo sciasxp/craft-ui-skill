@@ -1,0 +1,4 @@
+/* Space-separated color functions keep their separators.
+   expect: color literals rgb(0,0,0/0.5) (2 uses: the modern and the legacy form) and rgb(10,20,30) */
+.veil { background: rgb(0 0 0 / 0.5); }
+.veil-legacy { background: rgb(0,0,0 / 0.5); color: rgb(10, 20, 30); }

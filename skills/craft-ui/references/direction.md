@@ -26,7 +26,7 @@ Let the content build the structure: what the user must see, understand and do, 
 ## 4. New world only
 
 1. Picture the app this prompt gets without trying, then its obvious twist. Neither ships. The profile's `## Direction` describes that app on each of its platforms.
-2. Sketch three directions as far apart as you can make them, two lines each: the idea (true of this app and no other) and how it looks (ground, ink, accent, type). Present them and let the user choose. Build the one a design lead would fight for, never the safest.
+2. Sketch three directions as far apart as you can make them, two lines each: the idea (true of this app and no other) and how it looks (ground, ink, accent, type). Present them and let the user choose. Build the one a design lead would fight for, never the safest. The `identity` verb proposes two, not three (IDENTITY.md step 4b, as its plan decided), one of them recommended.
 3. Pick light, dark or both from the use scene (who, where, what ambient light), not from the category.
 4. Type and color: the profile's `## Direction` names the platform's UI face and defaults. The platform face carries the UI; a brand face may own display moments only. One accent with a job (interactive and selected states), a neutral ground with a second, slightly shifted neutral for grouped layers.
 5. Record the world in `DESIGN.md` (tokens, the idea, what it refuses) so the next screen extends it instead of reinventing it.

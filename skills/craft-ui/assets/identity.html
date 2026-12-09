@@ -74,6 +74,36 @@
   .m-tabs { margin-top: auto; display: flex; justify-content: space-around; padding: 10px 0 26px; border-top: 1px solid var(--m-line); font-size: 12px; color: var(--m-ink-2); }
   .m-tabs .on { color: var(--m-accent); font-weight: 700; }
 
+  /* Mock kit, on the --m-* tokens only (each snippet is the whole markup; drop the parts a screen lacks):
+     Navigation bar, inline title:  <div class="m-nav"><span class="m-back">‹ Library</span><span class="m-nav-title">Chapter 12</span><span class="m-actions"><span>Aa</span><span>Share</span></span></div>
+       (a root screen has no back: keep an empty <span></span> in its place so the title stays centred)
+     Search field:                  <div class="m-search">Search habits</div>
+     Section header:                <p class="m-section">Open</p>   (then an .m-list)
+     Two-level row:                 <div class="m-row"><span class="m-lines"><span>Read 20 pages</span><span class="m-l2">12-day streak</span></span><span>Done</span></div>
+     Toggle (on, off):              <span class="m-toggle on" role="img" aria-label="On"></span>   <span class="m-toggle" role="img" aria-label="Off"></span>
+                                    (the trailing element of an .m-row; it replaces the trailing text)
+     Bottom bar, actions:           <div class="m-bottom"><span>Previous</span><span>Contents</span><span>Next</span></div>
+       (the tab bar is .m-tabs above; a screen has one or the other)
+     Floating capsule:              <div class="m-capsule">Add habit</div>   (a direct child of .mock; it floats above the bottom bar) */
+  .m-nav { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; padding: 48px 16px 8px; color: var(--m-accent); }
+  .m-nav-title { color: var(--m-ink); font-weight: 600; font-size: 17px; text-align: center; }
+  .m-back { justify-self: start; white-space: nowrap; }
+  .m-actions { justify-self: end; display: flex; gap: 16px; white-space: nowrap; }
+  .m-search { margin: 8px 16px; padding: 9px 12px; border-radius: var(--m-radius); background: var(--m-surface); border: 1px solid var(--m-line); color: var(--m-ink-2); }
+  .m-search::before { content: "⌕ "; }
+  .m-section { margin: 20px 20px 0; font-size: 13px; font-weight: 600; color: var(--m-ink-2); }
+  .m-section + .m-list { margin-top: 6px; }
+  .m-row { align-items: center; }
+  .m-lines { display: grid; gap: 2px; }
+  .m-row .m-lines span { color: var(--m-ink); }
+  .m-row .m-lines .m-l2 { color: var(--m-ink-2); font-size: 13px; }
+  .m-toggle { flex: none; position: relative; width: 44px; height: 26px; border-radius: 13px; background: var(--m-line); }
+  .m-toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--m-ink-2); box-shadow: 0 1px 2px rgb(0 0 0 / .25); }
+  .m-toggle.on { background: var(--m-accent); }
+  .m-toggle.on::after { left: 21px; background: var(--m-on-accent); }
+  .m-bottom { margin-top: auto; display: flex; justify-content: space-between; padding: 12px 20px 26px; border-top: 1px solid var(--m-line); background: var(--m-surface); color: var(--m-accent); }
+  .m-capsule { position: absolute; left: 50%; bottom: 84px; transform: translateX(-50%); white-space: nowrap; padding: 12px 22px; border-radius: 999px; font-weight: 600; background: var(--m-accent); color: var(--m-on-accent); box-shadow: 0 4px 12px rgb(0 0 0 / .2); }
+
   .dir-a { --m-bg: #fffdf8; --m-surface: #f4efe6; --m-ink: #1f1b16; --m-ink-2: #5c544a; --m-accent: #b4441c; --m-on-accent: #ffffff; --m-line: #e2d9cb; --m-radius: 10px; --m-font: ui-serif, Georgia, serif; }
   [data-theme=dark] .dir-a { --m-bg: #1a1714; --m-surface: #26221d; --m-ink: #f2ece3; --m-ink-2: #b9afa2; --m-accent: #f08a5d; --m-on-accent: #1a1714; --m-line: #3a342d; }
   .dir-b { --m-bg: #f7f9fa; --m-surface: #ffffff; --m-ink: #0f1720; --m-ink-2: #4a5563; --m-accent: #1f5fd1; --m-on-accent: #ffffff; --m-line: #dde3ea; --m-radius: 4px; --m-font: system-ui, sans-serif; }
@@ -216,9 +246,10 @@
         <li><span class="pair" style="--fg:#ffffff;--pb:#1f5fd1" data-fg="#ffffff" data-bg="#1f5fd1" data-min="4.5">Aa</span>button label on accent, light: 5.8:1</li>
       </ul>
       <div class="device"><div class="mock dir-b">
-        <div class="m-bar"><p class="m-title">Today</p><p class="m-sub">3 of 5 · streak 12</p></div>
-        <div class="m-list"><div class="m-row"><span>Read 20 pages</span><span>Done</span></div><div class="m-row"><span>Walk 30 minutes</span><span>Done</span></div><div class="m-row"><span>Stretch</span><span>Open</span></div></div>
-        <div class="m-btn">Add habit</div>
+        <div class="m-nav"><span></span><span class="m-nav-title">Today</span><span class="m-actions"><span>Edit</span></span></div>
+        <p class="m-section">3 of 5 · streak 12</p>
+        <div class="m-list"><div class="m-row"><span class="m-lines"><span>Read 20 pages</span><span class="m-l2">12-day streak</span></span><span class="m-toggle on" role="img" aria-label="Done"></span></div><div class="m-row"><span class="m-lines"><span>Walk 30 minutes</span><span class="m-l2">4-day streak</span></span><span class="m-toggle on" role="img" aria-label="Done"></span></div><div class="m-row"><span class="m-lines"><span>Stretch</span><span class="m-l2">no streak</span></span><span class="m-toggle" role="img" aria-label="Open"></span></div></div>
+        <div class="m-capsule">Add habit</div>
         <div class="m-tabs"><span class="on">Today</span><span>History</span><span>Settings</span></div>
         <span class="mock-label">Mock, not a render</span>
       </div></div>

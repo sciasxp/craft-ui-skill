@@ -1,9 +1,11 @@
 kind	origin	name	value	uses	files	where
-color	token	Teal40	#0b7285	2	1	./app/src/main/java/ui/theme/Color.kt:3
-color	token	Teal80	#66d9e8	1	1	./app/src/main/java/ui/theme/Color.kt:4
+color	token	Teal40	#0b7285	2	1	./app/src/main/java/ui/theme/Color.kt:4
+color	token	Teal80	#66d9e8	1	1	./app/src/main/java/ui/theme/Color.kt:5
 color	token	scheme.primary	Teal40 / Teal80	1	1	./app/src/main/java/ui/theme/Theme.kt:5
 color	token	surface_tint	#e3fafc / #0b3d45	1	1	./app/src/main/res/values/colors.xml:3
-color	token	Scrim	#00000080	0	0	./app/src/main/java/ui/theme/Color.kt:5
+color	token	Error	Color.Red	0	0	./app/src/main/java/ui/theme/Color.kt:7
+color	token	Scrim	#00000080	0	0	./app/src/main/java/ui/theme/Color.kt:6
+color	token	Veil	Color.Black.copy(alpha = 0.4f)	0	0	./app/src/main/java/ui/theme/Color.kt:8
 color	token	scheme.background	Teal40	0	0	./app/src/main/java/ui/theme/Theme.kt:6
 color	literal	-	#777777	1	1	./app/src/main/java/ui/Home.kt:14
 color	literal	-	Color.Red	1	1	./app/src/main/java/ui/Home.kt:22
@@ -31,7 +33,7 @@ motion	literal	-	300ms	1	1	./app/src/main/java/ui/Home.kt:22
 screen	system	HomeScreen	-	1	1	./app/src/main/java/ui/Home.kt:4
 screen	system	Settings	-	1	1	./app/src/main/java/ui/Home.kt:7
 screen	system	home	-	1	1	./app/src/main/java/ui/Home.kt:6
-# color: 6 token (5 uses), 0 system (0 uses), 2 literal (2 uses); literal share 29%
+# color: 8 token (5 uses), 0 system (0 uses), 2 literal (2 uses); literal share 29%
 # font: 1 token (1 use), 0 system (0 uses), 0 literal (0 uses); literal share 0%
 # size: 2 token (1 use), 0 system (0 uses), 1 literal (1 use); literal share 50%
 # weight: 2 token (1 use), 0 system (0 uses), 1 literal (1 use); literal share 50%

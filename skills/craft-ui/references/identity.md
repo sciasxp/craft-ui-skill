@@ -14,7 +14,7 @@ The axes, the statuses and the evidence rules of the `identity` verb ([IDENTITY.
 | `value` | the normalized value (`#1a73e8`, `16px`, `semibold`, `12dp`, `ease-out 200ms`); for a token the defined value, `-` when it is not a literal |
 | `uses` | references in the scanned sources (for a token: uses of its name; for a `screen`: 1) |
 | `files` | distinct files with a use |
-| `where` | `file:line` of the definition (token) or of the first use |
+| `where` | `file:line` of the definition (token) or of the first use; a token the platform applies without a reference in code adds a note (`(global tint)`: the apple `AccentColor`), and its `uses` undercount it |
 
 Lines starting with `#` close the output: one count per kind and origin (`# color: 6 token, 3 system, 14 literal (9 distinct)`). The numbers of the verdict come from these rows; recount nothing by hand.
 
@@ -35,8 +35,8 @@ Lines starting with `#` close the output: one count per kind and origin (`# colo
 
 Each axis gets one status, with its numbers:
 
-- **defined**: tokens or a written rule (`DESIGN.md`, a theme) name the values, and at least 80% of the uses go through them (tokens plus system). "24 color uses, 22 through 6 tokens".
-- **implicit**: nothing is named, but the literals converge on the role counts above: "3 radii, 12 px on 41 of 50 uses".
+- **defined**: tokens or a written rule (`DESIGN.md`, a theme) name the values, and at least 80% of the uses go through them. Count only `token` rows, the project's own definitions: `system` uses are the platform's choice, not the app's, and never lift an axis to defined. "24 color uses, 22 through 6 tokens".
+- **implicit**: nothing is named, but the uses converge on the role counts above: literals ("3 radii, 12 px on 41 of 50 uses"), or system values carrying most of the uses with an accent of the app's own ("31 of 40 color uses on system roles, one literal accent #b4441c on 9"). System values with no accent of the app's own are **absent**, not implicit.
 - **drifting**: values exist, named or not, and the uses scatter beyond the role counts or past 20% literals: "14 grays for 5 neutral roles", "9 radii".
 - **absent**: nothing was chosen: platform defaults throughout with no accent of its own, or no value dominates. The app the profile's `## Direction` says a prompt gets without trying matches here.
 - **not verified**: the evidence could not be taken (a screen not reachable, no `motion` shot); say what was missing. Never guess a status.
@@ -47,7 +47,7 @@ Voice, structure and signature have no rows: their status comes from the strings
 
 The status of **palette** and **typography** decides it:
 
-- Either one is **defined** or **implicit**: the app has an identity. **Consolidate** (IDENTITY.md step 4a): keep it, and close every drifting axis onto the values it already uses most (14 grays onto 5 roles, 9 radii onto 3). Inventing a new world here is the failure ("Project truth wins").
+- Either one is **defined** or **implicit**: the app has an identity. **Consolidate** (IDENTITY.md step 4a): keep it, and close every drifting axis onto the values it already uses most (14 grays onto 5 roles, 9 radii onto 3), unless that value fails a Floor gate: a candidate below F5 contrast loses to a passing one, whatever the counts (`.secondary`, 16 uses at ≈3.4:1, gives way to `Palette.secondaryText`, 5 uses at 7.0:1). Inventing a new world here is the failure ("Project truth wins").
 - Both **absent** or **drifting**, or the user asked for a redesign: **propose** two directions (step 4b), one recommended.
 
 ## Evidence rules
@@ -63,4 +63,4 @@ One row per change on a screen: **what changes** (from and to, in tokens: `#7c7c
 
 ## Migration plan
 
-Ordered so the app never ships half a palette: 1. define the missing tokens beside the old values; 2. swap uses, the most used value first, one kind at a time (color, then type, then shape); 3. remove the old values when their `uses` reach zero (rerun `tokens.sh`); 4. the screens in the order they gain most. Each step names the screens it changes.
+Ordered so the app never ships half a palette: 1. define the missing tokens beside the old values; 2. swap uses, the most used value first, one kind at a time (color, then type, then shape); 3. remove the old values when their `uses` reach zero (rerun `tokens.sh`), except a `(global tint)` row, which is in use while it exists; 4. the screens in the order they gain most. Each step names the screens it changes.

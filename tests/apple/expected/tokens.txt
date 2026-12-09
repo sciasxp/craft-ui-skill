@@ -1,6 +1,6 @@
 kind	origin	name	value	uses	files	where
 color	token	Brand	#0b7285 / #66d9e8	2	1	./App/Assets.xcassets/Brand.colorset/Contents.json:1
-color	token	AccentColor	#3b5bdb	1	1	./App/Assets.xcassets/AccentColor.colorset/Contents.json:1
+color	token	AccentColor	#3b5bdb	1	1	./App/Assets.xcassets/AccentColor.colorset/Contents.json:1 (global tint)
 color	token	Color.ink	#1a1a1a	1	1	./App/Theme.swift:7
 color	token	Palette.error	.red	1	1	./App/Theme.swift:17
 color	token	Palette.muted	.primary.opacity(0.65)	0	0	./App/Theme.swift:18

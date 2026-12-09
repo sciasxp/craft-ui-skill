@@ -1,3 +1,4 @@
+./Filler.swift:8  [R18 filler]  Text("Welcome!")
 ./Gates.swift:8  [F4 tap-gesture]  Text("tap").onTapGesture { withAnimation { } }
 ./Gates.swift:10  [F8 safe-area]  Color.clear.ignoresSafeArea()
 ./Gates.swift:12  [F9 gesture-block]  Form { }.interactiveDismissDisabled()
@@ -51,6 +52,7 @@ F7    3
 F10   2
 F9    2
 R16   2
+R18   2
 R2    2
 F11   1
 F17   1
@@ -60,7 +62,6 @@ R1    1
 R13   1
 R15   1
 R17   1
-R18   1
 R20   1
 R24   1
 R9    1

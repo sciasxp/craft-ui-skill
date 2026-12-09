@@ -1,16 +1,24 @@
 kind	origin	name	value	uses	files	where
 color	token	--accent	#3b5bdb	1	1	./src/tokens.css:5
+color	token	--background	hsl(0,0%,100%) / hsl(222.2,84%,4.9%)	1	1	./src/globals.css:9
 color	token	--bg	#ffffff / #111111	1	1	./src/tokens.css:6
+color	token	--blue-600	#2563eb	1	1	./src/globals.css:14
+color	token	--brand	var(--blue-600)	1	1	./src/globals.css:13
 color	token	--ink	#1a1a1a / #eeeeee	1	1	./src/tokens.css:7
+color	token	--link	var(--brand)	1	1	./src/globals.css:12
+color	token	--primary	hsl(222.2,47.4%,11.2%) / hsl(210,40%,98%)	1	1	./src/globals.css:10
 color	token	brand	#0b7285	1	1	./tailwind.config.js:7
+color	token	--muted	hsla(210,40%,96.1%,0.8)	0	0	./src/globals.css:11
 color	token	brand-600	#0a6475	0	0	./tailwind.config.js:7
 color	system	CanvasText	-	1	1	./src/app.css:14
 color	system	gray-50	-	1	1	./src/pages/index.tsx:5
 color	system	gray-900	-	1	1	./src/pages/index.tsx:5
 color	literal	-	#777777	2	2	./src/app.css:6
+color	literal	-	rgb(0,0,0/0.5)	2	1	./src/modern.css:3
 color	literal	-	#7a7a7a	1	1	./src/app.css:8
 color	literal	-	#f4f4f4	1	1	./src/pages/index.tsx:10
 color	literal	-	#ffffff	1	1	./src/app.css:10
+color	literal	-	rgb(10,20,30)	1	1	./src/modern.css:4
 font	token	--font-body	"Source Sans 3", system-ui	1	1	./src/tokens.css:10
 font	token	display	Fraunces	0	0	./tailwind.config.js:9
 font	system	system-ui	-	1	1	./src/app.css:14
@@ -21,6 +29,7 @@ size	literal	-	28px	1	1	./src/app.css:12
 weight	system	font-semibold	-	1	1	./src/pages/index.tsx:8
 weight	literal	-	semibold	1	1	./src/app.css:12
 radius	token	--radius-card	12px	2	2	./src/tokens.css:8
+radius	token	--radius	0.5rem	1	1	./src/globals.css:15
 radius	token	card	14px	1	1	./tailwind.config.js:8
 radius	system	rounded-lg	-	1	1	./src/pages/index.tsx:8
 radius	literal	-	6px	1	1	./src/app.css:8
@@ -41,11 +50,11 @@ screen	system	/	-	1	1	./src/pages/index.tsx:1
 screen	system	/book/:id	-	1	1	./src/router.tsx:5
 screen	system	/settings	-	1	1	./src/router.tsx:3
 screen	system	index.html	-	1	1	./index.html:1
-# color: 5 token (4 uses), 3 system (3 uses), 4 literal (5 uses); literal share 42%
+# color: 11 token (9 uses), 3 system (3 uses), 6 literal (8 uses); literal share 40%
 # font: 2 token (1 use), 1 system (1 use), 1 literal (1 use); literal share 33%
 # size: 0 token (0 uses), 1 system (1 use), 2 literal (2 uses); literal share 67%
 # weight: 0 token (0 uses), 1 system (1 use), 1 literal (1 use); literal share 50%
-# radius: 2 token (3 uses), 1 system (1 use), 1 literal (1 use); literal share 20%
+# radius: 3 token (4 uses), 1 system (1 use), 1 literal (1 use); literal share 17%
 # space: 2 token (2 uses), 1 system (1 use), 3 literal (3 uses); literal share 50%
 # icon: 0 token (0 uses), 1 system (1 use), 1 literal (1 use); literal share 50%
 # motion: 1 token (0 uses), 2 system (2 uses), 2 literal (2 uses); literal share 50%

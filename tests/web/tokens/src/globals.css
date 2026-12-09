@@ -1,0 +1,24 @@
+/* shadcn/ui style: bare HSL triples under :root and .dark, var() aliases, hsl(var(--x)) uses.
+   expect: color token --background hsl(0,0%,100%) / hsl(222.2,84%,4.9%) (1 use); --primary hsl(222.2,47.4%,11.2%) / hsl(210,40%,98%) (1 use)
+   expect: color token --muted hsla(210,40%,96.1%,0.8) (0 uses); --blue-600 #2563eb (1 use, in --brand)
+   expect: color token --brand var(--blue-600) (1 use, in --link); --link var(--brand) (1 use: the alias of an alias)
+   expect: radius token --radius 0.5rem (1 use); --stack is not read (an alias of an unknown token)
+   expect: no color literal from hsl(var(--x)) */
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --primary: 222.2 47.4% 11.2%;
+    --muted: 210 40% 96.1% / 0.8;
+    --link: var(--brand);
+    --brand: var(--blue-600);
+    --blue-600: #2563eb;
+    --radius: 0.5rem;
+    --stack: var(--nowhere);
+  }
+  .dark {
+    --background: 222.2 84% 4.9%;
+    --primary: 210 40% 98%;
+  }
+}
+.btn { background: hsl(var(--primary)); color: hsl(var(--background)); border-radius: var(--radius); }
+.link { color: var(--link); }

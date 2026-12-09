@@ -176,7 +176,7 @@ FILE: for my $file (@files) {
             }
         }
         hit($file, $n, "R18 filler", $l)
-            if $l =~ /"[^"]*\b(Welcome!|Get Started|Seamless|Powerful|Lightning[- ]fast|Supercharge|Unleash)\b/i;
+            if $l =~ /"[^"]*\b(Welcome!|Get Started|Seamless|Powerful|Lightning[- ]fast|Supercharge|Unleash)(?!\w)/i;   # (?!\w), not \b: "Welcome!" ends in a non-word character
         hit($file, $n, "R20 appearance-lock", $l)
             if $l =~ /\.preferredColorScheme\(\s*\./;
         # An empty catch, or try? used as a statement: the error is dropped before the user can see it.

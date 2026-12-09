@@ -6,7 +6,7 @@
 # Usage:   tokens.sh <path ...>            (default: current directory)
 # Env:     SCAN_EXCLUDE="a:b"              extra path substrings to skip
 # Output:  TSV, header first: kind origin name value uses files where (references/identity.md § The inventory).
-#          origin: token (a `val Name = Color(…)`, `.dp`, `.sp` or `FontFamily(…)`, a colors.xml entry, a key of
+#          origin: token (a `val Name = Color(…)` or `= Color.Red`, `.dp`, `.sp` or `FontFamily(…)`, a colors.xml entry, a key of
 #          Typography, Shapes or a color scheme), system (MaterialTheme.colorScheme, .typography, .shapes, the
 #          Material icons, the Compose easings), literal (a raw value outside a token definition: a deviation).
 #          A `val` inside a composable counts as a token: judge it in the reading. Then one `#` summary per kind.
@@ -89,6 +89,7 @@ for my $file (@files) {
             elsif ($rhs =~ /^([\d.]+)\.dp\b/) { my $v = "$1dp"; def($name, $name =~ /radius|corner|shape|round/i ? "radius" : "space", $v, $file, $n) }
             elsif ($rhs =~ /^([\d.]+)\.sp\b/) { def($name, "size", "$1sp", $file, $n) }
             elsif ($rhs =~ /^FontFamily\(\s*Font\(\s*R\.font\.(\w+)/) { def($name, "font", $1, $file, $n) }
+            elsif ($rhs =~ /^(Color\.[A-Z]\w*(?:\.copy\([^)]*\))?)/) { def($name, "color", $1, $file, $n) }   # a role over a Compose constant
         }
         # Keys of Typography(…), Shapes(…) and the color schemes.
         $style = $1 if $l =~ /\b((?:display|headline|title|body|label)(?:Large|Medium|Small))\s*=\s*TextStyle\(/;
@@ -111,7 +112,7 @@ for my $d (values %def) {
     my $re = $name =~ /^shapes\.(\w+)/ ? qr/\bshapes\.$1\b/
         : $name =~ /^scheme\.(\w+)/ ? qr/\bcolorScheme\.$1\b/
         : $name =~ /^type\.(\w+)/ ? qr/\btypography\.$1\b/
-        : qr/(?<![\w.])\Q$name\E\b(?!\s*=[^=])/;
+        : qr/(?<![\w.])\Q$name\E\b(?!\s*(?::\s*\w+\s*)?=[^=])/;   # not the definition, typed or not
     for my $file (grep { /\.kt$/ } @files) {
         my @l = @{ $lines{$file} }; my $n = 0;
         $n += () = $_ =~ /$re/g for @l;

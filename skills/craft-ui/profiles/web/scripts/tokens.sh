@@ -11,6 +11,8 @@
 #          Then one `#` summary line per kind.
 # Skipped: node_modules, dist, build, out, coverage, framework output, *.stories.*, *.test.*, *.spec.*, __tests__,
 #          test(s)/ and e2e/ folders, Python virtualenvs (venv, .venv*, site-packages), *.d.ts, *.min.*. Not read: values built at runtime, CSS-in-JS theme objects.
+# Colors:  a hex or color function, a bare HSL triple (shadcn: `--primary: 222 47% 11%`, shown as hsl(222,47%,11%)), or a
+#          var(--x) alias of a known color token; a custom property with a neutral name and any other value is not read.
 set -euo pipefail
 
 paths=("$@")
@@ -39,7 +41,10 @@ sub add {
 }
 sub lineat { my ($s, $pos) = @_; 1 + (() = substr($s, 0, $pos) =~ /\n/g) }
 sub hex6 { my $h = lc shift; $h =~ s/^#([0-9a-f])([0-9a-f])([0-9a-f])$/#$1$1$2$2$3$3/; $h }
-sub color { my $v = shift; $v =~ /^#/ ? hex6($v) : lc($v =~ s/\s+//gr) }
+sub color {   # rgb(0 0 0 / .5) and rgb(0, 0, 0) both read with commas: rgb(0,0,0/.5), rgb(0,0,0)
+    my $v = shift; return hex6($v) if $v =~ /^#/;
+    $v = lc($v) =~ s/^\s+|\s+$//gr =~ s/\s*([,\/()])\s*/$1/gr; $v =~ s/\s+/,/g; $v
+}
 my %weight = (100 => "thin", 200 => "extralight", 300 => "light", 400 => "regular", normal => "regular",
     500 => "medium", 600 => "semibold", 700 => "bold", bold => "bold", 800 => "extrabold", 900 => "black");
 
@@ -52,10 +57,12 @@ for my $file (@files) {
     $src{$file} = $s; $lines{$file} = [ split /\n/, $s, -1 ];
 }
 
-my $colorLit = qr/#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch)\([^)]*\)/;
+my $colorLit = qr/#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch)\((?![^)]*var\()[^)]*\)/;   # hsl(var(--x)) is a token use
+my $hslTriple = qr/^\s*(\d*\.?\d+)(?:deg)?\s+(\d*\.?\d+%)\s+(\d*\.?\d+%)\s*(?:\/\s*(\d*\.?\d+%?)\s*)?$/;   # shadcn: --primary: 222 47% 11%
+my $varRef = qr/^\s*var\(\s*(--[\w-]+)\s*\)\s*$/;   # --brand: var(--blue-600)
 sub kindOf {   # the kind of a token, from its name and value
     my ($name, $value) = @_;
-    return "color" if $value =~ /^\s*(?:$colorLit)\s*$/ || $name =~ /colou?r|-bg\b|-fg\b|ink|surface|accent|border-c/i;
+    return "color" if $value =~ /^\s*(?:$colorLit)\s*$/ || $value =~ $hslTriple || $name =~ /colou?r|-bg\b|-fg\b|ink|surface|accent|border-c/i;
     return "radius" if $name =~ /radius|rounded/i;
     return "space" if $name =~ /spac|gap|gutter|pad|margin|inset/i;
     return "weight" if $name =~ /weight/i;
@@ -67,15 +74,12 @@ sub kindOf {   # the kind of a token, from its name and value
 
 # Token definitions: CSS custom properties, Sass variables, the Tailwind theme.
 my %def;   # name => { kind, values => [], where }
+my @raw;   # custom properties and Sass variables in source order: { name, value, where, k }
 for my $file (@files) {
     my @l = @{ $lines{$file} };
     for my $i (0 .. $#l) {
         while ($l[$i] =~ /(?<![\w-])(--[\w-]+|\$[\w-]+)\s*:\s*([^;{}]+?)\s*(?:;|$)/g) {
-            my ($name, $value) = ($1, $2);
-            my $k = kindOf($name, $value) or next;
-            my $d = $def{$name} //= { kind => $k, values => [], where => "$file:" . ($i + 1) };
-            $value = color($value) if $k eq "color" && $value =~ /^$colorLit$/;
-            push @{ $d->{values} }, $value unless grep { $_ eq $value } @{ $d->{values} };
+            push @raw, { name => $1, value => $2, where => "$file:" . ($i + 1) };
         }
     }
     next unless $file =~ m{(?:^|/)tailwind\.config\.[cm]?[jt]s$};
@@ -93,6 +97,24 @@ for my $file (@files) {
         $value = color($value) if $k eq "color" && $value =~ /^$colorLit$/;
         $def{"tw:$name:$k"} = { kind => $k, values => [$value], where => "$file:" . lineat($s, $at), tw => $name };
     }
+}
+# A definition has the kind of its name or value; a var(--x) alias takes the kind of x, once x has one.
+my %kindOfName;
+for (my $changed = 1; $changed;) {
+    $changed = 0;
+    for my $d (grep { !$_->{k} } @raw) {
+        my $k = kindOf($d->{name}, $d->{value});
+        if (!$k) { my ($ref) = $d->{value} =~ $varRef; $k = $kindOfName{$ref} if defined $ref && $kindOfName{$ref} }
+        next unless $k;
+        $d->{k} = $k; $kindOfName{ $d->{name} } //= $k; $changed = 1;
+    }
+}
+for my $r (grep { $_->{k} } @raw) {
+    my ($name, $value, $k) = @{$r}{qw(name value k)};
+    my $d = $def{$name} //= { kind => $k, values => [], where => $r->{where} };
+    if ($k eq "color" && $value =~ /^$colorLit$/) { $value = color($value) }
+    elsif ($k eq "color" && (my @h = $value =~ $hslTriple)) { $value = defined $h[3] ? "hsla($h[0],$h[1],$h[2],$h[3])" : "hsl($h[0],$h[1],$h[2])" }
+    push @{ $d->{values} }, $value unless grep { $_ eq $value } @{ $d->{values} };
 }
 
 # Tailwind utility prefixes per kind, for the uses of a theme key and of the default scale.

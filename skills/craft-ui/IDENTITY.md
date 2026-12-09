@@ -14,6 +14,8 @@ flowchart LR
   M --> R["6 Report"]
 ```
 
+A run is long: about 120k tokens for five screens on one platform (captures, two subagents, the report). Start it in a fresh session, or `/clear` first, so the reading does not compete with earlier work for context.
+
 Work in one run folder, `<scratchpad>/identity-<app>/`, with `shots/` for the captures; never write into the repo.
 
 ## 0. Pre-flight
@@ -42,13 +44,16 @@ Read [references/identity.md](references/identity.md). Then:
 - **Axes**: a status for each of the eight, with its numbers from `tokens.tsv` and `scan.txt`. Compare with the profile's `## Direction`, the app a prompt gets without trying: each trait the app shares with it is evidence for **absent** on that axis.
 - **Orient**: the six lines of SKILL.md step 1 per screen, each marked **(inferred)**.
 - **Blind first click**: one subagent with no transcript, as SKILL.md step 6 starts it (*Read `<skill-dir>/references/blind.md` and follow it*), given the `glance` and `light` captures of all the screens in one batch, each with its own task. Keep its answer verbatim.
-- **Review**: one subagent with no transcript, as SKILL.md step 6 starts the reviewer in `audit`, for all the screens at once: the captures, the target files, the gates, the inferred Orient lines, the blind answer. Its findings carry gate IDs; hierarchy (C12, C4) is read on the `glance`.
+- **Review**: one subagent with no transcript, as SKILL.md step 6 starts the reviewer in `audit`, for all the screens at once: the captures, the target files, the gates, the inferred Orient lines, the blind answer. Its findings carry gate IDs; hierarchy (C12, C4) is read on the `glance`. Step 6 also asks for inputs this verb does not produce; pass these instead:
+  - **J verdicts**: none were taken (the verb runs no fixes); pass `<run>/scan.txt` as the candidates, for the reviewer to judge.
+  - **Fingerprint**: optional; pass it only when the report will be compared with a later run.
+  - **Success trace and `risk` capture**: not captured; say so, so the reviewer does not ask for them.
 
 Done when every axis has a status and evidence or **not verified**, and the path follows from the rule of references/identity.md § Path.
 
 ## 4a. Consolidate (the identity exists)
 
-Keep it. For each drifting axis, map every value to the one it becomes (14 grays onto 5 neutral roles, 9 radii onto 3), choosing the values the app already uses most; add a token only for a role that has none. Check the contrast of every text and background pair of the result (4.5:1 text, 3:1 large text and components) in both appearances.
+Keep it. For each drifting axis, map every value to the one it becomes (14 grays onto 5 neutral roles, 9 radii onto 3), choosing the values the app already uses most; add a token only for a role that has none. A Floor gate beats frequency: a value that fails one (F5 contrast) is never the survivor, however often it is used. `.secondary` on 16 uses at ≈3.4:1 loses to `Palette.secondaryText` on 5 uses at 7.0:1. Check the contrast of every text and background pair of the result (4.5:1 text, 3:1 large text and components) in both appearances.
 
 ## 4b. Propose (absent or drifting)
 

@@ -66,6 +66,15 @@ rocketsim elements --udid $UDID --agent --exclude-chrome > "$OUT/<screen>-elemen
 
 The reviewer reads the `audit` and `elements` files (review.md § Accessibility evidence); the building thread only saves them. `rocketsim elements` without `--agent` also lists the children of a combined element, including icons hidden with `accessibilityHidden`; a listed child is not proof that VoiceOver reaches it. Record it as unverified unless a VoiceOver pass confirms it.
 
+The `--agent` snapshot cuts long text: a reader's body or a long description does not appear whole. When the strings themselves are the evidence (the voice axis and the mocks of the `identity` verb, a C5 check of a long label), save the JSON that `rocketsim elements` prints without `--agent` and read the text rows from it (`--role` does not filter this output, so filter with `jq`):
+
+```bash
+rocketsim elements --udid $UDID > "$OUT/<screen>-strings.json"                                 # every label, uncut
+jq -r '.elements[] | select(.role == "staticText") | .label' "$OUT/<screen>-strings.json"      # the text on screen, in order
+```
+
+Buttons and headings carry voice too: drop the `select` or match `"button"` and `"heading"` for their labels.
+
 Reduce Motion and Reduce Transparency have no `simctl` switch: verify F7 and the glass half of F5 from code (`@Environment(\.accessibilityReduceMotion)`, `accessibilityReduceTransparency`), and say so in the hand-off.
 
 ## Looking at the shots

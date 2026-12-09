@@ -12,7 +12,8 @@
 #          A `@media (prefers-reduced-motion: reduce)` block that resets `*` anywhere in the scan covers CSS
 #          animation; script-driven motion is still listed per file.
 # Skipped: node_modules, dist, build, out, coverage and framework output (.next, .nuxt, .svelte-kit, .output,
-#          storybook-static), *.stories.*, *.test.*, *.spec.*, __tests__, test(s)/ and e2e/ folders, *.d.ts,
+#          storybook-static), *.stories.*, *.test.*, *.spec.*, __tests__, test(s)/ and e2e/ folders, Python
+#          virtualenvs (venv, .venv*, site-packages), *.d.ts,
 #          *.min.*, *.config.*, and folders named tokens, theme, themes, design-system or designsystem.
 set -euo pipefail
 
@@ -21,7 +22,7 @@ paths=("$@")
 
 find "${paths[@]}" \( -name node_modules -o -name dist -o -name build -o -name out -o -name coverage \
     -o -name .next -o -name .nuxt -o -name .svelte-kit -o -name .output -o -name storybook-static -o -name .git \
-    -o -name __tests__ -o -name test -o -name tests -o -name e2e \
+    -o -name __tests__ -o -name test -o -name tests -o -name e2e -o -name venv -o -name '.venv*' -o -name site-packages \
     -o -name tokens -o -name theme -o -name themes -o -name design-system -o -name designsystem \) -prune -o \
     -type f \( -name '*.css' -o -name '*.scss' -o -name '*.sass' -o -name '*.less' -o -name '*.html' -o -name '*.htm' \
     -o -name '*.jsx' -o -name '*.tsx' -o -name '*.js' -o -name '*.ts' -o -name '*.mjs' \
