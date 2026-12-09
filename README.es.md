@@ -33,6 +33,7 @@ Reinicia el agente y pide la skill por su nombre. En Claude Code:
 /craft-ui build <pantalla o flujo>   construye una pantalla nueva sobre el piso, con todos los estados
 /craft-ui refine <destino> polish    mejora una pantalla: polish, quieter, bolder, distill o clarify
 /craft-ui audit <destino>            solo informe: hallazgos y veredictos, sin ediciones
+/craft-ui identity [pantallas]       lee la identidad visual de la app, o propone una: informe HTML, sin ediciones
 ```
 
 ## Qué la hace diferente
@@ -146,9 +147,11 @@ Después, reinicia el agente: las skills se cargan al iniciar.
 ```
 skills/craft-ui/
   SKILL.md        punto de entrada: los verbos y los ocho pasos
+  IDENTITY.md     el verbo identity: inventario, capturas, lectura, consolidar o proponer, mocks, informe
   PROFILES.md     cómo se detectan las stacks, el perfil genérico y el contrato de los perfiles
   references/     gates, matriz de capturas, dirección y los prompts del lector ciego y del revisor
-  scripts/        v-gates.sh (los gates visuales por sección), glance.sh (la reducción a 160 px)
+  assets/         identity.html, la plantilla del informe
+  scripts/        v-gates.sh (los gates visuales por sección), glance.sh (la reducción a 160 px), check-report.mjs (el verificador del informe)
   profiles/       apple, android, web: PROFILE.md, la lectura de los gates en la plataforma, comandos de captura, scripts
 ```
 
@@ -159,9 +162,10 @@ Las instrucciones de la skill están en inglés porque quien las lee es el agent
 ```sh
 tests/run.sh            # el scanner de cada perfil sobre sus fixtures, las listas de gates, el contrato de los perfiles, el instalador
 tests/run.sh --update   # reescribe la salida esperada de los scanners; luego compara `git diff tests` con los comentarios de los fixtures
+PLAYWRIGHT_DIR=<carpeta> tests/check-report.sh   # el verificador del informe sobre el ejemplo de la plantilla y copias rotas
 ```
 
-El CI ejecuta `tests/run.sh` en Linux y macOS, `shellcheck` en todos los scripts de shell y la instalación de una línea.
+El CI ejecuta `tests/run.sh` en Linux y macOS, `shellcheck` en todos los scripts de shell, la instalación de una línea y `tests/check-report.sh` con Playwright.
 
 ## Créditos
 

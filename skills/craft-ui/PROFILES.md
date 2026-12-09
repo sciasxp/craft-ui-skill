@@ -52,17 +52,18 @@ A `PROFILE.md` carries these sections, under these headings, so every step knows
 | `## Platforms` | one row per platform: how to tell it ships, its gate sections (`core`, `large`, `desktop`), its scanner run and its capture section | SKILL.md steps 0, 4, 5, 6 |
 | `## Project rules` | where the build commands, the deployment targets and the design rules live | SKILL.md step 0 |
 | `## Tokens` | what "project tokens" means on this stack, and the semantic system values when the project has none | gates.md, SKILL.md step 3 |
+| `## Identity` | the `tokens.sh` command, where the token definitions live, what it reads as system and what it cannot read, the captures per screen | IDENTITY.md |
 | `## Direction` | the reference apps or sites per problem, the app a prompt gets without trying (the reflex to refuse), the platform's type and color defaults | references/direction.md |
 | `## Build` | specialist skills to hand API detail to, and the platform's escape hatches | SKILL.md step 3 |
 | `## Sweep` | the scanner command per platform, its environment, how to classify a hit | SKILL.md step 4 |
 | `## Verify` | how the shots of references/verify.md map to the profile's `verify.md` | SKILL.md step 5 |
 | `## Accessibility evidence` | the text files step 5 saves and how the reviewer reads them | references/review.md |
 
-Beside it, the profile folder holds `gates.md` (the platform's reading of every gate that changes, and which gates are n/a), `verify.md` (the capture commands) and `scripts/` (the scanner and the capture scripts).
+Beside it, the profile folder holds `gates.md` (the platform's reading of every gate that changes, and which gates are n/a), `verify.md` (the capture commands) and `scripts/` (the scanner, `tokens.sh` and the capture scripts).
 
 ## Adding a profile
 
 1. Create `profiles/<name>/PROFILE.md` with every section of the contract, `gates.md` and `verify.md`.
-2. Add `scripts/` with a read-only scanner that prints `file:line  [GATE label]  snippet` and a count per gate, masks previews and code that never ships, and skips tests, build output, dependencies and the token folders. Add its fixtures and expected output under `tests/<name>/` and a case in `tests/run.sh`.
+2. Add `scripts/` with a read-only scanner that prints `file:line  [GATE label]  snippet` and a count per gate, masks previews and code that never ships, and skips tests, build output, dependencies and the token folders. Add `tokens.sh`, read-only, with the TSV of references/identity.md § The inventory. Add its fixtures and expected output under `tests/<name>/` and a case in `tests/run.sh`.
 3. Add a row to the [registry](#registry) and its marker files to the detect probe.
 4. Run `audit` on a real screen of that stack. Done when the profile line names the new profile, the scanner runs clean on the fixtures, and every shot the verb asks was captured or named as not capturable.

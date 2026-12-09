@@ -33,6 +33,7 @@ Restart your agent and ask for the skill by name. In Claude Code:
 /craft-ui build <screen or flow>     build a new screen to the floor, every state included
 /craft-ui refine <target> polish     improve a screen: polish, quieter, bolder, distill or clarify
 /craft-ui audit <target>             report only: findings and verdicts, no edits
+/craft-ui identity [screens]         read the app's visual identity, or propose one: an HTML report, no edits
 ```
 
 ## What makes it different
@@ -146,9 +147,11 @@ Restart the agent afterwards: skills load at startup.
 ```
 skills/craft-ui/
   SKILL.md        entry point: the verbs and the eight steps
+  IDENTITY.md     the identity verb: inventory, captures, reading, consolidate or propose, mocks, report
   PROFILES.md     how stacks are detected, the generic fallback, and the profile contract
   references/     gates, capture matrix, direction, and the prompts of the blind reader and the reviewer
-  scripts/        v-gates.sh (the visual gates per section), glance.sh (the 160 px downscale)
+  assets/         identity.html, the report template
+  scripts/        v-gates.sh (the visual gates per section), glance.sh (the 160 px downscale), check-report.mjs (the report checker)
   profiles/       apple, android, web: PROFILE.md, the platform's reading of the gates, capture commands, scripts
 ```
 
@@ -159,9 +162,10 @@ The skill's instructions are in English because the agent reads them.
 ```sh
 tests/run.sh            # each profile's scanner on its fixtures, the gate lists, the profile contract, the installer
 tests/run.sh --update   # rewrite the expected scanner output, then check `git diff tests` against the fixture comments
+PLAYWRIGHT_DIR=<dir> tests/check-report.sh   # the report checker on the template's example and on broken copies
 ```
 
-CI runs `tests/run.sh` on Linux and macOS, `shellcheck` on every shell script, and the one-line install.
+CI runs `tests/run.sh` on Linux and macOS, `shellcheck` on every shell script, the one-line install, and `tests/check-report.sh` with Playwright.
 
 ## Credits
 

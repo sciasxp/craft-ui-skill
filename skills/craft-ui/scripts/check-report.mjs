@@ -1,0 +1,158 @@
+// Checks an identity report (IDENTITY.md step 6, built from assets/identity.html) in headless Chromium:
+// no external request, every image loads, no console error, light and dark, legible at 390 px (no horizontal
+// scroll, no text under 12 px), contrast of every visible text (4.5:1, 3:1 for large text) and of every declared
+// pair (li[data-fg][data-bg][data-min]) in both appearances, the eight axes each with a status and evidence, every
+// screen with a capture (or the reason it has none), a labelled mock and gains, nav anchors that resolve, and no
+// placeholder or example content left.
+//
+// Usage:   [PLAYWRIGHT_DIR=<dir>] node check-report.mjs <report.html> <captures-folder> [--example]
+//          --example accepts the template's own worked example (html[data-example]); a real report must not.
+// Playwright is resolved from PLAYWRIGHT_DIR, then the current directory, then this script's folder.
+// Exit codes: 0 every check passes, 1 a check failed, 2 usage error or Playwright missing.
+import { createRequire } from 'node:module';
+import { existsSync, mkdirSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const args = process.argv.slice(2);
+const example = args.includes('--example');
+const [html, out] = args.filter((a) => a !== '--example');
+if (!html || !out) {
+  console.error('Usage: node check-report.mjs <report.html> <captures-folder> [--example]');
+  process.exit(2);
+}
+if (!existsSync(html)) {
+  console.error(`No such file: ${html}`);
+  process.exit(2);
+}
+mkdirSync(out, { recursive: true });
+
+function loadChromium() {
+  const bases = [process.env.PLAYWRIGHT_DIR, process.cwd()].filter(Boolean).map((d) => join(resolve(d), 'noop.js'));
+  for (const base of [...bases, import.meta.url]) {
+    const req = createRequire(base);
+    for (const name of ['playwright', '@playwright/test']) {
+      try { return req(name).chromium; } catch {}
+    }
+  }
+  console.error('Playwright not found. In a scratch folder run: npm i playwright && npx playwright install chromium; then pass PLAYWRIGHT_DIR=<that folder>.');
+  process.exit(2);
+}
+
+const AXES = ['palette', 'typography', 'shape', 'iconography', 'motion', 'voice', 'structure', 'signature'];
+const STATUSES = ['defined', 'implicit', 'drifting', 'absent', 'unverified'];
+const SECTIONS = ['verdict', 'identity', 'screens', 'ux', 'migration', 'unverified'];
+
+// Runs in the page: every problem it finds, as text.
+function audit({ AXES, STATUSES, SECTIONS }) {
+  const problems = [];
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 1;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  const rgba = (c) => {   // any CSS color to [r, g, b, a] through the canvas
+    ctx.clearRect(0, 0, 1, 1); ctx.fillStyle = '#000'; ctx.fillStyle = c; ctx.fillRect(0, 0, 1, 1);
+    const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data; return [r, g, b, a / 255];
+  };
+  const over = (top, under) => top.slice(0, 3).map((v, i) => v * top[3] + under[i] * (1 - top[3])).concat(1);
+  const lum = ([r, g, b]) => {
+    const f = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+  };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  const background = (el) => {   // composite the backgrounds from the root down to el
+    const chain = [];
+    for (let e = el; e; e = e.parentElement) chain.push(rgba(getComputedStyle(e).backgroundColor));
+    return chain.reverse().reduce((under, top) => over(top, under), [255, 255, 255, 1]);
+  };
+  const name = (el) => el.tagName.toLowerCase() + (el.className && typeof el.className === 'string' ? '.' + el.className.split(' ')[0] : '');
+
+  // Visible text: size and contrast.
+  const small = new Set(); const low = [];
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    const el = n.parentElement;
+    if (!n.textContent.trim() || !el || el.closest('script, style, [hidden]') || !el.getClientRects().length) continue;
+    const st = getComputedStyle(el);
+    if (st.visibility === 'hidden' || st.display === 'none') continue;
+    const size = parseFloat(st.fontSize);
+    if (size < 12) small.add(`${name(el)} ${size}px`);
+    const bg = background(el);
+    const fg = over(rgba(st.color), bg);
+    const large = size >= 24 || (size >= 18.66 && Number(st.fontWeight) >= 700);
+    const r = ratio(fg, bg);
+    if (r < (large ? 3 : 4.5)) low.push(`${name(el)} "${n.textContent.trim().slice(0, 30)}" ${r.toFixed(2)}:1`);
+  }
+  if (small.size) problems.push('text under 12px: ' + [...small].slice(0, 5).join(', '));
+  if (low.length) problems.push('text contrast: ' + low.slice(0, 5).join('; '));
+
+  // Declared pairs.
+  for (const li of document.querySelectorAll('[data-fg][data-bg][data-min]')) {
+    const r = ratio(over(rgba(li.dataset.fg), [255, 255, 255, 1]), over(rgba(li.dataset.bg), [255, 255, 255, 1]));
+    if (r < Number(li.dataset.min)) problems.push(`pair contrast: ${li.dataset.fg} on ${li.dataset.bg} ${r.toFixed(2)}:1 < ${li.dataset.min}:1`);
+  }
+
+  // Structure.
+  for (const id of SECTIONS) if (!document.getElementById(id)) problems.push(`missing section #${id}`);
+  const axes = [...document.querySelectorAll('#verdict [data-axis]')];
+  const seen = axes.map((a) => a.dataset.axis);
+  const missing = AXES.filter((a) => !seen.includes(a));
+  if (missing.length) problems.push('axis missing: ' + missing.join(', '));
+  for (const a of axes) {
+    if (!STATUSES.includes(a.dataset.status)) problems.push(`axis ${a.dataset.axis}: status "${a.dataset.status ?? ''}" not one of ${STATUSES.join(', ')}`);
+    if (!a.querySelector('.evidence')?.textContent.trim()) problems.push(`axis ${a.dataset.axis}: no evidence`);
+  }
+  const screens = [...document.querySelectorAll('#screens .screen')];
+  if (!screens.length) problems.push('no .screen in #screens');
+  screens.forEach((s, i) => {
+    if (!s.querySelector('img.capture') && !s.querySelector('.no-capture')?.textContent.trim()) problems.push(`screen ${i + 1}: no img.capture and no .no-capture reason`);
+    const mock = s.querySelector('.mock');
+    if (!mock) problems.push(`screen ${i + 1}: no .mock`);
+    else if (!/mock/i.test(mock.querySelector('.mock-label')?.textContent ?? '')) problems.push(`screen ${i + 1}: mock without its "Mock, not a render" label`);
+    if (!s.querySelector('.gains tbody tr, .gains li')) problems.push(`screen ${i + 1}: no gains`);
+  });
+  if (document.getElementById('directions') && document.querySelectorAll('#directions .direction.recommended').length !== 1) {
+    problems.push('#directions: exactly one .direction.recommended');
+  }
+  const dead = [...document.querySelectorAll('a[href^="#"]')].map((a) => a.getAttribute('href').slice(1)).filter((id) => id && !document.getElementById(id));
+  if (dead.length) problems.push('anchor without id: ' + dead.join(', '));
+  if (/\{\{[^}]*\}\}/.test(document.documentElement.outerHTML)) problems.push('placeholder {{…}} left in');
+  const broken = [...document.images].filter((img) => !img.complete || !img.naturalWidth).map((img) => img.getAttribute('src'));
+  if (broken.length) problems.push('image did not load: ' + broken.join(', '));
+  return problems;
+}
+
+const chromium = loadChromium();
+const url = pathToFileURL(resolve(html)).href;
+const browser = await chromium.launch();
+const report = {};
+let fail = false;
+
+async function check(name, opts) {
+  const ctx = await browser.newContext(opts);
+  const page = await ctx.newPage();
+  const problems = [];
+  page.on('pageerror', (e) => problems.push('error: ' + e.message));
+  page.on('console', (m) => { if (m.type() === 'error') problems.push('console: ' + m.text()); });
+  page.on('request', (r) => { if (!/^(file|data|blob):/.test(r.url())) problems.push('external: ' + r.url()); });
+  await page.goto(url, { waitUntil: 'load' });
+  problems.push(...await page.evaluate(audit, { AXES, STATUSES, SECTIONS }));
+  const { scrollW, clientW } = await page.evaluate(() => ({ scrollW: document.documentElement.scrollWidth, clientW: document.documentElement.clientWidth }));
+  if (scrollW > clientW) problems.push(`horizontal scroll: ${scrollW} > ${clientW}`);
+  if (name === 'light' && !example && await page.evaluate(() => document.documentElement.hasAttribute('data-example'))) {
+    problems.push('example content left in: replace it and remove data-example from <html>');
+  }
+  await page.screenshot({ path: join(out, `${name}.png`), fullPage: true });
+  await ctx.close();
+  report[name] = problems.length ? [...new Set(problems)] : 'ok';
+  if (problems.length) fail = true;
+}
+
+await check('light', { viewport: { width: 1200, height: 900 }, colorScheme: 'light' });
+await check('dark', { viewport: { width: 1200, height: 900 }, colorScheme: 'dark' });
+await check('width-390', { viewport: { width: 390, height: 844 }, colorScheme: 'light' });
+await check('width-390-dark', { viewport: { width: 390, height: 844 }, colorScheme: 'dark' });
+await browser.close();
+
+console.log(JSON.stringify(report, null, 1));
+console.log(`Captures in ${resolve(out)}: light.png, dark.png, width-390.png, width-390-dark.png.`);
+process.exit(fail ? 1 : 0);

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<!--
+  Identity report template (IDENTITY.md step 6). It ships filled with a worked example: replace every section with
+  the run's content, keep the structure, classes and ids (scripts/check-report.mjs reads them), and remove
+  `data-example` from <html> once nothing of the example is left. Offline: no external font, image or script.
+  Captures live beside the report as shots/<screen>-<shot>.png.
+-->
+<html lang="en" data-example>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Identity: Tally</title>
+<script>
+  // The page follows the system appearance; the toggle overrides it for this visit.
+  document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+</script>
+<style>
+  :root { color-scheme: light; --bg: #fbfaf8; --panel: #ffffff; --ink: #1d1d1f; --ink-2: #55555a; --line: #d9d6d0; --accent: #0b6b7c;
+    --defined: #2f7d32; --implicit: #2b62b8; --drifting: #b26a00; --absent: #c0392b; --unverified: #77777c; }
+  [data-theme=dark] { color-scheme: dark; --bg: #121314; --panel: #1b1c1e; --ink: #ececec; --ink-2: #a9a9ad; --line: #34353a; --accent: #6fd3e0;
+    --defined: #7cc47f; --implicit: #8fb4f0; --drifting: #f0b45c; --absent: #f08a7e; --unverified: #a9a9ad; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header, main { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+  header { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; justify-content: space-between; padding-top: 32px; }
+  h1 { font-size: 1.75rem; line-height: 1.2; margin: 0; }
+  h2 { font-size: 1.3rem; margin: 48px 0 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+  h3 { font-size: 1.05rem; margin: 24px 0 8px; }
+  p, li { max-width: 72ch; }
+  .sub { color: var(--ink-2); }
+  a { color: var(--accent); }
+  nav { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 12px 0 0; font-size: .95rem; }
+  button#theme { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 4px 12px; cursor: pointer; }
+  button#theme:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; min-width: 520px; font-size: .95rem; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  th { color: var(--ink-2); font-weight: 600; }
+  .status { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-weight: 600; }
+  .status::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+  [data-status=defined] .status { --c: var(--defined); } [data-status=implicit] .status { --c: var(--implicit); }
+  [data-status=drifting] .status { --c: var(--drifting); } [data-status=absent] .status { --c: var(--absent); }
+  [data-status=unverified] .status { --c: var(--unverified); }
+  .swatches { display: flex; flex-wrap: wrap; gap: 12px; padding: 0; list-style: none; }
+  .swatches li { width: 112px; font-size: .85rem; }
+  .chip { height: 48px; border-radius: 8px; border: 1px solid var(--line); background: var(--sw); }
+  .specimen { display: grid; gap: 4px; padding: 12px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+  .screen { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px 24px; align-items: start; }
+  .screen > figure { margin: 0; display: grid; gap: 8px; justify-items: center; }
+  figcaption { font-size: .9rem; color: var(--ink-2); text-align: center; }
+  .device { width: 100%; max-width: 300px; aspect-ratio: 390 / 844; border: 8px solid #1c1c1e; border-radius: 40px; overflow: hidden; background: #000; }
+  .device img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .no-capture { display: grid; place-items: center; height: 100%; padding: 24px; background: var(--panel); color: var(--ink); text-align: center; }
+  .gains { grid-column: 1 / -1; }
+  .directions { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .direction { padding: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+  .direction.recommended { border: 2px solid var(--accent); }
+  .pairs { list-style: none; padding: 0; display: grid; gap: 6px; font-size: .9rem; }
+  .pairs li { display: flex; gap: 8px; align-items: center; }
+  .pairs .pair { padding: 2px 8px; border-radius: 4px; color: var(--fg); background: var(--pb); border: 1px solid var(--line); font-weight: 600; }
+
+  /* Mocks: styled only by the proposed tokens. One class per direction; its dark values under [data-theme=dark]. */
+  .mock { height: 100%; display: flex; flex-direction: column; background: var(--m-bg); color: var(--m-ink); font-family: var(--m-font); font-size: 15px; position: relative; }
+  .mock-label { position: absolute; right: 8px; bottom: 64px; font: 600 12px/1.2 system-ui, sans-serif; padding: 2px 6px; border-radius: 4px; background: var(--m-ink); color: var(--m-bg); }
+  .m-bar { padding: 48px 20px 8px; }
+  .m-title { font-size: 30px; font-weight: 700; line-height: 1.15; margin: 0; }
+  .m-sub { color: var(--m-ink-2); font-size: 14px; margin: 4px 0 0; }
+  .m-list { margin: 12px 16px; background: var(--m-surface); border: 1px solid var(--m-line); border-radius: var(--m-radius); }
+  .m-row { display: flex; justify-content: space-between; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--m-line); }
+  .m-row:last-child { border-bottom: 0; }
+  .m-row span:last-child { color: var(--m-ink-2); }
+  .m-btn { margin: 8px 16px; padding: 14px; text-align: center; font-weight: 600; border-radius: var(--m-radius); background: var(--m-accent); color: var(--m-on-accent); }
+  .m-empty { flex: 1; display: grid; place-content: center; text-align: center; gap: 6px; padding: 24px; }
+  .m-tabs { margin-top: auto; display: flex; justify-content: space-around; padding: 10px 0 26px; border-top: 1px solid var(--m-line); font-size: 12px; color: var(--m-ink-2); }
+  .m-tabs .on { color: var(--m-accent); font-weight: 700; }
+
+  .dir-a { --m-bg: #fffdf8; --m-surface: #f4efe6; --m-ink: #1f1b16; --m-ink-2: #5c544a; --m-accent: #b4441c; --m-on-accent: #ffffff; --m-line: #e2d9cb; --m-radius: 10px; --m-font: ui-serif, Georgia, serif; }
+  [data-theme=dark] .dir-a { --m-bg: #1a1714; --m-surface: #26221d; --m-ink: #f2ece3; --m-ink-2: #b9afa2; --m-accent: #f08a5d; --m-on-accent: #1a1714; --m-line: #3a342d; }
+  .dir-b { --m-bg: #f7f9fa; --m-surface: #ffffff; --m-ink: #0f1720; --m-ink-2: #4a5563; --m-accent: #1f5fd1; --m-on-accent: #ffffff; --m-line: #dde3ea; --m-radius: 4px; --m-font: system-ui, sans-serif; }
+  [data-theme=dark] .dir-b { --m-bg: #0d1117; --m-surface: #161b22; --m-ink: #e6edf3; --m-ink-2: #9aa7b4; --m-accent: #79a8ff; --m-on-accent: #0d1117; --m-line: #2b333d; }
+  @media print { nav, button#theme { display: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Identity: Tally</h1>
+    <p class="sub">web profile (mobile 390 × 844) · 2 screens · path: propose · 2026-12-09</p>
+  </div>
+  <button id="theme" type="button" aria-label="Switch light and dark">Light / dark</button>
+  <nav aria-label="Sections">
+    <a href="#verdict">Verdict</a><a href="#identity">Current identity</a><a href="#screens">Screen by screen</a>
+    <a href="#ux">UX</a><a href="#directions">Directions</a><a href="#migration">Migration</a><a href="#unverified">Not verified</a>
+  </nav>
+</header>
+<main>
+
+<!-- 1. Verdict: one row per axis, all eight. data-status: defined | implicit | drifting | absent | unverified.
+     .evidence holds the numbers (tokens.tsv, scan.txt, captures), or what was missing for unverified. -->
+<section id="verdict">
+  <h2>Verdict</h2>
+  <p>Tally has no identity of its own: palette and type are absent, so this report proposes two directions (references/identity.md § Path).</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Axis</th><th>Status</th><th>Evidence</th></tr></thead>
+    <tbody>
+      <tr data-axis="palette" data-status="absent"><td>Palette and roles</td><td><span class="status">absent</span></td><td class="evidence">0 color tokens; 11 literals on 38 uses (literal share 100%); accent #6200ee, the framework default; 6 grays for 3 roles</td></tr>
+      <tr data-axis="typography" data-status="absent"><td>Typography</td><td><span class="status">absent</span></td><td class="evidence">system-ui only; 7 sizes (12 to 32px) on 19 uses, no scale; 2 weights</td></tr>
+      <tr data-axis="shape" data-status="drifting"><td>Shape</td><td><span class="status">drifting</span></td><td class="evidence">5 radii (4, 6, 8, 12, 16px) on 14 uses; spacing on 9 values, 7 of them on a 4 px grid</td></tr>
+      <tr data-axis="iconography" data-status="implicit"><td>Iconography</td><td><span class="status">implicit</span></td><td class="evidence">one set (lucide-react, 12 uses); 2 inline svg</td></tr>
+      <tr data-axis="motion" data-status="implicit"><td>Motion</td><td><span class="status">implicit</span></td><td class="evidence">2 durations (150ms, 200ms), 1 curve (ease-out), on 6 uses</td></tr>
+      <tr data-axis="voice" data-status="drifting"><td>Voice</td><td><span class="status">drifting</span></td><td class="evidence">"Add habit" on Home, "Create New Habit" on the empty state: two cases, two verbs for one action</td></tr>
+      <tr data-axis="structure" data-status="defined"><td>Structure</td><td><span class="status">defined</span></td><td class="evidence">tab bar with 3 sections on both screens; 4 screen rows in tokens.tsv</td></tr>
+      <tr data-axis="signature" data-status="absent"><td>Signature</td><td><span class="status">absent</span></td><td class="evidence">the reviewer found no recurring detail; the streak count is plain body text</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 2. Current identity card: the values in use, each with its count, from tokens.tsv. -->
+<section id="identity">
+  <h2>Current identity</h2>
+  <h3>Colors</h3>
+  <ul class="swatches">
+    <li><div class="chip" style="--sw:#6200ee"></div>#6200ee · 14 uses</li>
+    <li><div class="chip" style="--sw:#212121"></div>#212121 · 9 uses</li>
+    <li><div class="chip" style="--sw:#757575"></div>#757575 · 6 uses</li>
+    <li><div class="chip" style="--sw:#9e9e9e"></div>#9e9e9e · 4 uses</li>
+    <li><div class="chip" style="--sw:#f5f5f5"></div>#f5f5f5 · 5 uses</li>
+  </ul>
+  <h3>Type</h3>
+  <div class="specimen">
+    <span style="font-size:2rem;font-weight:700">32px bold · 2 uses</span>
+    <span style="font-size:1.25rem">20px regular · 4 uses</span>
+    <span>16px regular · 9 uses</span>
+    <span style="font-size:.8125rem">13px regular · 4 uses</span>
+  </div>
+  <h3>Shape, icons, motion, voice</h3>
+  <p>Radii 4, 6, 8, 12 and 16px; lucide-react icons, outline; 150ms and 200ms ease-out; sentence case on Home, title case on the empty state.</p>
+</section>
+
+<!-- 3. Screen by screen: one .screen per screen. The capture is the real screen (img.capture), or .no-capture with the
+     reason. The mock carries .mock-label. Gains: one row per change (what, why with gate or axis, cost). -->
+<section id="screens">
+  <h2>Screen by screen</h2>
+  <h3 id="screen-home">Home (entry, primary task)</h3>
+  <div class="screen">
+    <figure><div class="device"><img class="capture" src="shots/home-light.png" alt="Current Home screen, light"></div><figcaption>Current: capture, light</figcaption></figure>
+    <figure><div class="device"><div class="mock dir-a">
+      <div class="m-bar"><p class="m-title">Today</p><p class="m-sub">3 of 5 done · 12-day streak</p></div>
+      <div class="m-list"><div class="m-row"><span>Read 20 pages</span><span>Done</span></div><div class="m-row"><span>Walk 30 minutes</span><span>Done</span></div><div class="m-row"><span>Stretch</span><span>Done</span></div><div class="m-row"><span>No phone after 10 pm</span><span>Open</span></div><div class="m-row"><span>Water the plants</span><span>Open</span></div></div>
+      <div class="m-btn">Add habit</div>
+      <div class="m-tabs"><span class="on">Today</span><span>History</span><span>Settings</span></div>
+      <span class="mock-label">Mock, not a render</span>
+    </div></div><figcaption>Proposed: direction A, mock</figcaption></figure>
+    <div class="gains scroll"><table>
+      <thead><tr><th>Change</th><th>Why</th><th>Cost</th></tr></thead>
+      <tbody>
+        <tr><td>#6200ee accent becomes accent (#b4441c, dark #f08a5d)</td><td>Palette absent: the framework purple is the app a prompt gets without trying</td><td>1 new token; 14 uses in 6 files</td></tr>
+        <tr><td>Streak moves from body text into the header subtitle</td><td>C12: the streak, the app's reason to return, is the 5th heaviest shape on the glance</td><td>Home header only</td></tr>
+        <tr><td>Rows get one surface, one radius (10px)</td><td>Shape drifting: 5 radii onto 1</td><td>1 token; 3 components</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <h3 id="screen-empty">Empty Today (empty state)</h3>
+  <div class="screen">
+    <figure><div class="device"><img class="capture" src="shots/empty-light.png" alt="Current empty Today screen, light"></div><figcaption>Current: capture, light</figcaption></figure>
+    <figure><div class="device"><div class="mock dir-a">
+      <div class="m-bar"><p class="m-title">Today</p></div>
+      <div class="m-empty"><strong>No habits yet</strong><span class="m-sub">Start with one you already do most days.</span></div>
+      <div class="m-btn">Add habit</div>
+      <div class="m-tabs"><span class="on">Today</span><span>History</span><span>Settings</span></div>
+      <span class="mock-label">Mock, not a render</span>
+    </div></div><figcaption>Proposed: direction A, mock</figcaption></figure>
+    <div class="gains scroll"><table>
+      <thead><tr><th>Change</th><th>Why</th><th>Cost</th></tr></thead>
+      <tbody>
+        <tr><td>"Create New Habit" becomes "Add habit"</td><td>Voice drifting: one verb, sentence case, as on Home</td><td>1 string</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<!-- 4. UX: the Orient lines (inferred), the blind first click, hierarchy on the glance, findings with gate IDs. -->
+<section id="ux">
+  <h2>UX analysis</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Screen</th><th>Orient (inferred)</th><th>Blind first click</th><th>Findings</th></tr></thead>
+    <tbody>
+      <tr><td>Home</td><td>Operate, repeat use; primary action: mark a habit done; success: 1 tap from Today</td><td>"Read 20 pages" row, sure: the primary action</td><td>C12 streak buried; F1 11 color literals</td></tr>
+      <tr><td>Empty Today</td><td>Persuade (first run); primary action: add the first habit</td><td>"Create New Habit", sure</td><td>C4 button floats mid-screen, far from the thumb</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 5. Directions (propose path only; delete the section when consolidating, and its nav link). One .direction per
+     direction, .recommended on one. Each .pairs li[data-fg][data-bg][data-min] is a pair check-report.mjs measures. -->
+<section id="directions">
+  <h2>Directions</h2>
+  <div class="directions">
+    <article class="direction recommended">
+      <h3>A · Paper ledger (recommended)</h3>
+      <p>A habit is a line written every day: warm paper, ink, one rust accent for what is done. Reference: Things (calm lists, one accent). Refuses: purple, glow, cards with shadows.</p>
+      <p class="sub">Serif titles, system body; radius 10px; spacing 4/8/12/16/24; 200ms ease-out; signature: the streak as a running tally in the header.</p>
+      <ul class="pairs">
+        <li><span class="pair" style="--fg:#5c544a;--pb:#fffdf8" data-fg="#5c544a" data-bg="#fffdf8" data-min="4.5">Aa</span>secondary text on ground, light: 7.3:1</li>
+        <li><span class="pair" style="--fg:#ffffff;--pb:#b4441c" data-fg="#ffffff" data-bg="#b4441c" data-min="4.5">Aa</span>button label on accent, light: 5.6:1</li>
+        <li><span class="pair" style="--fg:#f08a5d;--pb:#1a1714" data-fg="#f08a5d" data-bg="#1a1714" data-min="3">Aa</span>accent on ground, dark: 7.2:1</li>
+      </ul>
+    </article>
+    <article class="direction">
+      <h3>B · Instrument</h3>
+      <p>A precise tool: cool neutrals, tight 4px corners, a blue that only marks state. Reference: Linear. Refuses: illustration, rounded pills.</p>
+      <p class="sub">System type, tabular numbers; radius 4px; spacing 4/8/16; 150ms ease-out; signature: the week as a dense grid of marks.</p>
+      <ul class="pairs">
+        <li><span class="pair" style="--fg:#4a5563;--pb:#f7f9fa" data-fg="#4a5563" data-bg="#f7f9fa" data-min="4.5">Aa</span>secondary text on ground, light: 7.1:1</li>
+        <li><span class="pair" style="--fg:#ffffff;--pb:#1f5fd1" data-fg="#ffffff" data-bg="#1f5fd1" data-min="4.5">Aa</span>button label on accent, light: 5.8:1</li>
+      </ul>
+      <div class="device"><div class="mock dir-b">
+        <div class="m-bar"><p class="m-title">Today</p><p class="m-sub">3 of 5 · streak 12</p></div>
+        <div class="m-list"><div class="m-row"><span>Read 20 pages</span><span>Done</span></div><div class="m-row"><span>Walk 30 minutes</span><span>Done</span></div><div class="m-row"><span>Stretch</span><span>Open</span></div></div>
+        <div class="m-btn">Add habit</div>
+        <div class="m-tabs"><span class="on">Today</span><span>History</span><span>Settings</span></div>
+        <span class="mock-label">Mock, not a render</span>
+      </div></div>
+    </article>
+  </div>
+</section>
+
+<!-- 6. Migration plan: ordered steps, each naming the screens it changes (references/identity.md § Migration plan). -->
+<section id="migration">
+  <h2>Migration plan</h2>
+  <ol>
+    <li>Define the direction's tokens in src/styles/tokens.css beside the old values (no screen changes).</li>
+    <li>Swap colors, most used first: #6200ee (14 uses), #212121 (9), #757575 (6). Home, Empty Today, Settings.</li>
+    <li>Swap type onto the scale, then the radii onto 10px. Home, Empty Today.</li>
+    <li>Rerun tokens.sh; remove the old values once their uses reach 0.</li>
+  </ol>
+</section>
+
+<!-- 7. What was not verified: screens without capture, axes marked unverified, shots not taken. -->
+<section id="unverified">
+  <h2>Not verified</h2>
+  <ul>
+    <li>Dark captures were taken but not judged by the reviewer; desktop viewport not captured.</li>
+    <li>Motion read from code only: no <code>motion</code> shot.</li>
+  </ul>
+</section>
+</main>
+<script>
+  document.getElementById('theme').addEventListener('click', () => {
+    const root = document.documentElement;
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  });
+</script>
+</body>
+</html>

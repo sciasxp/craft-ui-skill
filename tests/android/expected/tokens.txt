@@ -1,0 +1,42 @@
+kind	origin	name	value	uses	files	where
+color	token	Teal40	#0b7285	2	1	./app/src/main/java/ui/theme/Color.kt:3
+color	token	Teal80	#66d9e8	1	1	./app/src/main/java/ui/theme/Color.kt:4
+color	token	scheme.primary	Teal40 / Teal80	1	1	./app/src/main/java/ui/theme/Theme.kt:5
+color	token	surface_tint	#e3fafc / #0b3d45	1	1	./app/src/main/res/values/colors.xml:3
+color	token	Scrim	#00000080	0	0	./app/src/main/java/ui/theme/Color.kt:5
+color	token	scheme.background	Teal40	0	0	./app/src/main/java/ui/theme/Theme.kt:6
+color	literal	-	#777777	1	1	./app/src/main/java/ui/Home.kt:14
+color	literal	-	Color.Red	1	1	./app/src/main/java/ui/Home.kt:22
+font	token	Brand	fraunces	1	1	./app/src/main/java/ui/theme/Type.kt:4
+size	token	type.bodyLarge	16sp	1	1	./app/src/main/java/ui/theme/Type.kt:7
+size	token	type.titleLarge	22sp	0	0	./app/src/main/java/ui/theme/Type.kt:10
+size	literal	-	13sp	1	1	./app/src/main/java/ui/Home.kt:14
+weight	token	type.bodyLarge	regular	1	1	./app/src/main/java/ui/theme/Type.kt:8
+weight	token	type.titleLarge	semibold	0	0	./app/src/main/java/ui/theme/Type.kt:10
+weight	literal	-	bold	1	1	./app/src/main/java/ui/Home.kt:14
+radius	token	CardRadius	12dp	0	0	./app/src/main/java/ui/theme/Theme.kt:13
+radius	token	shapes.medium	12dp	0	0	./app/src/main/java/ui/theme/Theme.kt:11
+radius	token	shapes.small	4dp	0	0	./app/src/main/java/ui/theme/Theme.kt:11
+radius	system	CircleShape	-	1	1	./app/src/main/java/ui/Home.kt:24
+radius	literal	-	6dp	1	1	./app/src/main/java/ui/Home.kt:16
+space	token	Gutter	16dp	2	1	./app/src/main/java/ui/theme/Theme.kt:12
+space	literal	-	12dp	1	1	./app/src/main/java/ui/Home.kt:16
+space	literal	-	24dp	1	1	./app/src/main/java/ui/Home.kt:18
+space	literal	-	8dp	1	1	./app/src/main/java/ui/Home.kt:16
+icon	system	Icons.AutoMirrored.Outlined	-	1	1	./app/src/main/java/ui/Home.kt:20
+icon	system	Icons.Filled	-	1	1	./app/src/main/java/ui/Home.kt:20
+icon	literal	-	drawable	1	1	./app/src/main/java/ui/Home.kt:20
+motion	system	FastOutSlowInEasing	-	1	1	./app/src/main/java/ui/Home.kt:22
+motion	literal	-	300ms	1	1	./app/src/main/java/ui/Home.kt:22
+screen	system	HomeScreen	-	1	1	./app/src/main/java/ui/Home.kt:4
+screen	system	Settings	-	1	1	./app/src/main/java/ui/Home.kt:7
+screen	system	home	-	1	1	./app/src/main/java/ui/Home.kt:6
+# color: 6 token (5 uses), 0 system (0 uses), 2 literal (2 uses); literal share 29%
+# font: 1 token (1 use), 0 system (0 uses), 0 literal (0 uses); literal share 0%
+# size: 2 token (1 use), 0 system (0 uses), 1 literal (1 use); literal share 50%
+# weight: 2 token (1 use), 0 system (0 uses), 1 literal (1 use); literal share 50%
+# radius: 3 token (0 uses), 1 system (1 use), 1 literal (1 use); literal share 50%
+# space: 1 token (2 uses), 0 system (0 uses), 3 literal (3 uses); literal share 60%
+# icon: 0 token (0 uses), 2 system (2 uses), 1 literal (1 use); literal share 33%
+# motion: 0 token (0 uses), 1 system (1 use), 1 literal (1 use); literal share 50%
+# screen: 3

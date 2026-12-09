@@ -27,6 +27,16 @@ Read the build settings once: `IPHONEOS_DEPLOYMENT_TARGET`, `MACOSX_DEPLOYMENT_T
 
 The project's theme (`theme.*`, `Theme.Color`, asset-catalog colors, a `DesignSystem` module) when it has one; else SwiftUI's semantic values: `.primary`, `.secondary`, `Color(.systemBackground)`, text styles (`.font(.body)`), `.tint`. Never replace a project token with a system value to pass a gate.
 
+## Identity
+
+For the `identity` verb ([IDENTITY.md](../../IDENTITY.md)):
+
+```bash
+<profile-dir>/scripts/tokens.sh <path ...> > <run>/tokens.tsv
+```
+
+It reads the definitions where they live (asset-catalog colorsets with the dark appearance second, `static let`/`static var` Colors, Fonts and CGFloats of a type or extension, named `Type.name`; a number counts as radius or spacing when the type or name says so), counts their uses (`Color("Name")`, the generated `.name` symbol, `Type.name`), and lists text styles, semantic colors and system hues, weights, SF Symbols (`.fill` apart), animation presets and `.padding()` as `system`, every raw value elsewhere as `literal`. Screens are views named `…Screen` or that set `.navigationTitle`. Not read: UIKit views and storyboards, `Localizable.xcstrings` (read the voice from the captures' accessibility evidence), colors built at runtime. Captures: verify.md's `light`, `dark` and accessibility evidence per screen, on each platform that ships.
+
 ## Direction
 
 - **Reference apps**: Photos for a grid of media, Books for a reader, Files or Finder for browsing, Settings for preferences, Notes for an editor, Music for a library, Mail for a list and detail.

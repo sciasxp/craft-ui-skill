@@ -32,6 +32,16 @@ On the web the keyboard half of F14 holds on every viewport (gates.md). A page w
 
 The project's design system when it has one: CSS custom properties on `:root` (a `tokens.css`, `variables.css`, a `tokens` folder), the Tailwind theme (`tailwind.config.*`, or `@theme` in the CSS with Tailwind 4), a component library's theme (MUI, Chakra, Mantine, shadcn's CSS variables), Sass variables. Else the platform: the `system-ui` font stack at `1rem`, relative units, CSS system colors (`Canvas`, `CanvasText`, `LinkText`, `AccentColor`) with `color-scheme: light dark`. Tailwind's default scale counts as tokens; arbitrary values do not. Never replace a project token with a framework default to pass a gate.
 
+## Identity
+
+For the `identity` verb ([IDENTITY.md](../../IDENTITY.md)):
+
+```bash
+<profile-dir>/scripts/tokens.sh <path ...> > <run>/tokens.tsv
+```
+
+It reads the definitions where they live (CSS custom properties on `:root` and their dark redefinitions, Sass variables, `tailwind.config.*` theme keys, Tailwind 4 `@theme`), counts their uses (`var(--x)`, the utility classes of a theme key), and lists Tailwind's default scale and CSS system colors as `system`, every raw value elsewhere as `literal`. Screens come from file-based routes (`pages/`, `app/**/page.*`, `src/routes/**/+page.svelte`), `<Route path>` and router configs with `path:`, and plain `.html` pages. Not read: CSS-in-JS theme objects (MUI, Chakra, styled-components themes), values built at runtime, copy in i18n catalogs (read the voice from the captures' ARIA snapshots). Captures: `web-shots.mjs` with `SHOTS="light dark a11y"` per screen, on each viewport that ships.
+
 ## Direction
 
 - **Reference sites**: GOV.UK for forms and transactional content, Stripe's and MDN's documentation for docs, Linear for an app's list and detail, GitHub for tables of items and their detail, Are.na or Unsplash for a grid of media, the Guardian for long reading.

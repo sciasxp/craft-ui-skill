@@ -1,0 +1,3 @@
+// expect: space token $gap 20px, 1 use (the definition is not a use)
+$gap : 20px;
+.stack { margin: $gap; }

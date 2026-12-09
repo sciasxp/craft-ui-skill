@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: shellcheck install.sh tests/run.sh skills/craft-ui/scripts/*.sh skills/craft-ui/profiles/*/scripts/*.sh
+      - run: shellcheck install.sh tests/run.sh tests/check-report.sh skills/craft-ui/scripts/*.sh skills/craft-ui/profiles/*/scripts/*.sh
 
   tests:
     # GNU and BSD tools differ (find, sort, sed); the scanners must give the same output on both.
@@ -35,3 +35,18 @@ jobs:
           test -x "$D/profiles/android/scripts/compose-scan.sh"
           HOME="$PWD/home" sh -s -- --agent claude --uninstall < "$GITHUB_WORKSPACE/install.sh"
           test ! -e "$D"
+
+  report-checker:
+    # The identity report checker (Playwright) on the template's worked example, which must pass, and on broken copies.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Syntax of the Node scripts
+        run: for f in skills/craft-ui/scripts/*.mjs skills/craft-ui/profiles/*/scripts/*.mjs tests/identity/*.mjs; do node --check "$f"; done
+      - name: Run the report checker
+        run: |
+          cd "$RUNNER_TEMP"
+          npm init -y >/dev/null
+          npm i playwright
+          npx playwright install --with-deps chromium
+          PLAYWRIGHT_DIR="$PWD" bash "$GITHUB_WORKSPACE/tests/check-report.sh"

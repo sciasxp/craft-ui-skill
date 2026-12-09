@@ -33,6 +33,16 @@ A tablet that ships without window-size-class layouts is an R19 finding, not a r
 
 The project's theme when it has one: the `ColorScheme`, `Typography` and `Shapes` its `MaterialTheme` wrapper passes, and its spacing object (a `Spacing` or `Dimens` class, a `LocalSpacing` composition local), usually in `ui/theme` or a `designsystem` module. Else Material 3's own roles: `MaterialTheme.colorScheme.*` (`primary`, `onSurface`, `surfaceContainer…`), `MaterialTheme.typography.*` (`bodyLarge`, `titleMedium`), `MaterialTheme.shapes.*`. Dynamic color (`dynamicLightColorScheme`) is a token source, with the project's scheme as the fallback. Never replace a project token with a Material default to pass a gate.
 
+## Identity
+
+For the `identity` verb ([IDENTITY.md](../../IDENTITY.md)):
+
+```bash
+<profile-dir>/scripts/tokens.sh <path ...> > <run>/tokens.tsv
+```
+
+It reads the definitions where they live (`val Name = Color(0x…)`, `.dp`, `.sp` and `FontFamily(…)` values, `res/values*/colors.xml` with the night value second, the keys of `Typography(…)`, `Shapes(…)` and `light`/`darkColorScheme(…)`), counts their uses (a scheme role or type style used through `MaterialTheme` counts on its token row), and lists Material roles the project does not redefine, `CircleShape`, the Material icon styles and the Compose easings as `system`, every raw value elsewhere as `literal`. A `val` inside a composable counts as a token: judge it in the reading. Screens come from `composable(…)` destinations and `@Composable fun …Screen`. Not read: dynamic color (Material You, which replaces the palette at runtime: say so on the palette axis), XML layouts and themes beyond `colors.xml`, `strings.xml` (read the voice from the captures' accessibility evidence). Captures: `android-shots.sh` light, dark and the accessibility dump per screen.
+
 ## Direction
 
 - **Reference apps**: Google Photos for a grid of media, Play Books for a reader, Files by Google for browsing, Settings for preferences, Keep for an editor, YouTube Music for a library, Gmail for a list and detail (and its tablet two-pane).

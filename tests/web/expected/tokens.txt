@@ -1,0 +1,52 @@
+kind	origin	name	value	uses	files	where
+color	token	--accent	#3b5bdb	1	1	./src/tokens.css:5
+color	token	--bg	#ffffff / #111111	1	1	./src/tokens.css:6
+color	token	--ink	#1a1a1a / #eeeeee	1	1	./src/tokens.css:7
+color	token	brand	#0b7285	1	1	./tailwind.config.js:7
+color	token	brand-600	#0a6475	0	0	./tailwind.config.js:7
+color	system	CanvasText	-	1	1	./src/app.css:14
+color	system	gray-50	-	1	1	./src/pages/index.tsx:5
+color	system	gray-900	-	1	1	./src/pages/index.tsx:5
+color	literal	-	#777777	2	2	./src/app.css:6
+color	literal	-	#7a7a7a	1	1	./src/app.css:8
+color	literal	-	#f4f4f4	1	1	./src/pages/index.tsx:10
+color	literal	-	#ffffff	1	1	./src/app.css:10
+font	token	--font-body	"Source Sans 3", system-ui	1	1	./src/tokens.css:10
+font	token	display	Fraunces	0	0	./tailwind.config.js:9
+font	system	system-ui	-	1	1	./src/app.css:14
+font	literal	-	Georgia	1	1	./src/app.css:12
+size	system	text-2xl	-	1	1	./src/pages/index.tsx:8
+size	literal	-	13px	1	1	./src/pages/index.tsx:10
+size	literal	-	28px	1	1	./src/app.css:12
+weight	system	font-semibold	-	1	1	./src/pages/index.tsx:8
+weight	literal	-	semibold	1	1	./src/app.css:12
+radius	token	--radius-card	12px	2	2	./src/tokens.css:8
+radius	token	card	14px	1	1	./tailwind.config.js:8
+radius	system	rounded-lg	-	1	1	./src/pages/index.tsx:8
+radius	literal	-	6px	1	1	./src/app.css:8
+space	token	$gap	20px	1	1	./src/_vars.scss:2
+space	token	--space-2	8px	1	1	./src/tokens.css:9
+space	system	4	-	1	1	./src/pages/index.tsx:5
+space	literal	-	12px	1	1	./src/app.css:8
+space	literal	-	16px	1	1	./src/app.css:8
+space	literal	-	7px	1	1	./src/pages/index.tsx:10
+icon	system	lucide-react	-	1	1	./src/pages/index.tsx:2
+icon	literal	-	inline svg	1	1	./src/pages/index.tsx:14
+motion	token	--duration-fast	150ms	0	0	./src/tokens.css:11
+motion	system	duration-200	-	1	1	./src/pages/index.tsx:16
+motion	system	ease-out	-	1	1	./src/pages/index.tsx:16
+motion	literal	-	150ms	1	1	./src/app.css:4
+motion	literal	-	ease-out	1	1	./src/app.css:4
+screen	system	/	-	1	1	./src/pages/index.tsx:1
+screen	system	/book/:id	-	1	1	./src/router.tsx:5
+screen	system	/settings	-	1	1	./src/router.tsx:3
+screen	system	index.html	-	1	1	./index.html:1
+# color: 5 token (4 uses), 3 system (3 uses), 4 literal (5 uses); literal share 42%
+# font: 2 token (1 use), 1 system (1 use), 1 literal (1 use); literal share 33%
+# size: 0 token (0 uses), 1 system (1 use), 2 literal (2 uses); literal share 67%
+# weight: 0 token (0 uses), 1 system (1 use), 1 literal (1 use); literal share 50%
+# radius: 2 token (3 uses), 1 system (1 use), 1 literal (1 use); literal share 20%
+# space: 2 token (2 uses), 1 system (1 use), 3 literal (3 uses); literal share 50%
+# icon: 0 token (0 uses), 1 system (1 use), 1 literal (1 use); literal share 50%
+# motion: 1 token (0 uses), 2 system (2 uses), 2 literal (2 uses); literal share 50%
+# screen: 4

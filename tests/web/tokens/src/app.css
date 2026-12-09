@@ -1,0 +1,14 @@
+/* expect: one use each of --bg, --ink, --radius-card, --space-2, --font-body; --accent once here */
+.card { background: var(--bg); color: var(--ink); border-radius: var(--radius-card); padding: var(--space-2); font-family: var(--font-body); }
+/* expect: motion literals 150ms and ease-out */
+.button { background: var(--accent); transition: background-color 150ms ease-out; }
+/* expect: color literal #777777 (here and in index.tsx: 2 uses, 2 files) */
+.muted { color: #777; }
+/* expect: color literal #7a7a7a, radius literal 6px, space literals 12px and 16px */
+.muted-2 { color: #7a7a7a; border-radius: 6px; padding: 12px 16px; }
+/* expect: color literal #ffffff from the hover rule (a selector colon is not a declaration) */
+.link:hover { color: #fff; }
+/* expect: font literal Georgia, size literal 28px, weight literal semibold */
+.title { font-family: Georgia, serif; font-size: 28px; font-weight: 600; }
+/* expect: font system system-ui, color system CanvasText */
+.body { font-family: system-ui; color: CanvasText; }

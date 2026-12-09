@@ -15,7 +15,7 @@ fail=0
 ok()  { printf 'ok   %s\n' "$1"; }
 bad() { printf 'FAIL %s\n' "$1"; fail=1; }
 
-# scanner cases: profile | case name | scanner script | environment
+# scanner cases: profile | case name | scanner script | environment | fixture folder (default fixtures)
 cases=(
     "apple|ios|ios-scan.sh|PLATFORM=ios"
     "apple|macos|ios-scan.sh|PLATFORM=macos"
@@ -25,12 +25,16 @@ cases=(
 )
 [[ -x "$SK/profiles/android/scripts/compose-scan.sh" ]] && cases+=("android|compose|compose-scan.sh|")
 [[ -x "$SK/profiles/web/scripts/web-scan.sh" ]] && cases+=("web|web|web-scan.sh|")
+# identity inventory: tokens.sh on its own fixtures
+for prof in web android apple; do
+    [[ -x "$SK/profiles/$prof/scripts/tokens.sh" ]] && cases+=("$prof|tokens|tokens.sh||tokens")
+done
 
 for c in "${cases[@]}"; do
-    IFS='|' read -r prof name scan envs <<<"$c"
+    IFS='|' read -r prof name scan envs dir <<<"$c"
     read -ra env <<<"$envs"
     exp="$ROOT/tests/$prof/expected/$name.txt"
-    actual="$(cd "$ROOT/tests/$prof/fixtures" && env -u MIN_IOS -u MIN_MACOS -u IOS_SCAN_EXCLUDE -u REDUCE_MOTION_HELPERS \
+    actual="$(cd "$ROOT/tests/$prof/${dir:-fixtures}" && env -u MIN_IOS -u MIN_MACOS -u IOS_SCAN_EXCLUDE -u REDUCE_MOTION_HELPERS \
         -u SCAN_EXCLUDE ${env[@]+"${env[@]}"} "$SK/profiles/$prof/scripts/$scan" . 2>&1)"
     if [[ $update -eq 1 ]]; then
         mkdir -p "$(dirname "$exp")"; printf '%s\n' "$actual" >"$exp"; echo "updated $prof/$name"
@@ -61,7 +65,7 @@ done
 # every profile in the registry has the contract's sections
 for p in "$SK"/profiles/*/PROFILE.md; do
     missing=""
-    for s in Detect Platforms 'Project rules' Tokens Direction Build Sweep Verify 'Accessibility evidence'; do
+    for s in Detect Platforms 'Project rules' Tokens Identity Direction Build Sweep Verify 'Accessibility evidence'; do
         grep -q "^## $s\$" "$p" || missing="$missing [$s]"
     done
     if [[ -z "$missing" ]]; then ok "contract of ${p#"$SK"/}"; else bad "${p#"$SK"/} lacks$missing"; fi
@@ -72,6 +76,7 @@ H=$(mktemp -d); trap 'rm -rf "$H"' EXIT
 mkdir -p "$H/.claude"
 if HOME="$H" sh "$ROOT/install.sh" --agent claude >/dev/null && [[ -f "$H/.claude/skills/craft-ui/SKILL.md" ]] \
     && [[ -x "$H/.claude/skills/craft-ui/profiles/apple/scripts/ios-scan.sh" ]] \
+    && [[ -x "$H/.claude/skills/craft-ui/profiles/web/scripts/tokens.sh" ]] && [[ -f "$H/.claude/skills/craft-ui/assets/identity.html" ]] \
     && HOME="$H" sh "$ROOT/install.sh" --agent claude --uninstall >/dev/null && [[ ! -e "$H/.claude/skills/craft-ui" ]]; then
     ok "install.sh install and uninstall"
 else

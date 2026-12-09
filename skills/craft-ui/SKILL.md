@@ -1,7 +1,7 @@
 ---
 name: craft-ui
-description: Design, refine, or audit app screens so they read as crafted, not generated, on any UI stack through profiles detected from the repo (apple: SwiftUI on iOS, iPadOS, macOS; android: Jetpack Compose on phones, tablets, foldables; web: HTML/CSS and React, Vue, Svelte; others fall back to a generic profile), with a tiered quality floor, evidence captured from the running app and a fresh-eyes review. Use for a new screen or flow, a screen that looks generic or "AI-made", a phone layout that needs a real tablet or desktop version, or a design audit of a view. Not for API correctness (the platform's specialist skill) or a design question answered without building and capturing the screen.
-argument-hint: "build <screen or flow> | refine <target> [polish|quieter|bolder|distill|clarify] | audit <target>"
+description: Design, refine, or audit app screens so they read as crafted, not generated, on any UI stack through profiles detected from the repo (apple: SwiftUI on iOS, iPadOS, macOS; android: Jetpack Compose on phones, tablets, foldables; web: HTML/CSS and React, Vue, Svelte; others fall back to a generic profile), with a tiered quality floor, evidence captured from the running app and a fresh-eyes review. Use for a new screen or flow, a screen that looks generic or "AI-made", a phone layout that needs a real tablet or desktop version, a design audit of a view, or reading an app's visual identity and proposing one when it has none. Not for API correctness (the platform's specialist skill) or a design question answered without building and capturing the screen.
+argument-hint: "build <screen or flow> | refine <target> [polish|quieter|bolder|distill|clarify] | audit <target> | identity [screens]"
 ---
 
 # Craft UI
@@ -19,6 +19,7 @@ Everything that depends on the stack (how to tell what ships, the tokens, the sc
 | `build <screen or flow>` | 0 to 7 | yes |
 | `refine <target> [modifier]` | 0, 1, 3 to 7 (skip direction: the incumbent look is kept) | yes |
 | `audit <target>` | 0, 1, 4, 5, 6, 7 | no, report only |
+| `identity [screens]` | its own flow: [IDENTITY.md](IDENTITY.md) | no, an HTML report; `DESIGN.md` only after the user approves |
 
 No verb: infer it from the request; ask once only when `build` and `refine` both fit. Refine modifiers: **polish** (finish checks and states, nothing structural), **quieter** (remove decoration, lower contrast of secondary layers), **bolder** (strengthen the one signature, never add a second), **distill** (remove elements until the primary action stands alone), **clarify** (copy, labels, errors, empty states only).
 

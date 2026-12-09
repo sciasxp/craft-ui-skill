@@ -33,6 +33,7 @@ Reinicie o agente e chame a skill pelo nome. No Claude Code:
 /craft-ui build <tela ou fluxo>      constrói uma tela nova no piso, com todos os estados
 /craft-ui refine <alvo> polish       melhora uma tela: polish, quieter, bolder, distill ou clarify
 /craft-ui audit <alvo>               só relatório: achados e vereditos, sem edições
+/craft-ui identity [telas]           lê a identidade visual do app, ou propõe uma: relatório HTML, sem edições
 ```
 
 ## O que a torna diferente
@@ -146,9 +147,11 @@ Depois, reinicie o agente: as skills são carregadas na inicialização.
 ```
 skills/craft-ui/
   SKILL.md        ponto de entrada: os verbos e os oito passos
+  IDENTITY.md     o verbo identity: inventário, capturas, leitura, consolidar ou propor, mocks, relatório
   PROFILES.md     como as stacks são detectadas, o fallback genérico e o contrato dos perfis
   references/     gates, matriz de capturas, direção e os prompts do leitor cego e do revisor
-  scripts/        v-gates.sh (os gates visuais por seção), glance.sh (a redução para 160 px)
+  assets/         identity.html, o modelo do relatório
+  scripts/        v-gates.sh (os gates visuais por seção), glance.sh (a redução para 160 px), check-report.mjs (o verificador do relatório)
   profiles/       apple, android, web: PROFILE.md, a leitura dos gates na plataforma, comandos de captura, scripts
 ```
 
@@ -159,9 +162,10 @@ As instruções da skill estão em inglês porque quem as lê é o agente.
 ```sh
 tests/run.sh            # o scanner de cada perfil nos fixtures, as listas de gates, o contrato dos perfis, o instalador
 tests/run.sh --update   # regrava a saída esperada dos scanners; depois confira `git diff tests` com os comentários dos fixtures
+PLAYWRIGHT_DIR=<pasta> tests/check-report.sh   # o verificador do relatório no exemplo do modelo e em cópias quebradas
 ```
 
-O CI roda `tests/run.sh` em Linux e macOS, `shellcheck` em todos os scripts shell e a instalação de uma linha.
+O CI roda `tests/run.sh` em Linux e macOS, `shellcheck` em todos os scripts shell, a instalação de uma linha e `tests/check-report.sh` com Playwright.
 
 ## Créditos
 

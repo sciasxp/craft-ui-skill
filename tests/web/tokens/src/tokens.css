@@ -1,0 +1,15 @@
+/* Definitions are token rows, whatever the folder. --bg and --ink carry their dark value after " / ".
+   expect: color token --accent #3b5bdb (1 use, in app.css), --bg #ffffff / #111111, --ink #1a1a1a / #eeeeee
+   expect: radius token --radius-card 12px; space token --space-2 8px; font token --font-body; motion token --duration-fast 150ms (0 uses) */
+:root {
+  --accent: #3B5BDB;
+  --bg: #fff;
+  --ink: #1a1a1a;
+  --radius-card: 12px;
+  --space-2: 8px;
+  --font-body: "Source Sans 3", system-ui;
+  --duration-fast: 150ms;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #111; --ink: #eee; }
+}

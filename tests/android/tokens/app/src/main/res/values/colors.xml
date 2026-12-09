@@ -1,0 +1,4 @@
+<!-- expect: color token surface_tint "#e3fafc / #0b3d45" (the night value second), 1 use -->
+<resources>
+    <color name="surface_tint">#FFE3FAFC</color>
+</resources>
