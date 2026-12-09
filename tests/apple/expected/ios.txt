@@ -1,0 +1,67 @@
+./Gates.swift:8  [F4 tap-gesture]  Text("tap").onTapGesture { withAnimation { } }
+./Gates.swift:10  [F8 safe-area]  Color.clear.ignoresSafeArea()
+./Gates.swift:12  [F9 gesture-block]  Form { }.interactiveDismissDisabled()
+./Gates.swift:14  [F9 gesture-block]  List { }.navigationBarBackButtonHidden(true)
+./Gates.swift:16  [F10 placeholder]  Text("Lorem ipsum dolor sit amet")
+./Gates.swift:18  [F10 placeholder]  Text("Item 3")
+./Gates.swift:20  [F11 emoji]  Text("🔥 Streak")
+./Gates.swift:24  [R1 gradient]  LinearGradient(colors: [.purple, .blue], startPoint: .top, endPoint: .bottom)
+./Gates.swift:26  [R2 glass-material]  Text("x").background(.ultraThinMaterial)
+./Gates.swift:28  [R2 glass-material]  Button("y") { }.buttonStyle(.glass)
+./Gates.swift:30  [R9 hidden-chrome]  NavigationStack { }.toolbar(.hidden)
+./Gates.swift:32  [R13 loop]  Circle().animation(.easeInOut.repeatForever(), value: 1)
+./Gates.swift:40  [R16 weight]  Text("thin").fontWeight(.ultraLight)
+./Gates.swift:42  [R16 weight]  Text("brand").font(.custom("Inter-Regular", size: 17, relativeTo: .body))
+./Gates.swift:44  [R18 filler]  Text("Get Started")
+./Gates.swift:46  [R20 appearance-lock]  Text("lock").preferredColorScheme(.dark)
+./Gates.swift:34  [R15 accent-bar]  Rectangle()
+./Gates.swift:8  [F7 reduce-motion]  animates but never reads accessibilityReduceMotion
+./Literals.swift:7  [F1 color-literal]  Color(red: 1, green: 0, blue: 0)
+./Literals.swift:9  [F1 color-literal]  Color(hue: 0.5, saturation: 1, brightness: 1)
+./Literals.swift:11  [F1 color-literal]  Color(.sRGB, red: 1, green: 1, blue: 1)
+./Literals.swift:13  [F1 color-literal]  let a = UIColor(white: 0.5, alpha: 1)
+./Literals.swift:15  [F1 color-literal]  let b = NSColor(calibratedRed: 1, green: 0, blue: 0, alpha: 1)
+./Literals.swift:17  [F1 color-literal]  let c = NSColor(deviceHue: 0.1, saturation: 1, brightness: 1, alpha: 1)
+./Literals.swift:19  [F1 color-literal]  let d = #colorLiteral(red: 1, green: 1, blue: 1, alpha: 1)
+./Literals.swift:23  [F2 fixed-font]  Text("a").font(.system(size: 14))
+./Literals.swift:25  [F2 fixed-font]  Text("b").font(.custom("Charter", size: 14))
+./Literals.swift:29  [F2 fixed-font]  let e = NSFont.systemFont(ofSize: 13)
+./Literals.swift:32  [R17 literal]  4 spacing/radius literals, values 8, 12, 16
+./MacApp.swift:22  [F7 reduce-motion]  animates but never reads accessibilityReduceMotion
+./MotionHelper.swift:8  [F7 reduce-motion]  animates but never reads accessibilityReduceMotion
+./Platforms.swift:9  [R4 shadow]  Text("1").shadow(radius: 1)
+./Platforms.swift:14  [R4 shadow]  Text("3").shadow(radius: 3)
+./Platforms.swift:19  [R4 shadow]  Text("5").shadow(radius: 5)
+./Platforms.swift:24  [R4 shadow]  Text("7").shadow(radius: 7)
+./Platforms.swift:35  [R4 shadow]  Text("11").shadow(radius: 11)
+./Platforms.swift:41  [R4 shadow]  Text("13").shadow(radius: 13)
+./Platforms.swift:45  [R4 shadow]  Text("14").shadow(radius: 14)
+./Usability.swift:14  [F17 destructive-role]  Button("Delete Chapter") { }
+./Usability.swift:26  [F16 silent-failure]  } catch {}
+./Usability.swift:28  [F16 silent-failure]  try? await write()
+./Usability.swift:30  [F16 silent-failure]  _ = try? read()
+./Usability.swift:11  [R24 gesture-only]  swipe or long-press action, and no .contextMenu in the file
+
+--- candidates by gate ---
+F1    7
+R4    7
+F16   3
+F2    3
+F7    3
+F10   2
+F9    2
+R16   2
+R2    2
+F11   1
+F17   1
+F4    1
+F8    1
+R1    1
+R13   1
+R15   1
+R17   1
+R18   1
+R20   1
+R24   1
+R9    1
+Candidates only: judge each against gates.md and the project design rules.

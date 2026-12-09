@@ -1,0 +1,60 @@
+/* Each "expect" comment names what the next code line must produce; "none" means no hit. */
+/* R17 is one line per file, on the first literal: expect "R17 literal" at the .card padding line,
+   5 literals, values 1.5rem, 4px, 12px, 16px, 24px (sorted by number). */
+/* The file animates and never reads prefers-reduced-motion: expect one F7 at the first animation, the .dot line. */
+:root {
+  /* expect none: custom properties are token definitions */
+  --brand: #6200ee;
+  --radius-card: 12px;
+}
+.card {
+  padding: 16px 24px;
+  gap: 1.5rem;
+  border-radius: 12px;
+  /* expect F1 color-literal */
+  color: #333;
+  /* expect F1 color-literal */
+  background: rgba(0, 0, 0, 0.5);
+  /* expect none: a token */
+  border-color: var(--brand);
+  /* expect F2 fixed-font */
+  font-size: 14px;
+  /* expect none: rem follows the user's font size */
+  line-height: 1.5rem;
+  /* expect R1 gradient */
+  background-image: linear-gradient(135deg, var(--purple), var(--blue));
+  /* expect R2 blur */
+  backdrop-filter: blur(12px);
+  /* expect R4 shadow */
+  box-shadow: 0 4px 12px var(--shadow);
+  /* expect R4 glow */
+  box-shadow: 0 0 24px var(--accent);
+  /* expect none: no shadow */
+  box-shadow: none;
+}
+.eyebrow {
+  /* expect R8 caps-tracking */
+  text-transform: uppercase;
+  /* expect R8 caps-tracking */
+  letter-spacing: 0.1em;
+  /* expect R16 weight */
+  font-weight: 300;
+  /* expect R16 weight */
+  font-family: "Inter", system-ui, sans-serif;
+  margin: 4px;
+}
+.callout {
+  /* expect R15 accent-bar */
+  border-left: 4px solid var(--accent);
+  /* expect none: a hairline is not a bar */
+  border-left: 1px solid var(--line);
+}
+/* expect F14 focus-removed */
+button:focus { outline: none; }
+/* expect F14 hover-only: the actions show on hover and the selector has no :focus twin */
+.row:hover .actions { opacity: 1; }
+/* expect none: the reveal also answers keyboard focus */
+.row:hover .menu, .row:focus-within .menu { opacity: 1; }
+/* expect R13 loop */
+.dot { animation: pulse 1s infinite; }
+@keyframes pulse { from { opacity: 0.4; } to { opacity: 1; } }

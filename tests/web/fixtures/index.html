@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<!-- Each "expect" comment names what the next code line must produce; "none" means no hit. -->
+<!-- viewport-fit=cover with no env(safe-area-inset-*) anywhere in the scan: expect one F8 safe-area on the meta line. -->
+<!-- expect R20 appearance-lock -->
+<html lang="en" class="dark">
+<head>
+  <!-- expect F9 zoom-block (and the file's F8 safe-area) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <!-- expect R20 appearance-lock -->
+  <meta name="color-scheme" content="dark">
+  <!-- expect none: both schemes -->
+  <meta name="color-scheme" content="light dark">
+  <!-- expect R16 weight -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600" rel="stylesheet">
+</head>
+<body>
+  <!-- expect F13 shortcut-collision -->
+  <button accesskey="s">Save</button>
+  <script>
+    // expect F9 leave-guard
+    window.addEventListener("beforeunload", warn);
+  </script>
+</body>
+</html>

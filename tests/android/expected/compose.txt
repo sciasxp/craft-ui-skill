@@ -1,0 +1,64 @@
+./Gates.kt:8  [F4 clickable]  Text("open", Modifier.clickable { onDone() })
+./Gates.kt:12  [F4 tap-gesture]  Box(Modifier.pointerInput(Unit) { detectTapGestures { onDone() } })
+./Gates.kt:14  [F9 back-handler]  BackHandler { onDone() }
+./Gates.kt:16  [F9 back-handler]  PredictiveBackHandler { progress -> progress.collect { } }
+./Gates.kt:18  [F9 dismiss-block]  Dialog(onDismissRequest = onDone, properties = DialogProperties(dismissOnBackPress = false)) { }
+./Gates.kt:20  [F10 placeholder]  Text("Lorem ipsum dolor sit amet")
+./Gates.kt:22  [F10 placeholder]  Text("Item 3")
+./Gates.kt:24  [F11 emoji]  Text("🔥 Streak")
+./Gates.kt:28  [R1 gradient]  Box(Modifier.background(Brush.verticalGradient(listOf(Purple, Blue))))
+./Gates.kt:30  [R2 blur]  Image(painter, null, Modifier.blur(16.dp))
+./Gates.kt:32  [R4 shadow]  Card(Modifier.shadow(8.dp)) { }
+./Gates.kt:34  [R4 colored-shadow]  Card(Modifier.shadow(12.dp, spotColor = accent)) { }
+./Gates.kt:36  [R8 caps-tracking]  Text(label.uppercase())
+./Gates.kt:38  [R8 caps-tracking]  Text("Section", letterSpacing = 1.5.sp)
+./Gates.kt:42  [R9 drawer]  ModalNavigationDrawer(drawerContent = { }) { }
+./Gates.kt:44  [R13 loop]  val alpha by transition.animateFloat(0f, 1f, infiniteRepeatable(tween(800)), label = "pulse")
+./Gates.kt:46  [R16 weight]  Text("thin", fontWeight = FontWeight.Light)
+./Gates.kt:48  [F1 font-literal]  val brand = FontFamily(Font(GoogleFont("Inter"), provider))
+./Gates.kt:48  [R16 weight]  val brand = FontFamily(Font(GoogleFont("Inter"), provider))
+./Gates.kt:50  [R18 filler]  Button(onClick = onDone) { Text("Get Started") }
+./Gates.kt:52  [R20 appearance-lock]  AppTheme(darkTheme = true) { }
+./Gates.kt:57  [F9 back-handler]  override fun onBackPressed() { }
+./Gates.kt:60  [R20 appearance-lock]  fun lock() = AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
+./Literals.kt:9  [F1 color-literal]  val brand = Color(0xFF6200EE)
+./Literals.kt:11  [F1 color-literal]  val red = Color(red = 1f, green = 0f, blue = 0f)
+./Literals.kt:13  [F1 color-literal]  Text("x", color = Color.Red)
+./Literals.kt:15  [F1 color-literal]  val parsed = Color(android.graphics.Color.parseColor("#FF0000"))
+./Literals.kt:21  [F1 font-literal]  Text("x", fontSize = 18.sp)
+./Literals.kt:23  [F1 font-literal]  val face = FontFamily(Font(R.font.brand_regular))
+./Literals.kt:25  [F2 fixed-font]  Text("x", fontSize = with(LocalDensity.current) { 18.dp.toSp() })
+./Literals.kt:27  [F2 fixed-font]  CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 1f)) { }
+./Literals.kt:30  [R17 literal]  6 spacing/radius literals, values 4, 8, 12, 16, 24
+./Shipped.kt:11  [F10 placeholder]  Text("Title")
+./Usability.kt:28  [R17 literal]  1 spacing/radius literal, values 4
+./Usability.kt:13  [F4 unlabeled-icon-button]  Icon(Icons.Default.Delete, contentDescription = null)
+./Usability.kt:16  [F4 unlabeled-icon-button]  FloatingActionButton(onClick = { }) { Icon(Icons.Default.Add, null) }
+./Usability.kt:35  [F16 silent-failure]  try { repo.save() } catch (e: IOException) { }
+./Usability.kt:39  [F16 silent-failure]  } catch (e: Exception) {
+./Usability.kt:43  [F16 silent-failure]  val saved = runCatching {
+./Usability.kt:24  [R15 accent-bar]  Box(Modifier.width(4.dp)
+./Usability.kt:30  [R15 accent-bar]  VerticalDivider(thickness = 3.dp, color = MaterialTheme.colorScheme.primary)
+./Usability.kt:10  [R24 gesture-only]  long-press or swipe action, and no DropdownMenu in the file
+
+--- candidates by gate ---
+F1    7
+F4    4
+F9    4
+F10   3
+F16   3
+F2    2
+R15   2
+R16   2
+R17   2
+R20   2
+R4    2
+R8    2
+F11   1
+R1    1
+R13   1
+R18   1
+R2    1
+R24   1
+R9    1
+Candidates only: judge each against gates.md and the project design rules.

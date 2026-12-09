@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+# Regression tests: each profile's scanner on tests/<profile>/fixtures, diffed against tests/<profile>/expected/<case>.txt;
+# the v-gates lists; then an install.sh smoke test in a throwaway HOME. Exit 1 on any failure.
+# Usage: tests/run.sh            run everything
+#        tests/run.sh --update   rewrite the expected scanner output (then read `git diff tests`: the fixtures say in
+#                                comments what each line must produce, and the new output must still match them)
+set -uo pipefail
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 LC_ALL=C   # C: the scanners sort file names the same on Linux and macOS
+
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+SK="$ROOT/skills/craft-ui"
+update=0
+[[ "${1:-}" == "--update" ]] && update=1
+fail=0
+ok()  { printf 'ok   %s\n' "$1"; }
+bad() { printf 'FAIL %s\n' "$1"; fail=1; }
+
+# scanner cases: profile | case name | scanner script | environment
+cases=(
+    "apple|ios|ios-scan.sh|PLATFORM=ios"
+    "apple|macos|ios-scan.sh|PLATFORM=macos"
+    "apple|catalyst|ios-scan.sh|PLATFORM=catalyst"
+    "apple|all|ios-scan.sh|PLATFORM=all"
+    "apple|helper|ios-scan.sh|PLATFORM=ios REDUCE_MOTION_HELPERS=motionAware"
+)
+[[ -x "$SK/profiles/android/scripts/compose-scan.sh" ]] && cases+=("android|compose|compose-scan.sh|")
+[[ -x "$SK/profiles/web/scripts/web-scan.sh" ]] && cases+=("web|web|web-scan.sh|")
+
+for c in "${cases[@]}"; do
+    IFS='|' read -r prof name scan envs <<<"$c"
+    read -ra env <<<"$envs"
+    exp="$ROOT/tests/$prof/expected/$name.txt"
+    actual="$(cd "$ROOT/tests/$prof/fixtures" && env -u MIN_IOS -u MIN_MACOS -u IOS_SCAN_EXCLUDE -u REDUCE_MOTION_HELPERS \
+        -u SCAN_EXCLUDE ${env[@]+"${env[@]}"} "$SK/profiles/$prof/scripts/$scan" . 2>&1)"
+    if [[ $update -eq 1 ]]; then
+        mkdir -p "$(dirname "$exp")"; printf '%s\n' "$actual" >"$exp"; echo "updated $prof/$name"
+    elif [[ ! -f "$exp" ]]; then
+        bad "$prof/$name: no expected file (run with --update, then review it)"
+    elif diff -u "$exp" <(printf '%s\n' "$actual") >/dev/null; then
+        ok "scan $prof/$name"
+    else
+        bad "scan $prof/$name"; diff -u "$exp" <(printf '%s\n' "$actual") | sed 's/^/     /'
+    fi
+done
+[[ $update -eq 1 ]] && exit 0
+
+# v-gates: core holds the phone gates; desktop adds the window gates; a bad section is refused
+core=$("$SK/scripts/v-gates.sh" | tr '\n' ' ')
+all=$("$SK/scripts/v-gates.sh" core large desktop | tr '\n' ' ')
+if [[ "$core" == "F2 F3 F5 F6 F8 R25 C2 C4 C5 C8 C12 C13 " ]]; then ok "v-gates core"; else bad "v-gates core: $core"; fi
+if [[ "$all" == "$core"'R19 R23 F14 F15 R21 ' ]]; then ok "v-gates core large desktop"; else bad "v-gates all: $all"; fi
+if "$SK/scripts/v-gates.sh" phone 2>/dev/null; then bad "v-gates accepts an unknown section"; else ok "v-gates refuses an unknown section"; fi
+
+# every gate ID a profile reads exists in the core gates
+ids=$(grep -oE '^\| [FRC][0-9]+ ' "$SK/references/gates.md" | tr -d '| ' | sort -u)
+for g in "$SK"/profiles/*/gates.md; do
+    unknown=$(grep -oE '^\| [FRC][0-9]+ ' "$g" | tr -d '| ' | sort -u | comm -23 - <(printf '%s\n' "$ids"))
+    if [[ -z "$unknown" ]]; then ok "gate IDs of ${g#"$SK"/}"; else bad "${g#"$SK"/} reads unknown gates: $unknown"; fi
+done
+
+# every profile in the registry has the contract's sections
+for p in "$SK"/profiles/*/PROFILE.md; do
+    missing=""
+    for s in Detect Platforms 'Project rules' Tokens Direction Build Sweep Verify 'Accessibility evidence'; do
+        grep -q "^## $s\$" "$p" || missing="$missing [$s]"
+    done
+    if [[ -z "$missing" ]]; then ok "contract of ${p#"$SK"/}"; else bad "${p#"$SK"/} lacks$missing"; fi
+done
+
+# install.sh from this checkout, in a throwaway HOME
+H=$(mktemp -d); trap 'rm -rf "$H"' EXIT
+mkdir -p "$H/.claude"
+if HOME="$H" sh "$ROOT/install.sh" --agent claude >/dev/null && [[ -f "$H/.claude/skills/craft-ui/SKILL.md" ]] \
+    && [[ -x "$H/.claude/skills/craft-ui/profiles/apple/scripts/ios-scan.sh" ]] \
+    && HOME="$H" sh "$ROOT/install.sh" --agent claude --uninstall >/dev/null && [[ ! -e "$H/.claude/skills/craft-ui" ]]; then
+    ok "install.sh install and uninstall"
+else
+    bad "install.sh install and uninstall"
+fi
+
+exit "$fail"

@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  shellcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: shellcheck install.sh tests/run.sh skills/craft-ui/scripts/*.sh skills/craft-ui/profiles/*/scripts/*.sh
+
+  tests:
+    # GNU and BSD tools differ (find, sort, sed); the scanners must give the same output on both.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: tests/run.sh
+      - name: Install from a download (the one-line curl path)
+        working-directory: ${{ runner.temp }}
+        run: |
+          mkdir -p home/.claude
+          D=home/.claude/skills/craft-ui
+          HOME="$PWD/home" sh -s -- --agent claude --ref "$GITHUB_SHA" < "$GITHUB_WORKSPACE/install.sh"
+          test -f "$D/SKILL.md"
+          test -x "$D/profiles/android/scripts/compose-scan.sh"
+          HOME="$PWD/home" sh -s -- --agent claude --uninstall < "$GITHUB_WORKSPACE/install.sh"
+          test ! -e "$D"

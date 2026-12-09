@@ -1,0 +1,74 @@
+./index.html:5  [R20 appearance-lock]  <html lang="en" class="dark">
+./index.html:8  [F9 zoom-block]  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=co
+./index.html:10  [R20 appearance-lock]  <meta name="color-scheme" content="dark">
+./index.html:14  [R16 weight]  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600" rel="stylesheet">
+./index.html:18  [F13 shortcut-collision]  <button accesskey="s">Save</button>
+./index.html:21  [F9 leave-guard]  window.addEventListener("beforeunload", warn);
+./index.html:8  [F8 safe-area]  viewport-fit=cover and no env(safe-area-inset-*) in the scan
+./src/components/Card.tsx:9  [F4 click-on-static]  <div className="row" onClick={onOpen}>{item.name}</div>
+./src/components/Card.tsx:13  [F4 link-as-button]  <a onClick={onOpen}>Open</a>
+./src/components/Card.tsx:20  [F10 placeholder]  <p>Lorem ipsum dolor sit amet</p>
+./src/components/Card.tsx:22  [F10 placeholder]  <h2>Title</h2>
+./src/components/Card.tsx:24  [F11 emoji]  <span>🔥 Streak</span>
+./src/components/Card.tsx:26  [F14 tab-order]  <input tabIndex={3} />
+./src/components/Card.tsx:28  [F14 hover-only]  <div className="opacity-0 group-hover:opacity-100">actions</div>
+./src/components/Card.tsx:32  [F1 color-literal]  <div className="bg-[#1e1e2e] p-[20px]">x</div>
+./src/components/Card.tsx:34  [F2 fixed-font]  <p className="text-[13px]">x</p>
+./src/components/Card.tsx:36  [R1 gradient]  <header className="bg-gradient-to-r from-purple-500 to-blue-500" />
+./src/components/Card.tsx:38  [R4 glow]  <div className="shadow-purple-500/50 shadow-lg" />
+./src/components/Card.tsx:40  [R8 caps-tracking]  <span className="uppercase tracking-widest">New</span>
+./src/components/Card.tsx:42  [R16 weight]  <h1 className="font-light">Hello</h1>
+./src/components/Card.tsx:44  [R18 filler]  <button>Get Started</button>
+./src/components/Card.tsx:46  [R13 loop]  <span className="animate-pulse" />
+./src/components/Card.tsx:55  [F13 shortcut-collision]  useHotkeys("mod+w", closeTab);
+./src/components/Card.tsx:7  [R17 literal]  3 spacing/radius literals, values 8, 12px, 20px
+./src/components/Card.tsx:15  [F4 img-alt]  <img
+./src/components/Card.tsx:57  [F16 silent-failure]  save().catch(() => {});
+./src/components/Card.tsx:59  [F16 silent-failure]  try { save(); } catch {}
+./src/components/Card.tsx:7  [F7 reduce-motion]  animates but never reads prefers-reduced-motion
+./src/components/List.svelte:8  [F4 click-on-static]  <div on:click={select} use:useLongPress={remove}>{item}</div>
+./src/components/Row.vue:5  [F4 click-on-static]  <li class="row" @click="open" @contextmenu.prevent="remove">{{ item.name }}</li>
+./src/components/Row.vue:9  [F8 viewport-height]  .page { min-height: 100vh; }
+./src/components/Row.vue:5  [R24 gesture-only]  gesture, double-click or right-click action, and no menu in the file
+./src/styles.css:15  [F1 color-literal]  color: #333;
+./src/styles.css:17  [F1 color-literal]  background: rgba(0, 0, 0, 0.5);
+./src/styles.css:21  [F2 fixed-font]  font-size: 14px;
+./src/styles.css:25  [R1 gradient]  background-image: linear-gradient(135deg, var(--purple), var(--blue));
+./src/styles.css:27  [R2 blur]  backdrop-filter: blur(12px);
+./src/styles.css:29  [R4 shadow]  box-shadow: 0 4px 12px var(--shadow);
+./src/styles.css:31  [R4 glow]  box-shadow: 0 0 24px var(--accent);
+./src/styles.css:37  [R8 caps-tracking]  text-transform: uppercase;
+./src/styles.css:39  [R8 caps-tracking]  letter-spacing: 0.1em;
+./src/styles.css:41  [R16 weight]  font-weight: 300;
+./src/styles.css:43  [R16 weight]  font-family: "Inter", system-ui, sans-serif;
+./src/styles.css:48  [R15 accent-bar]  border-left: 4px solid var(--accent);
+./src/styles.css:53  [F14 focus-removed]  button:focus { outline: none; }
+./src/styles.css:59  [R13 loop]  .dot { animation: pulse 1s infinite; }
+./src/styles.css:11  [R17 literal]  5 spacing/radius literals, values 1.5rem, 4px, 12px, 16px, 24px
+./src/styles.css:55  [F14 hover-only]  .row:hover .actions { opacity: 1; }
+./src/styles.css:59  [F7 reduce-motion]  animates but never reads prefers-reduced-motion
+
+--- candidates by gate ---
+F4    5
+F14   4
+R16   4
+F1    3
+R4    3
+R8    3
+F10   2
+F13   2
+F16   2
+F2    2
+F7    2
+F8    2
+F9    2
+R1    2
+R13   2
+R17   2
+R20   2
+F11   1
+R15   1
+R18   1
+R2    1
+R24   1
+Candidates only: judge each against gates.md and the project design rules.
