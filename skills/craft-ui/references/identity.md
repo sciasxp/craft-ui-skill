@@ -35,9 +35,9 @@ Lines starting with `#` close the output: one count per kind and origin (`# colo
 
 Each axis gets one status, with its numbers:
 
-- **defined**: tokens or a written rule (`DESIGN.md`, a theme) name the values, and at least 80% of the uses go through them. Count only `token` rows, the project's own definitions: `system` uses are the platform's choice, not the app's, and never lift an axis to defined. "24 color uses, 22 through 6 tokens".
+- **defined**: tokens or a written rule (`DESIGN.md`, a theme) name the values, and at least 80% of the uses go through them. Count `token` rows, the project's own definitions, and the `system` rows a written rule adopts by name ("text styles are Dynamic Type: `.body`, `.headline`, `.caption`", "icons are SF Symbols"): the rule makes them the app's choice. Any other `system` use is the platform's choice, not the app's, and never lifts an axis to defined. "24 color uses, 22 through 6 tokens"; "39 type uses, 36 on the five text styles `DESIGN.md` names".
 - **implicit**: nothing is named, but the uses converge on the role counts above: literals ("3 radii, 12 px on 41 of 50 uses"), or system values carrying most of the uses with an accent of the app's own ("31 of 40 color uses on system roles, one literal accent #b4441c on 9"). System values with no accent of the app's own are **absent**, not implicit.
-- **drifting**: values exist, named or not, and the uses scatter beyond the role counts or past 20% literals: "14 grays for 5 neutral roles", "9 radii".
+- **drifting**: values exist, named or not, and the uses scatter beyond the role counts or past 20% literals: "14 grays for 5 neutral roles", "9 radii". Named values that carry under 80% of the uses are drifting too, whatever the rest is: the uses that bypass them, literal or `system`, are the drift ("22 of 31 color uses through `Palette`, 7 on `.red` and `.orange` beside it").
 - **absent**: nothing was chosen: platform defaults throughout with no accent of its own, or no value dominates. The app the profile's `## Direction` says a prompt gets without trying matches here.
 - **not verified**: the evidence could not be taken (a screen not reachable, no `motion` shot); say what was missing. Never guess a status.
 
