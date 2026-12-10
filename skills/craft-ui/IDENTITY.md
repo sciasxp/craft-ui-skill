@@ -91,4 +91,4 @@ It fails on an external request, an image that does not load, a console error, h
 
 In this order: the profile line; the path taken (consolidate or propose) and the rule that chose it; the verdict per axis in one line each; the recommended direction; the blind first click per screen; the check-report result; the report path; what was not verified (screens without capture, axes marked so, the shots not taken).
 
-Then offer, once, to write `## Identity` in the project's `DESIGN.md` (the tokens, the idea, what it refuses, the migration plan) after the user approves a direction. Until they do, nothing is written.
+Then offer, once, to write `## Identity` in the project's `DESIGN.md` (the tokens, the idea, its `Feels:` line, rules and `Refuses:` line in the shape of [references/direction.md](references/direction.md) § 4 step 5, the migration plan) after the user approves a direction. Until they do, nothing is written.
