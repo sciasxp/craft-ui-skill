@@ -4,7 +4,7 @@ The gates are in [../../references/gates.md](../../references/gates.md); this fi
 
 Project tokens: the project's theme (a `ui/theme` or `designsystem` module: its `ColorScheme`, `Typography`, `Shapes` and spacing object) when it has one, else `MaterialTheme.colorScheme.*`, `MaterialTheme.typography.*` and `MaterialTheme.shapes.*`.
 
-S below means `scripts/compose-scan.sh` has a rule for the gate.
+S below means `profiles/android/scripts/compose-scan.sh` has a rule for the gate.
 
 ## Phone, tablet and foldable
 

@@ -4,7 +4,7 @@ The gates are in [../../references/gates.md](../../references/gates.md); this fi
 
 Project tokens: the project's design system when it has one (CSS custom properties, the Tailwind theme, a component library's theme), else the platform's own values: the `system-ui` font stack, `1rem` and relative units, CSS system colors (`Canvas`, `CanvasText`, `LinkText`, `AccentColor`) and `color-scheme`. Tailwind's default scale (`p-4`, `text-sm`, `slate-700`) is the framework's token set; arbitrary values (`p-[13px]`, `bg-[#1e1e2e]`) are literals.
 
-S below means `scripts/web-scan.sh` has a rule for the gate.
+S below means `profiles/web/scripts/web-scan.sh` has a rule for the gate.
 
 ## Every viewport
 

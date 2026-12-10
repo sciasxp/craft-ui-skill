@@ -4,7 +4,7 @@ The gates are in [../../references/gates.md](../../references/gates.md); this fi
 
 Project tokens: the project's theme (`theme.*`, `Theme.Color`, asset-catalog colors) when it has one, else SwiftUI's semantic values (`.primary`, `.secondary`, `Color(.systemBackground)`, `.font(.body)`, `.tint`).
 
-S below means `scripts/ios-scan.sh` has a rule for the gate.
+S below means `profiles/apple/scripts/ios-scan.sh` has a rule for the gate.
 
 ## iOS and iPadOS
 
