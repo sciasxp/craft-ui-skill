@@ -23,7 +23,8 @@
 // Every shot opens its own browser context, so nothing carries over and nothing on the machine changes.
 // SETUP is an ES module whose default export, async (page) => {}, runs after each load: the way to reach a screen
 // that needs clicks or input. SETTLE is the wait after load and setup (default 800 ms).
-// Playwright is resolved from PLAYWRIGHT_DIR, then the current directory, then the global npm root.
+// Playwright is resolved from PLAYWRIGHT_DIR, then the current directory, then this script's folder, then the
+// global npm root (the same order as scripts/check-report.mjs).
 import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
 import { accessSync, constants, existsSync, statSync, writeFileSync } from "node:fs";
@@ -69,7 +70,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const glance = path.join(here, "../../../scripts/glance.sh");
 
 function loadPlaywright() {
-  const bases = [process.env.PLAYWRIGHT_DIR, process.cwd()];
+  const bases = [process.env.PLAYWRIGHT_DIR, process.cwd(), here];
   try {
     bases.push(execFileSync("npm", ["root", "-g"], { encoding: "utf8" }).trim());
   } catch {}

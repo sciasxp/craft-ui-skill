@@ -10,7 +10,7 @@ The one list of what Craft UI holds a screen to, in terms that hold on any platf
 
 **Classes**: **S** the profile's scanner nominates candidates (still judged), **V** visual: needs the rendered screen, **J** judged from code and reading. A class is not a tier: R7 is a Reflex gate of class J. A gate is S only where the profile's scanner has a rule for it; the profile's reading says so. `scripts/v-gates.sh` reads the Class column of these tables: keep every gate row's last cell a class (`S`, `J`, `V`, comma-separated) and run it after editing a table.
 
-**Sections**: § Floor, § Reflex and § Finish (`core`) hold on every platform. § Large screen (`large`) adds gates for tablets, foldables, wide windows and desktop viewports; § Desktop (`desktop`) adds gates for a pointer-and-keyboard window. Each profile's `## Platforms` table names the sections each of its platforms takes: a phone takes `core`, an iPad or Android tablet `core large`, a Mac `core large desktop`.
+**Sections**: § Floor, § Reflex and § Finish (`core`) hold on every platform. § Large screen (`large`) adds gates for tablets, foldables, wide windows and desktop viewports; § Desktop (`desktop`) adds gates for a pointer-and-keyboard window. Each profile's `## Platforms` table names the sections each of its platforms takes: a phone takes `core`, an iPad or Android tablet `core large`, a Mac `core large desktop`. IDs are numbered across sections: the numbers missing from the `core` tables (F13 to F15, R19, R21 to R23, C7, C10, C11) are in § Large screen and § Desktop.
 
 "Project tokens" means the project's design system when it has one, else the platform's semantic values, as the profile's `## Tokens` names them.
 

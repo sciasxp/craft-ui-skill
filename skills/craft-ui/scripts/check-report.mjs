@@ -7,9 +7,11 @@
 //
 // Usage:   [PLAYWRIGHT_DIR=<dir>] node check-report.mjs <report.html> <captures-folder> [--example]
 //          --example accepts the template's own worked example (html[data-example]); a real report must not.
-// Playwright is resolved from PLAYWRIGHT_DIR, then the current directory, then this script's folder.
+// Playwright is resolved from PLAYWRIGHT_DIR, then the current directory, then this script's folder, then the
+// global npm root (the same order as profiles/web/scripts/web-shots.mjs).
 // Exit codes: 0 every check passes, 1 a check failed, 2 usage error or Playwright missing.
 import { createRequire } from 'node:module';
+import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -29,7 +31,9 @@ mkdirSync(out, { recursive: true });
 
 function loadChromium() {
   const bases = [process.env.PLAYWRIGHT_DIR, process.cwd()].filter(Boolean).map((d) => join(resolve(d), 'noop.js'));
-  for (const base of [...bases, import.meta.url]) {
+  bases.push(import.meta.url);
+  try { bases.push(join(execFileSync('npm', ['root', '-g'], { encoding: 'utf8' }).trim(), 'noop.js')); } catch {}
+  for (const base of bases) {
     const req = createRequire(base);
     for (const name of ['playwright', '@playwright/test']) {
       try { return req(name).chromium; } catch {}

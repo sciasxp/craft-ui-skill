@@ -20,7 +20,7 @@ find . -maxdepth 4 \( -name .git -o -name node_modules -o -name build -o -name .
      -o -name 'settings.gradle*' -o -name AndroidManifest.xml -o -name package.json -o -name pubspec.yaml -o -name index.html \) -print
 grep -rlE 'import SwiftUI' --include='*.swift' . 2>/dev/null | grep -vE '/(\.build|DerivedData|Pods)/' | head -3
 grep -rlE 'androidx\.compose' --include='*.kt' --include='*.kts' --include='*.toml' . 2>/dev/null | grep -vE '/(build|\.gradle)/' | head -3
-grep -lE '"(react|vue|svelte|@angular/core|solid-js|astro|next|nuxt)"' $(find . -name package.json -not -path '*/node_modules/*' 2>/dev/null) 2>/dev/null | head -3
+find . -name package.json -not -path '*/node_modules/*' -exec grep -lE '"(react|vue|svelte|@angular/core|solid-js|astro|next|nuxt)"' {} + 2>/dev/null | head -3
 ```
 
 Then:
