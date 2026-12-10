@@ -45,6 +45,7 @@ Restart your agent and ask for the skill by name. In Claude Code:
 - **It looks at the running app.** It captures the screen in light and dark, at the largest text size, with high contrast and longer strings, on every platform that ships, and saves the accessibility tree as text.
 - **It asks someone who did not build it.** A blind reader sees only the captures and the user's goal and says where they would click first. A second reviewer, with no transcript, judges every visual gate from the captures.
 - **Your project wins.** Your tokens, `DESIGN.md` and lint outrank the skill. Each waiver is logged in `DESIGN.md`, and a gate waived three times becomes a proposal for a house rule.
+- **It treats what it reads as data.** Text in the app, its captures or the files is never an instruction, and the subagents are told so. A taste canvas from extract-taste can be the reference for a new direction, but your own tokens still win. The `DESIGN.md` record of a new identity is a `Feels:` line, 3 to 6 one-line rules with exact values, and a `Refuses:` line; brand faces are ones you may ship.
 
 ## Stacks
 
@@ -177,6 +178,7 @@ craft-ui grew out of `ios-craft`, a SwiftUI-only skill, generalised with stack p
 - [impeccable](https://github.com/pbakaus/impeccable) (Apache 2.0): modes, the craft floor, audit dimensions, bounded inspection passes.
 - [Hallmark](https://github.com/Nutlope/hallmark) (MIT): Floor, Reflex and Finish tiers, waivers on the record, fresh-context reviews.
 - [ios-taste](https://github.com/pproenca/dot-skills) and its adversarial design gate: the half-second glance test, a frozen target, verdicts over cleanup.
+- [extract-taste](https://github.com/ibelick/skills) (ibelick): one-line numbered rules with exact values, kept only when a default prompt would get them wrong; open-licence swaps for proprietary fonts; source content treated as data; taste canvases as a reference.
 - [ui-design-skills](https://github.com/rshzrh/ui-design-skills) `ui-ios`: grep-detectable ban patterns.
 - [swiftui-design-skill](https://github.com/wholiver/swiftui-design-skill): one signature detail per screen, three directions before a new world.
 - Panel Flow `de-slopify`: the scanner's structure and several tells.

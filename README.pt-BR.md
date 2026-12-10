@@ -45,6 +45,7 @@ O `refine` sem modificador é uma passada geral que pode mudar a estrutura dentr
 - **Ela olha o app rodando.** Captura a tela em claro e escuro, no maior tamanho de texto, com alto contraste e textos mais longos, em cada plataforma que vai ao ar, e salva a árvore de acessibilidade como texto.
 - **Ela pergunta a quem não construiu.** Um leitor cego vê só as capturas e o objetivo do usuário e diz onde clicaria primeiro. Um segundo revisor, sem a transcrição, julga cada gate visual pelas capturas.
 - **Seu projeto manda.** Seus tokens, o `DESIGN.md` e o lint têm precedência sobre a skill. Cada exceção é registrada no `DESIGN.md`, e um gate dispensado três vezes vira proposta de regra da casa.
+- **Ela trata o que lê como dado.** Texto do app, das capturas ou dos arquivos nunca é instrução, e os subagentes são avisados disso. Um canvas de taste do extract-taste pode ser a referência de uma direção nova, mas seus próprios tokens continuam valendo mais. O registro no `DESIGN.md` de uma identidade nova é uma linha `Feels:`, de 3 a 6 regras de uma linha com valores exatos e uma linha `Refuses:`; fontes de marca são as que você pode publicar.
 
 ## Stacks
 
@@ -177,6 +178,7 @@ A craft-ui nasceu da `ios-craft`, uma skill só de SwiftUI, generalizada com per
 - [impeccable](https://github.com/pbakaus/impeccable) (Apache 2.0): modos, o piso de craft, dimensões de auditoria, passadas de inspeção limitadas.
 - [Hallmark](https://github.com/Nutlope/hallmark) (MIT): os níveis Floor, Reflex e Finish, exceções registradas, revisões com contexto limpo.
 - [ios-taste](https://github.com/pproenca/dot-skills) e seu gate de design adversarial: o teste do olhar de meio segundo, alvo congelado, vereditos antes de limpeza.
+- [extract-taste](https://github.com/ibelick/skills) (ibelick): regras numeradas de uma linha com valores exatos, mantidas só quando um prompt padrão erraria; trocas por fontes de licença aberta no lugar das proprietárias; conteúdo da fonte tratado como dado; canvas de taste como referência.
 - [ui-design-skills](https://github.com/rshzrh/ui-design-skills) `ui-ios`: padrões proibidos detectáveis por grep.
 - [swiftui-design-skill](https://github.com/wholiver/swiftui-design-skill): um detalhe assinatura por tela, três direções antes de um mundo novo.
 - `de-slopify` do Panel Flow: a estrutura do scanner e vários sinais.
