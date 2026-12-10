@@ -48,5 +48,6 @@ jobs:
           cd "$RUNNER_TEMP"
           npm init -y >/dev/null
           npm i playwright
+          sudo apt-get update
           npx playwright install --with-deps chromium
           PLAYWRIGHT_DIR="$PWD" bash "$GITHUB_WORKSPACE/tests/check-report.sh"
