@@ -6,7 +6,9 @@ Loaded by the `identity` verb of [SKILL.md](SKILL.md). The axes, statuses and ev
 
 ```mermaid
 flowchart LR
-  P["0 Pre-flight"] --> I["1 Inventory"] --> C["2 Capture"] --> L["3 Reading"]
+  P["0 Pre-flight"] --> I["1 Inventory"] --> C["2 Capture"] --> B["3 Batch reading"]
+  B -->|next batch| C
+  B -->|last batch| L["3 Axes"]
   L -->|identity exists| K["4a Consolidate"]
   L -->|absent or drifting| N["4b Propose 2"]
   K --> M["5 Mocks"]
@@ -14,9 +16,18 @@ flowchart LR
   M --> R["6 Report"]
 ```
 
-A run is long: more than 300k tokens for five screens on one platform (captures, two subagents, the report; the reviewer alone used about 180k, measured on a real run). Start it in a fresh session, or `/clear` first, so the reading does not compete with earlier work for context.
+A run is long: more than 300k tokens for five screens on one platform (captures, two subagents, the report; the reviewer alone used about 180k, measured on a real run), so about 60k per screen and platform. Start it in a fresh session, or `/clear` first, so the reading does not compete with earlier work for context.
 
-Work in one run folder, `<scratchpad>/identity-<app>/`, with `shots/` for the captures; never write into the repo.
+Work in one run folder with `shots/` for the captures; never write into the repo. A run that fits one session uses `<scratchpad>/identity-<app>/`. A run in batches over several sessions (§ Budget) needs a folder that outlives the session, which a session scratchpad does not: `${TMPDIR:-/tmp}/craft-ui/identity-<app>/`, or a folder the user names.
+
+## Budget
+
+At the end of step 1, once the screen list is known, state the estimate: screens × shipped platforms × 60k tokens. When the user or the project sets a token budget (the request, `CLAUDE.md`, `AGENTS.md`) and the estimate passes it, run in **batches**; otherwise one batch holds every screen.
+
+- **Size**: as many screens as fit the per-task budget at 60k each, at least one; the entry screen goes in the first batch. When the batches together also pass the per-session budget, each batch after the first starts in a fresh session.
+- **Per batch**: step 2 and the screen part of step 3 (Orient, blind first click, review) run on the batch's screens only, with one blind reader and one reviewer per batch. Before the batch ends, write `<run>/batch-<n>.md`: the inferred Orient lines, the blind answer verbatim and the reviewer's answer verbatim.
+- **Once**: steps 0 and 1 before the first batch; the axes of step 3 and steps 4 to 6 after the last, reading every `batch-<n>.md`.
+- **State**: `<run>/state.md` holds what a fresh session needs to go on: the profile line, the screen list with each route and its batch, the batches done, and the next step. Update it at the end of every batch, and end each batch that is not the last with its path and the line that resumes the run: `/craft-ui identity <run>`. An `identity` request whose argument is a folder holding `state.md` resumes from it: read it first and go on from the next step, skipping what it marks done.
 
 ## 0. Pre-flight
 
@@ -31,23 +42,26 @@ SKILL.md step 0 as written: the profile line, the token access pattern, every sh
 
 The `screen` rows and the navigation read from code give the screen list. Pick **5 screens**, one per role: the **entry** (what opens first), the **primary task**, a **detail**, an **empty or error** state, **settings**. When the user named screens, take theirs instead (any count). State the list with how to reach each before capturing; a role the app lacks is named and skipped, not replaced by a second screen of another role.
 
-Done when `tokens.tsv` and `scan.txt` exist and each screen has a route to it.
+Done when `tokens.tsv` and `scan.txt` exist, each screen has a route to it, and the estimate and the batches of § Budget are stated.
 
 ## 2. Capture
 
-Per screen and shipped platform, with the profile's `verify.md`: `light`, `dark` and `a11y`, then `glance` from each `light` (`scripts/glance.sh`). Confirm each capture from its accessibility evidence, as SKILL.md step 5 says; do not open the images. A screen the app cannot reach (a login, data the user does not have) stays in the report without a capture, with the reason. Never draw the current screen yourself: it is evidence.
+Per screen of the batch and shipped platform, with the profile's `verify.md`: `light`, `dark` and `a11y`, then `glance` from each `light` (`scripts/glance.sh`). Confirm each capture from its accessibility evidence, as SKILL.md step 5 says; do not open the images. A screen the app cannot reach (a login, data the user does not have) stays in the report without a capture, with the reason. Never draw the current screen yourself: it is evidence.
 
 ## 3. Reading
 
-Read [references/identity.md](references/identity.md). Then:
+Read [references/identity.md](references/identity.md). Then, per batch (§ Budget), on its screens:
 
-- **Axes**: a status for each of the eight, with its numbers from `tokens.tsv` and `scan.txt`. Compare with the profile's `## Direction`, the app a prompt gets without trying: each trait the app shares with it is evidence for **absent** on that axis.
 - **Orient**: the six lines of SKILL.md step 1 per screen, each marked **(inferred)**.
-- **Blind first click**: one subagent with no transcript, as SKILL.md step 6 starts it (*Read `<skill-dir>/references/blind.md` and follow it*), given the `glance` and `light` captures of all the screens in one batch, each with its own task. Keep its answer verbatim.
-- **Review**: one subagent with no transcript, as SKILL.md step 6 starts the reviewer in `audit`, for all the screens at once: the captures, the target files, the gates, the inferred Orient lines, the blind answer. Its findings carry gate IDs; hierarchy (C12, C4) is read on the `glance`. Step 6 also asks for inputs this verb does not produce; pass these instead:
+- **Blind first click**: one subagent with no transcript, as SKILL.md step 6 starts it (*Read `<skill-dir>/references/blind.md` and follow it*), given the `glance` and `light` captures of all the batch's screens at once, each with its own task. Keep its answer verbatim.
+- **Review**: one subagent with no transcript, as SKILL.md step 6 starts the reviewer in `audit`, for all the batch's screens at once: the captures, the target files, the gates, the inferred Orient lines, the blind answer. Its findings carry gate IDs; hierarchy (C12, C4) is read on the `glance`. Step 6 also asks for inputs this verb does not produce; pass these instead:
   - **J verdicts**: none were taken (the verb runs no fixes); pass `<run>/scan.txt` as the candidates, for the reviewer to judge.
   - **Fingerprint**: optional; pass it only when the report will be compared with a later run.
   - **Success trace and `risk` capture**: not captured; say so, so the reviewer does not ask for them.
+
+After the last batch, once, from `tokens.tsv`, `scan.txt` and every `batch-<n>.md`:
+
+- **Axes**: a status for each of the eight, with its numbers from `tokens.tsv` and `scan.txt`. Compare with the profile's `## Direction`, the app a prompt gets without trying: each trait the app shares with it is evidence for **absent** on that axis.
 
 Done when every axis has a status and evidence or **not verified**, and the path follows from the rule of references/identity.md § Path.
 
