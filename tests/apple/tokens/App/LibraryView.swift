@@ -20,6 +20,8 @@ struct LibraryView: View {
             Text("y").font(.custom("Avenir", size: 15)).padding(Spacing.gutter)
             // expect next: uses of Palette.error and readerBody()
             Text("z").foregroundStyle(Palette.error).readerBody()
+            // expect next: color system .tertiary (strokeBorder is a color modifier); a second use of Radius.card
+            RoundedRectangle(cornerRadius: Radius.card).strokeBorder(.tertiary)
         }
         .navigationTitle("Library")
     }

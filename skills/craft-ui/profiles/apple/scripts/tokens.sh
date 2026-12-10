@@ -135,7 +135,7 @@ for my $file (@swift) {
         # Color
         my $accentSet = $def{"color\tAccentColor"};   # the AccentColor colorset is counted on its token row
         while ($l =~ /\bColor\.($roles|$hues)\b/g) { add("color", "system", ".$1", "-", $file, $n) unless $1 eq "accentColor" && $accentSet }
-        add("color", "system", ".$1", "-", $file, $n) while $l =~ /\.(?:foregroundStyle|foregroundColor|tint|background|fill|stroke)\(\s*\.($roles|$hues|background)\b/g;
+        add("color", "system", ".$1", "-", $file, $n) while $l =~ /\.(?:foregroundStyle|foregroundColor|tint|background|fill|stroke|strokeBorder)\(\s*\.($roles|$hues|background)\b/g;
         add("color", "system", ".$1", "-", $file, $n) while $l =~ /\bColor\(\s*(?:uiColor:\s*|nsColor:\s*)?\.(\w+)\s*\)/g;
         add("color", "literal", "-", rgb($1, $2, $3), $file, $n) while $l =~ /\bColor\(\s*(?:\.sRGB,\s*)?red:\s*([\d.]+)\s*,\s*green:\s*([\d.]+)\s*,\s*blue:\s*([\d.]+)/g;
         add("color", "literal", "-", "#" . lc $1, $file, $n) while $l =~ /\bColor\(\s*hex:\s*(?:"#?|0x)([0-9a-fA-F]{6})/g;

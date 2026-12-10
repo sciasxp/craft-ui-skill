@@ -14,7 +14,7 @@ flowchart LR
   M --> R["6 Report"]
 ```
 
-A run is long: about 120k tokens for five screens on one platform (captures, two subagents, the report). Start it in a fresh session, or `/clear` first, so the reading does not compete with earlier work for context.
+A run is long: more than 300k tokens for five screens on one platform (captures, two subagents, the report; the reviewer alone used about 180k, measured on a real run). Start it in a fresh session, or `/clear` first, so the reading does not compete with earlier work for context.
 
 Work in one run folder, `<scratchpad>/identity-<app>/`, with `shots/` for the captures; never write into the repo.
 
