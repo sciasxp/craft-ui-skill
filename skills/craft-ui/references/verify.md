@@ -9,7 +9,7 @@ The verb sets the matrix; the reviewer runs for every verb, since the V verdicts
 | Verb | Touch platforms (phone, tablet) | Window platforms (desktop app, desktop browser) | Review rounds |
 |---|---|---|---|
 | `build`, `audit` | the whole matrix below | the whole matrix below | up to two (`audit`: one, no fixes) |
-| `refine bolder`, `distill`, `quieter` | `light`, `dark`, `text`, `glance`, `large` when it ships, success | `light`, `dark`, `min`, `wide`, `glance`, keyboard success path | up to two |
+| `refine` with no modifier, `bolder`, `distill`, `quieter` | `light`, `dark`, `text`, `glance`, `large` when it ships, success | `light`, `dark`, `min`, `wide`, `glance`, keyboard success path | up to two |
 | `refine polish` | `light`, `dark`, `text`, `glance`, the states it touched | `light`, `dark`, `min`, `glance`, the states it touched | one, unless a Floor gate failed |
 | `refine clarify` | `light`, `long`, the states whose copy changed | `light`, the states whose copy changed | one, unless a Floor gate failed |
 

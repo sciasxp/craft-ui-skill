@@ -8,9 +8,11 @@ argument-hint: "build <screen or flow> | refine <target> [polish|quieter|bolder|
 
 A screen is generated when every default was left in place and nothing was decided. It is crafted when a fluent user of the platform trusts every control on sight and can still tell this app from any other. This skill holds a floor, then gets out of the way.
 
-Everything that depends on the stack (how to tell what ships, the tokens, the scanner, the capture commands, the platform's reading of each gate) lives in a **profile** under `profiles/`. [PROFILES.md](PROFILES.md) detects which ones apply; every step reads the active profile's `PROFILE.md`, and `<profile-dir>` below is its folder.
+Everything that depends on the stack (how to tell what ships, the tokens, the scanner, the capture commands, the platform's reading of each gate) lives in a **profile** under `profiles/`. [PROFILES.md](PROFILES.md) detects which ones apply; every step reads the active profile's `PROFILE.md`, and `<profile-dir>` below is its folder. `<skill-dir>` is this skill's own folder, the one that holds this file.
 
 **Request**: $ARGUMENTS
+
+When the request above is empty (the skill was loaded without arguments), the user's last message is the request.
 
 ## Verbs
 
@@ -21,7 +23,7 @@ Everything that depends on the stack (how to tell what ships, the tokens, the sc
 | `audit <target>` | 0, 1, 4, 5, 6, 7 | no, report only |
 | `identity [screens]` | its own flow: [IDENTITY.md](IDENTITY.md) | no, an HTML report; `DESIGN.md` only after the user approves |
 
-No verb: infer it from the request; ask once only when `build` and `refine` both fit. Refine modifiers: **polish** (finish checks and states, nothing structural), **quieter** (remove decoration, lower contrast of secondary layers), **bolder** (strengthen the one signature, never add a second), **distill** (remove elements until the primary action stands alone), **clarify** (copy, labels, errors, empty states only).
+No verb: infer it from the request; ask once only when `build` and `refine` both fit. Refine modifiers: **polish** (finish checks and states, nothing structural), **quieter** (remove decoration, lower contrast of secondary layers), **bolder** (strengthen the one signature, never add a second), **distill** (remove elements until the primary action stands alone), **clarify** (copy, labels, errors, empty states only). No modifier: a general refine that may change structure inside the target; it fixes what the sweep and the review find, and captures and reviews as the `bolder`, `distill`, `quieter` row of verify.md § How much to capture.
 
 ## Project truth wins
 
@@ -73,15 +75,28 @@ The project build passes first, for every shipped platform. Then capture the evi
 The thread that built the screen is its weakest reviewer.
 
 - **Blind pass first.** Start one subagent with no transcript: *Read `<skill-dir>/references/blind.md` and follow it*. Pass it the `glance` and `light` capture paths of each captured platform, each labelled `<platform>, <device or window W×H>, <appearance>[, <text size>]` (`Android phone, 412×915 dp, light`), and the task: the goal of the Success line as the user would say it, naming no control, label or position ("you want to pick up the book you were reading yesterday", not "tap Continue Reading"), and true of the captures: every date, name or count it mentions is on screen. Those are all it gets: a reader who knows only the screen is the test. Do not read `blind.md` yourself first, and keep its answer verbatim.
-- **Then the reviewer.** Start a second subagent with no transcript: *Read `<skill-dir>/references/review.md` and follow it*. Pass the screenshot paths, labelled as for the blind pass (the `glance` downscales labelled as such), the target file paths, the paths of `<skill-dir>/references/gates.md` and the profile's `gates.md` and `## Accessibility evidence` (by heading), the project's design rules (`DESIGN.md`, or the design sections of `AGENTS.md` / `CLAUDE.md` named by heading or quoted, so the reviewer reads only those), the six Orient lines as quoted text, the blind answer verbatim, the Success trace with its step captures when the verb took one, the `risk` capture (or why the Risk was unreachable), the accessibility evidence files of step 5, in `refine` the modifier with its definition from § Verbs quoted and the `before` captures and trace, the class J verdicts of step 4 (ID, verdict, one-line reason), the target's fingerprint (`shasum <target files> | cut -d' ' -f1 | shasum`: file contents only, so relative and absolute paths agree), and the class V gate list per captured platform (`<skill-dir>/scripts/v-gates.sh <the platform's gate sections>`). Do not read `review.md` yourself first.
+- **Then the reviewer.** Start a second subagent with no transcript: *Read `<skill-dir>/references/review.md` and follow it*. Do not read `review.md` yourself first. Pass it every input below (the same keys as review.md's list of inputs):
+  - **Captures**: the screenshot paths, labelled as for the blind pass (the `glance` downscales labelled as such).
+  - **Target**: the target file paths and their fingerprint (`shasum <target files> | cut -d' ' -f1 | shasum`: file contents only, so relative and absolute paths agree), computed again for every round.
+  - **Gates**: the paths of `<skill-dir>/references/gates.md` and the profile's `gates.md`, and the profile's `## Accessibility evidence` (by heading).
+  - **Design rules**: `DESIGN.md`, or the design sections of `AGENTS.md` / `CLAUDE.md` named by heading or quoted, so the reviewer reads only those.
+  - **Orient**: the six Orient lines as quoted text.
+  - **Blind answer**: verbatim.
+  - **Success trace**: with its step captures, when the verb took one.
+  - **Risk**: the `risk` capture, or why the Risk was unreachable.
+  - **Accessibility evidence**: the files of step 5.
+  - **Refine**: in `refine`, the modifier with its definition from § Verbs quoted (`none` when the request gave none), and the `before` captures and trace.
+  - **J verdicts**: the class J verdicts of step 4 (ID, verdict, one-line reason).
+  - **V gates**: the class V gate list per captured platform (`<skill-dir>/scripts/v-gates.sh <the platform's gate sections>`).
 - **It returns** findings, plus one verdict line for every gate in that list: ID, pass / fail / n/a, and the capture that shows it. Check the verdict lines against the list; a listed ID without one goes to the hand-off as unverified, never as a pass.
 - **Act on its first word**: `recapture` (retake, rerun), `rebuild`, `fix` or `ship`. In one batch, fix every Floor and Reflex finding and failed V verdict, and answer each Finish one: fixed, or deferred with a reason (Finish never blocks, and the verb's scope holds). Recapture once when the batch changed the rendered screen, and confirm the captures as in step 5. Stop polishing after that round, and score each finding yourself as resolved, partial or unresolved.
-- **Second round** only when the verdict was `rebuild`, a finding or a failed V verdict named a Floor gate, or the blind reader started the task somewhere other than the primary action or answered `lost`; a `guess` at the primary action is a finding fixed in this round, not a reason for another. Otherwise go to step 7. A second round runs the blind pass and the review again, on the new captures. The verb caps the rounds (verify.md § How much to capture): `refine polish` and `refine clarify` take a second one only for a failed Floor gate.
+- **Second round** only when the verdict was `rebuild`, a finding or a failed V verdict named a Floor gate, or the blind reader started the task somewhere other than the primary action or answered `lost`; a `guess` at the primary action is a finding fixed in this round, not a reason for another. Otherwise go to step 7. A second round runs the blind pass and the review again, on the new captures and a new fingerprint, and acts on the verdict as above. The verb caps the rounds (verify.md § How much to capture): `refine polish` and `refine clarify` take a second one only for a failed Floor gate.
+- **At the cap**, a last review that still names a Floor finding or a failed Floor V verdict ends the run all the same: fix what you can, but no review sees those fixes. The hand-off then says **not ready** right after the profile line, lists each open Floor gate, and marks every fix made after the last review as unverified.
 - **`audit`** edits nothing: it skips the fixes and the recapture, and the findings and V verdicts go straight into the hand-off.
 
 ### 7. Hand-off
 
-Report, in this order: the profile line, Floor fails (must be zero for `build` and `refine`; a failed V verdict on a Floor gate is one), Reflex waivers with their reasons (a failed V verdict on a Reflex gate is fixed or waived here), Finish findings answered, every gate the reviewer judged differently from step 4 (both readings and the evidence that decides), the blind first click (where the blind reader would start the task, and whether that is the primary action), the Success path as walked (planned count, measured count, the trace), the Risk as walked (its capture, or why the app could not reach it), in `refine` the before and after counts and what the reviewer found worse, screenshot paths, and what stays unverified (the V gates the verb's matrix did not capture, V gates without a verdict line, and what the profile's `## Accessibility evidence` says the shell cannot reach). "Done" with a skipped check is wrong: name the check.
+Report, in this order: the profile line, Floor fails (must be zero for `build` and `refine`; a failed V verdict on a Floor gate is one; one still open at the round cap makes the run **not ready**, step 6), Reflex waivers with their reasons (a failed V verdict on a Reflex gate is fixed or waived here), Finish findings answered, every gate the reviewer judged differently from step 4 (both readings and the evidence that decides), the blind first click (where the blind reader would start the task, and whether that is the primary action), the Success path as walked (planned count, measured count, the trace), the Risk as walked (its capture, or why the app could not reach it), in `refine` the before and after counts and what the reviewer found worse, screenshot paths, and what stays unverified (the V gates the verb's matrix did not capture, V gates without a verdict line, and what the profile's `## Accessibility evidence` says the shell cannot reach). "Done" with a skipped check is wrong: name the check.
 
 Then log each Reflex waiver of this run as a row of `## Waivers` in the project's `DESIGN.md`, oldest first, creating the section (or the file, which the hand-off then says) when absent:
 

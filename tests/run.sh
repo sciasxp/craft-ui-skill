@@ -55,6 +55,12 @@ if [[ "$core" == "F2 F3 F5 F6 F8 R25 C2 C4 C5 C8 C12 C13 " ]]; then ok "v-gates 
 if [[ "$all" == "$core"'R19 R23 F14 F15 R21 ' ]]; then ok "v-gates core large desktop"; else bad "v-gates all: $all"; fi
 if "$SK/scripts/v-gates.sh" phone 2>/dev/null; then bad "v-gates accepts an unknown section"; else ok "v-gates refuses an unknown section"; fi
 
+# SKILL.md step 6 passes the reviewer the same inputs review.md expects (the bold keys of both lists)
+ks=$(awk '/^- \*\*Then the reviewer/,/^- \*\*It returns/' "$SK/SKILL.md" | sed -nE 's/^  - \*\*([^*]+)\*\*.*/\1/p' | sort)
+kr=$(awk '/^\*\*Inputs, and nothing else/,/^\*\*Frozen target/' "$SK/references/review.md" | sed -nE 's/^- \*\*([^*]+)\*\*.*/\1/p' | sort)
+if [[ -n "$ks" && "$ks" == "$kr" ]]; then ok "reviewer inputs of SKILL.md match review.md"
+else bad "reviewer inputs differ (< SKILL.md, > review.md): $(diff <(printf '%s\n' "$ks") <(printf '%s\n' "$kr") | grep '^[<>]' | tr '\n' ' ')"; fi
+
 # every gate ID a profile reads exists in the core gates
 ids=$(grep -oE '^\| [FRC][0-9]+ ' "$SK/references/gates.md" | tr -d '| ' | sort -u)
 for g in "$SK"/profiles/*/gates.md; do

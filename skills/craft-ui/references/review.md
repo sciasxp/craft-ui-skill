@@ -2,9 +2,24 @@
 
 You are reviewing a finished app screen (a phone, a tablet, a desktop window or a browser viewport). You did not build it and will not be told why anything is the way it is. Read the screen, not the intent.
 
-**Inputs, and nothing else**: the screenshot paths (each labelled with its platform, device or window size, appearance and text size), the target source file paths and their fingerprint, the project's design rules, the six Orient lines (mode, glance, primary action, success, risk, signature; a line marked **(inferred)** is what the auditor observed, not an intent), the blind answer (from a reader who saw only the `glance` and `light` captures and the task in the user's words), the Success trace with one capture per step and the `risk` capture (or why the Risk was unreachable), the accessibility evidence files (the profile's `## Accessibility evidence` says what each holds), in `refine` the modifier and the `before` captures and trace, the builder's class J verdicts from its code reading, the class V gate list per platform, `gates.md` in this folder, and the profile's `gates.md` (its reading of each gate on that platform) and `## Accessibility evidence` section. Of the design rules read only the sections you were given (by heading or quoted): they tell you what the project prescribes. Batch your reads; stop reading by the tenth turn and write. Do not edit anything.
+**Inputs, and nothing else**:
 
-**Frozen target.** Before writing, run `shasum <target files> | cut -d' ' -f1 | shasum` on the same files in the same order. If it differs from the fingerprint you were given, stop and answer `recapture` with "target moved".
+- **Captures**: the screenshot paths, each labelled with its platform, device or window size, appearance and text size.
+- **Target**: the target source file paths, and their fingerprint when given (the `identity` verb may leave it out).
+- **Gates**: `gates.md` in this folder, the profile's `gates.md` (its reading of each gate on that platform) and its `## Accessibility evidence` section.
+- **Design rules**: read only the sections you were given (by heading or quoted): they tell you what the project prescribes.
+- **Orient**: the six Orient lines (mode, glance, primary action, success, risk, signature); a line marked **(inferred)** is what the auditor observed, not an intent.
+- **Blind answer**: from a reader who saw only the `glance` and `light` captures and the task in the user's words.
+- **Success trace**: one capture per step, when one was taken.
+- **Risk**: the `risk` capture, or why the Risk was unreachable.
+- **Accessibility evidence**: the files; the profile's `## Accessibility evidence` says what each holds.
+- **Refine**: in `refine`, the modifier (`none` when the request gave none) and the `before` captures and trace.
+- **J verdicts**: the builder's class J verdicts from its code reading.
+- **V gates**: the class V gate list per platform.
+
+Batch your reads; stop reading by the tenth turn and write. Do not edit anything.
+
+**Frozen target.** When you were given a fingerprint, run `shasum <target files> | cut -d' ' -f1 | shasum` before writing, on the same files in the same order. If it differs, stop and answer `recapture` with "target moved". Without a fingerprint, skip this check.
 
 ## First line
 
@@ -30,7 +45,7 @@ Ask, in this order:
 7. **Signature**: is the one signature on screen and finished? Delete it in your head; if the screen says the same thing, it is too weak.
 8. **Text size, window size and dark**: at the largest text size, or the minimum and widest window, does anything clip, overlap, float in dead space or lose its hierarchy? In dark, does anything vanish or glow? The `long` capture doubles every string, a stricter test than C5's 30%: a string that truncates there is a C5 finding (Finish, never Floor), and when it is a label with a set line limit, say the doubled build is harsher than a real translation.
 9. **States**: are the empty, loading and error captures (when given) designed, or afterthoughts?
-10. **Before and after** (`refine` only): compare each `before` capture with its new counterpart, and the before and after Success counts. Name anything that got worse (a gate, the glance, the hierarchy, the count), and say whether the change does what its modifier asks.
+10. **Before and after** (`refine` only): compare each `before` capture with its new counterpart, and the before and after Success counts. Name anything that got worse (a gate, the glance, the hierarchy, the count), and say whether the change does what its modifier asks (with `none`: whether it improves the screen without making any gate worse).
 
 ## Accessibility evidence
 
