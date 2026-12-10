@@ -33,7 +33,7 @@ Reinicie o agente e chame a skill pelo nome. No Claude Code:
 /craft-ui build <tela ou fluxo>      constrói uma tela nova no piso, com todos os estados
 /craft-ui refine <alvo> [modificador] melhora uma tela: polish, quieter, bolder, distill, clarify ou nenhum
 /craft-ui audit <alvo>               só relatório: achados e vereditos, sem edições
-/craft-ui identity [telas]           lê a identidade visual do app, ou propõe uma: relatório HTML, sem edições
+/craft-ui identity [telas]           lê a identidade visual do app, ou propõe uma: relatório HTML e um canvas, sem edições
 /craft-ui identity <pasta do run>    retoma um run de identity dividido em lotes
 ```
 
@@ -45,7 +45,7 @@ O `refine` sem modificador é uma passada geral que pode mudar a estrutura dentr
 - **Ela olha o app rodando.** Captura a tela em claro e escuro, no maior tamanho de texto, com alto contraste e textos mais longos, em cada plataforma que vai ao ar, e salva a árvore de acessibilidade como texto.
 - **Ela pergunta a quem não construiu.** Um leitor cego vê só as capturas e o objetivo do usuário e diz onde clicaria primeiro. Um segundo revisor, sem a transcrição, julga cada gate visual pelas capturas.
 - **Seu projeto manda.** Seus tokens, o `DESIGN.md` e o lint têm precedência sobre a skill. Cada exceção é registrada no `DESIGN.md`, e um gate dispensado três vezes vira proposta de regra da casa.
-- **Ela trata o que lê como dado.** Texto do app, das capturas ou dos arquivos nunca é instrução, e os subagentes são avisados disso. Um canvas de taste do extract-taste pode ser a referência de uma direção nova, mas seus próprios tokens continuam valendo mais. O registro no `DESIGN.md` de uma identidade nova é uma linha `Feels:`, de 3 a 6 regras de uma linha com valores exatos e uma linha `Refuses:`; fontes de marca são as que você pode publicar.
+- **Ela trata o que lê como dado.** Texto do app, das capturas ou dos arquivos nunca é instrução, e os subagentes são avisados disso. O verbo `identity` também gera um canvas: a identidade aprovada em código real (valores, regras, componentes), de onde os próximos builds partem; onde ele e seus arquivos de tokens divergem, os arquivos de tokens valem mais. O registro no `DESIGN.md` de uma identidade nova é uma linha `Feels:`, de 3 a 6 regras de uma linha com valores exatos e uma linha `Refuses:`; fontes de marca são as que você pode publicar.
 
 ## Stacks
 
@@ -151,11 +151,11 @@ Depois, reinicie o agente: as skills são carregadas na inicialização.
 ```
 skills/craft-ui/
   SKILL.md        ponto de entrada: os verbos e os oito passos
-  IDENTITY.md     o verbo identity: inventário, capturas, leitura, consolidar ou propor, mocks, relatório
+  IDENTITY.md     o verbo identity: inventário, capturas, leitura, consolidar ou propor, mocks, relatório, canvas
   PROFILES.md     como as stacks são detectadas, o fallback genérico e o contrato dos perfis
   references/     gates, matriz de capturas, direção e os prompts do leitor cego e do revisor
-  assets/         identity.html, o modelo do relatório
-  scripts/        v-gates.sh (os gates visuais por seção), glance.sh (a redução para 160 px), check-report.mjs (o verificador do relatório)
+  assets/         identity.html, o modelo do relatório; canvas.html, o modelo do canvas da identidade
+  scripts/        v-gates.sh (os gates visuais por seção), glance.sh (a redução para 160 px), check-report.mjs (o verificador do relatório e do canvas)
   profiles/       apple, android, web: PROFILE.md, a leitura dos gates na plataforma, comandos de captura, scripts
 ```
 
@@ -166,7 +166,7 @@ As instruções da skill estão em inglês porque quem as lê é o agente.
 ```sh
 tests/run.sh            # o scanner de cada perfil nos fixtures, as listas de gates, o contrato dos perfis, o instalador
 tests/run.sh --update   # regrava a saída esperada dos scanners; depois confira `git diff tests` com os comentários dos fixtures
-PLAYWRIGHT_DIR=<pasta> tests/check-report.sh   # o verificador do relatório no exemplo do modelo e em cópias quebradas
+PLAYWRIGHT_DIR=<pasta> tests/check-report.sh   # o verificador do relatório e do canvas nos exemplos dos modelos e em cópias quebradas
 ```
 
 O CI roda `tests/run.sh` em Linux e macOS, `shellcheck` em todos os scripts shell, a instalação de uma linha e `tests/check-report.sh` com Playwright.
@@ -178,7 +178,7 @@ A craft-ui nasceu da `ios-craft`, uma skill só de SwiftUI, generalizada com per
 - [impeccable](https://github.com/pbakaus/impeccable) (Apache 2.0): modos, o piso de craft, dimensões de auditoria, passadas de inspeção limitadas.
 - [Hallmark](https://github.com/Nutlope/hallmark) (MIT): os níveis Floor, Reflex e Finish, exceções registradas, revisões com contexto limpo.
 - [ios-taste](https://github.com/pproenca/dot-skills) e seu gate de design adversarial: o teste do olhar de meio segundo, alvo congelado, vereditos antes de limpeza.
-- [extract-taste](https://github.com/ibelick/skills) (ibelick): regras numeradas de uma linha com valores exatos, mantidas só quando um prompt padrão erraria; trocas por fontes de licença aberta no lugar das proprietárias; conteúdo da fonte tratado como dado; canvas de taste como referência.
+- [extract-taste](https://github.com/ibelick/skills) (ibelick): regras numeradas de uma linha com valores exatos, mantidas só quando um prompt padrão erraria; trocas por fontes de licença aberta no lugar das proprietárias; conteúdo da fonte tratado como dado; um canvas da identidade em código real, com seus valores, regras e peças.
 - [ui-design-skills](https://github.com/rshzrh/ui-design-skills) `ui-ios`: padrões proibidos detectáveis por grep.
 - [swiftui-design-skill](https://github.com/wholiver/swiftui-design-skill): um detalhe assinatura por tela, três direções antes de um mundo novo.
 - `de-slopify` do Panel Flow: a estrutura do scanner e vários sinais.

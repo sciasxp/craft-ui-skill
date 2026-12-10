@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<!--
+  Identity canvas template (IDENTITY.md step 6). The identity in real code, for later runs to build from: its values
+  in :root, its rules, and one piece per part of it. It ships filled with a worked example (Tally, direction A of
+  assets/identity.html): replace every piece with the run's identity, keep the ids, classes and data-piece names
+  (scripts/check-report.mjs reads them), and remove `data-example` from <html> once nothing of the example is left.
+  Offline: no external font, image or script; no capture, logo or photo of the app, pictures drawn in CSS or SVG.
+  The page is painted by the identity itself: every color, size, radius and timing below goes through :root.
+-->
+<html lang="en" data-canvas data-example>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canvas: Tally</title>
+<script>
+  // The page follows the system appearance; the toggle overrides it for this visit.
+  document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+</script>
+<style>
+  /* Values: named by role, never by screen. Light here, dark below; the Palette piece maps each to the project token. */
+  :root { color-scheme: light;
+    --ground: #fffdf8; --surface: #f4efe6; --ink: #1f1b16; --ink-2: #5c544a; --line: #e2d9cb;
+    --accent: #b4441c; --on-accent: #ffffff; --danger: #b3261e;
+    --font-display: ui-serif, Georgia, serif; --font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
+    --radius: 10px; --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px;
+    --duration: 200ms; --ease: ease-out; }
+  [data-theme=dark] { color-scheme: dark;
+    --ground: #1a1714; --surface: #26221d; --ink: #f2ece3; --ink-2: #b9afa2; --line: #3a342d;
+    --accent: #f08a5d; --on-accent: #1a1714; --danger: #ff8a80; }
+
+  /* Page frame. */
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ground); color: var(--ink); font: 15px/22px var(--font-body); }
+  header, main { max-width: 1120px; margin: 0 auto; padding: 0 var(--space-4); }
+  header { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); align-items: baseline; justify-content: space-between; padding-top: 32px; }
+  h1 { font: 700 30px/34px var(--font-display); margin: 0; }
+  h2 { font: 600 13px/18px var(--font-body); color: var(--ink-2); margin: 0 0 var(--space-3); }
+  .sub { color: var(--ink-2); margin: var(--space-1) 0 0; }
+  #theme { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-1) var(--space-3); cursor: pointer; }
+  #theme:focus-visible, .btn:focus-visible, .field input:focus-visible, .toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .pieces { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: var(--space-5); padding: var(--space-5) 0 48px; }
+  .piece { border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-4); min-width: 0; }
+  .wide { grid-column: 1 / -1; }
+  .cap { font-size: 13px; line-height: 18px; color: var(--ink-2); }
+  .row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+  .state { display: grid; gap: var(--space-1); justify-items: start; }
+
+  /* Rules. */
+  #rules p { margin: 0 0 var(--space-2); max-width: 72ch; }
+  #rules ol { margin: 0 0 var(--space-2); padding-left: var(--space-5); }
+
+  /* Palette: one band per role, as wide as its share of the uses. */
+  .bands { display: flex; height: 56px; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); }
+  .bands span { background: var(--c); }
+  .roles { list-style: none; padding: 0; margin: var(--space-3) 0 0; display: grid; gap: var(--space-2); }
+  .roles li { display: grid; grid-template-columns: 24px 1fr; gap: var(--space-2); align-items: start; }
+  .roles i { width: 24px; height: 24px; border-radius: 6px; background: var(--c); border: 1px solid var(--line); }
+
+  /* Type. */
+  .family { display: grid; gap: var(--space-1); padding-bottom: var(--space-3); border-bottom: 1px solid var(--line); margin-bottom: var(--space-3); }
+  .family .aa { font-size: 48px; line-height: 52px; }
+  .scale { display: grid; gap: var(--space-3); }
+  .t-title { font: 700 30px/34px var(--font-display); }
+  .t-heading { font: 600 20px/26px var(--font-display); }
+  .t-body { font: 400 15px/22px var(--font-body); }
+  .t-caption { font: 400 13px/18px var(--font-body); color: var(--ink-2); }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* Shape. */
+  .tiles { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .tile { width: 72px; height: 56px; background: var(--surface); border: 1px solid var(--line); }
+  .steps { display: flex; align-items: end; gap: var(--space-3); }
+  .steps span { width: var(--s); height: var(--s); background: var(--accent); }
+
+  /* Components: the real element, and its states shown still (.is-hover, .is-press, .is-focus) beside it. */
+  .btn { font: 600 15px/22px var(--font-body); border-radius: var(--radius); padding: var(--space-3) var(--space-4); border: 1px solid transparent; cursor: pointer;
+    transition: background-color var(--duration) var(--ease); }
+  .btn-primary { background: var(--accent); color: var(--on-accent); }
+  .btn-primary:hover, .btn-primary.is-hover { background: color-mix(in srgb, var(--accent) 88%, var(--ink)); }
+  .btn-primary:active, .btn-primary.is-press { background: color-mix(in srgb, var(--accent) 76%, var(--ink)); }
+  .btn-secondary { background: var(--surface); color: var(--ink); border-color: var(--line); }
+  .btn-secondary:hover, .btn-secondary.is-hover { border-color: var(--ink-2); }
+  .is-focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .btn[aria-disabled=true] { opacity: .45; cursor: default; }
+  .list { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+  .list-row { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); padding: var(--space-3) 14px; border-bottom: 1px solid var(--line); }
+  .list-row:last-child { border-bottom: 0; }
+  .lines { display: grid; gap: 2px; }
+  .done { color: var(--accent); font-weight: 600; }
+  .toggle { appearance: none; margin: 0; flex: none; position: relative; width: 44px; height: 26px; border-radius: 13px; background: var(--line); cursor: pointer;
+    transition: background-color var(--duration) var(--ease); }
+  .toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--ink-2);
+    transition: left var(--duration) var(--ease); }
+  .toggle:checked { background: var(--accent); }
+  .toggle:checked::after { left: 21px; background: var(--on-accent); }
+  .field { display: grid; gap: var(--space-1); }
+  .field input { font: inherit; color: var(--ink); background: var(--ground); border: 1px solid var(--line); border-radius: var(--radius); padding: 9px var(--space-3); }
+  .field.error input { border-color: var(--danger); }
+  .field .err { color: var(--danger); font-size: 13px; line-height: 18px; }
+
+  /* Signature: the streak as a running tally, drawn. */
+  .tally { display: flex; flex-wrap: wrap; gap: var(--space-3); color: var(--accent); }
+  .tally svg { width: 44px; height: 36px; }
+
+  /* Application: a surface the app does not have yet, from the values and rules only. */
+  .dialog { max-width: 340px; background: var(--ground); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-5); display: grid; gap: var(--space-3); }
+  .dialog h3 { font: 600 20px/26px var(--font-display); margin: 0; }
+  .dialog p { margin: 0; color: var(--ink-2); }
+  .btn-danger { background: var(--danger); color: var(--on-accent); }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Canvas: Tally</h1>
+    <p class="sub">Paper ledger · web profile · approved 2026-12-09 · build from these values, rules and pieces</p>
+  </div>
+  <button id="theme" type="button" aria-label="Switch light and dark">Light / dark</button>
+</header>
+<main class="pieces">
+
+<!-- Rules: the same lines as DESIGN.md § Identity (references/direction.md § 4 step 5): a Feels line, 3 to 6
+     numbered rules of one line (130 characters at most, each with a number), a Refuses line. -->
+<section id="rules" class="piece wide" data-piece="rules">
+  <h2>Rules</h2>
+  <p class="feels"><b>Feels:</b> warm paper written on by hand each day; quiet until a habit is done</p>
+  <ol class="rules">
+    <li>Ground #fffdf8, ink #1f1b16 and #5c544a; dark ground #1a1714; never pure black or pure white text</li>
+    <li>Titles in the serif at 700, 30/34; body in the system face, 15/22 at 400; counts in tabular figures</li>
+    <li>One accent, rust #b4441c (dark #f08a5d), only for done and the primary action</li>
+    <li>One radius, 10 px, on lists, fields and buttons; pills only for toggles; no shadows</li>
+    <li>Motion 200 ms ease-out on color and position, nothing moves more than 20 px; none with reduced motion</li>
+  </ol>
+  <p class="refuses"><b>Refuses:</b> purple, glow, cards with shadows, gradients, title case</p>
+</section>
+
+<!-- Palette: one band per role, as wide as its share of the color uses (tokens.tsv, or the plan's counts after the
+     migration); then each role: light and dark value, the project token it maps to, where it appears. -->
+<section id="palette" class="piece wide" data-piece="palette">
+  <h2>Palette</h2>
+  <div class="bands" role="img" aria-label="Color roles by share of uses">
+    <span style="--c:var(--ground);flex:38"></span><span style="--c:var(--surface);flex:22"></span><span style="--c:var(--ink);flex:20"></span>
+    <span style="--c:var(--ink-2);flex:10"></span><span style="--c:var(--line);flex:5"></span><span style="--c:var(--accent);flex:4"></span><span style="--c:var(--danger);flex:1"></span>
+  </div>
+  <ul class="roles">
+    <li><i style="--c:var(--ground)"></i><span><b>ground</b> #fffdf8 / #1a1714 · <code>--ground</code> in src/styles/tokens.css · every screen</span></li>
+    <li><i style="--c:var(--surface)"></i><span><b>surface</b> #f4efe6 / #26221d · <code>--surface</code> · lists, fields, secondary buttons</span></li>
+    <li><i style="--c:var(--ink)"></i><span><b>ink</b> #1f1b16 / #f2ece3 · <code>--ink</code> · titles and body</span></li>
+    <li><i style="--c:var(--ink-2)"></i><span><b>ink-2</b> #5c544a / #b9afa2 · <code>--ink-2</code> · subtitles, captions, 7.3:1 on ground</span></li>
+    <li><i style="--c:var(--line)"></i><span><b>line</b> #e2d9cb / #3a342d · <code>--line</code> · hairlines and borders</span></li>
+    <li><i style="--c:var(--accent)"></i><span><b>accent</b> #b4441c / #f08a5d · <code>--accent</code> · done, the primary action, focus</span></li>
+    <li><i style="--c:var(--danger)"></i><span><b>danger</b> #b3261e / #ff8a80 · <code>--danger</code> · delete, field errors</span></li>
+  </ul>
+</section>
+
+<!-- Type: each family set in itself, then every text style, largest first, as a line of real copy at its size,
+     labelled role · weight · size/line · tracking. A brand face is one the project may ship (direction.md § 4). -->
+<section id="type" class="piece" data-piece="type">
+  <h2>Type</h2>
+  <div class="family" style="font-family:var(--font-display)"><span class="aa">Aa</span><span>abcdefghijklmnopqrstuvwxyz 0123456789</span><span class="cap">ui-serif, Georgia · titles and headings only</span></div>
+  <div class="family"><span class="aa">Aa</span><span>abcdefghijklmnopqrstuvwxyz 0123456789</span><span class="cap">system-ui · everything else</span></div>
+  <div class="scale">
+    <div><div class="t-title">Today</div><span class="cap">title · 700 · 30/34 · 0</span></div>
+    <div><div class="t-heading">No habits yet</div><span class="cap">heading · 600 · 20/26 · 0</span></div>
+    <div><div class="t-body">Walk 30 minutes</div><span class="cap">body · 400 · 15/22 · 0</span></div>
+    <div><div class="t-caption num">3 of 5 done · 12-day streak</div><span class="cap">caption · 400 · 13/18 · 0 · tabular figures</span></div>
+  </div>
+</section>
+
+<!-- Shape: the radii (nested ones concentric) and the spacing scale. -->
+<section id="shape" class="piece" data-piece="shape">
+  <h2>Shape</h2>
+  <div class="tiles"><div class="state"><div class="tile" style="border-radius:var(--radius)"></div><span class="cap">10 px, everything</span></div>
+    <div class="state"><div class="tile" style="border-radius:999px;height:26px"></div><span class="cap">pill, toggles only</span></div></div>
+  <p class="cap">Spacing 4 · 8 · 12 · 16 · 24; a section gap is twice the gap inside it.</p>
+  <div class="steps" role="img" aria-label="Spacing scale">
+    <span style="--s:var(--space-1)"></span><span style="--s:var(--space-2)"></span><span style="--s:var(--space-3)"></span><span style="--s:var(--space-4)"></span><span style="--s:var(--space-5)"></span>
+  </div>
+</section>
+
+<!-- Components: the elements the screens use, each real (:hover, :active, :focus-visible work on it), then its
+     states still beside it: rest, hover, press, focus, disabled (aria-disabled), selected or error where it has one. -->
+<section id="components" class="piece wide" data-piece="components">
+  <h2>Components</h2>
+  <div class="row">
+    <div class="state"><button class="btn btn-primary" type="button">Add habit</button><span class="cap">rest</span></div>
+    <div class="state"><button class="btn btn-primary is-hover" type="button" tabindex="-1">Add habit</button><span class="cap">hover</span></div>
+    <div class="state"><button class="btn btn-primary is-press" type="button" tabindex="-1">Add habit</button><span class="cap">press</span></div>
+    <div class="state"><button class="btn btn-primary is-focus" type="button" tabindex="-1">Add habit</button><span class="cap">focus</span></div>
+    <div class="state"><button class="btn btn-primary" type="button" aria-disabled="true" tabindex="-1">Add habit</button><span class="cap">disabled</span></div>
+    <div class="state"><button class="btn btn-secondary" type="button">Edit</button><span class="cap">secondary</span></div>
+  </div>
+  <div class="pieces" style="padding-bottom:0">
+    <div class="list">
+      <div class="list-row"><span class="lines"><span>Read 20 pages</span><span class="t-caption num">12-day streak</span></span><span class="done">Done</span></div>
+      <div class="list-row"><span class="lines"><span>Stretch</span><span class="t-caption">no streak</span></span><input class="toggle" type="checkbox" aria-label="Stretch done"></div>
+      <div class="list-row"><span class="lines"><span>Walk 30 minutes</span><span class="t-caption num">4-day streak</span></span><input class="toggle" type="checkbox" checked aria-label="Walk 30 minutes done"></div>
+    </div>
+    <div class="state" style="gap:var(--space-3)">
+      <label class="field"><span class="cap">Habit name</span><input value="Read 20 pages"></label>
+      <label class="field error"><span class="cap">Habit name</span><input value="" aria-invalid="true"><span class="err">Give the habit a name to save it.</span></label>
+    </div>
+  </div>
+</section>
+
+<!-- Signature: the one detail that recurs and no other app has, at full effort, drawn (CSS, SVG), never a capture. -->
+<section id="signature" class="piece" data-piece="signature">
+  <h2>Signature</h2>
+  <div class="tally" role="img" aria-label="A 12-day streak as tally marks">
+    <svg viewBox="0 0 44 36" aria-hidden="true"><g stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 4v28M14 4v28M22 4v28M30 4v28M2 26 38 8"/></g></svg>
+    <svg viewBox="0 0 44 36" aria-hidden="true"><g stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 4v28M14 4v28M22 4v28M30 4v28M2 26 38 8"/></g></svg>
+    <svg viewBox="0 0 44 36" aria-hidden="true"><g stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 4v28M14 4v28"/></g></svg>
+  </div>
+  <p class="cap">The streak as a running tally in the header: one stroke a day, a strike every fifth.</p>
+</section>
+
+<!-- Application: one surface the app does not have, built only from the values and the rules above. -->
+<section id="application" class="piece" data-piece="application">
+  <h2>Application</h2>
+  <div class="dialog" role="dialog" aria-labelledby="app-title">
+    <h3 id="app-title">Delete "Stretch"?</h3>
+    <p>Its streak and history go with it. This cannot be undone.</p>
+    <div class="row"><button class="btn btn-danger" type="button">Delete habit</button><button class="btn btn-secondary" type="button">Keep it</button></div>
+  </div>
+</section>
+
+</main>
+<script>
+  document.getElementById('theme').addEventListener('click', () => {
+    const root = document.documentElement;
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  });
+</script>
+</body>
+</html>

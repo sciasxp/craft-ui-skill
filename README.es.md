@@ -33,7 +33,7 @@ Reinicia el agente y pide la skill por su nombre. En Claude Code:
 /craft-ui build <pantalla o flujo>   construye una pantalla nueva sobre el piso, con todos los estados
 /craft-ui refine <destino> [modificador] mejora una pantalla: polish, quieter, bolder, distill, clarify o ninguno
 /craft-ui audit <destino>            solo informe: hallazgos y veredictos, sin ediciones
-/craft-ui identity [pantallas]       lee la identidad visual de la app, o propone una: informe HTML, sin ediciones
+/craft-ui identity [pantallas]       lee la identidad visual de la app, o propone una: informe HTML y un canvas, sin ediciones
 /craft-ui identity <carpeta del run> retoma una ejecución de identity dividida en lotes
 ```
 
@@ -45,7 +45,7 @@ Reinicia el agente y pide la skill por su nombre. En Claude Code:
 - **Mira la app en ejecución.** Captura la pantalla en claro y oscuro, con el mayor tamaño de texto, con alto contraste y textos más largos, en cada plataforma que se publica, y guarda el árbol de accesibilidad como texto.
 - **Pregunta a quien no la construyó.** Un lector ciego ve solo las capturas y el objetivo del usuario y dice dónde haría clic primero. Un segundo revisor, sin la transcripción, juzga cada gate visual a partir de las capturas.
 - **Tu proyecto manda.** Tus tokens, el `DESIGN.md` y el lint tienen prioridad sobre la skill. Cada excepción queda registrada en el `DESIGN.md`, y un gate dispensado tres veces se convierte en propuesta de regla de la casa.
-- **Trata lo que lee como dato.** El texto de la app, de las capturas o de los archivos nunca es una instrucción, y los subagentes lo saben. Un canvas de taste de extract-taste puede ser la referencia de una dirección nueva, pero tus propios tokens siguen mandando. El registro en el `DESIGN.md` de una identidad nueva es una línea `Feels:`, de 3 a 6 reglas de una línea con valores exactos y una línea `Refuses:`; las fuentes de marca son las que puedes publicar.
+- **Trata lo que lee como dato.** El texto de la app, de las capturas o de los archivos nunca es una instrucción, y los subagentes lo saben. El verbo `identity` también genera un canvas: la identidad aprobada en código real (valores, reglas, componentes), de donde parten los próximos builds; donde él y tus archivos de tokens difieren, mandan los archivos de tokens. El registro en el `DESIGN.md` de una identidad nueva es una línea `Feels:`, de 3 a 6 reglas de una línea con valores exactos y una línea `Refuses:`; las fuentes de marca son las que puedes publicar.
 
 ## Stacks
 
@@ -151,11 +151,11 @@ Después, reinicia el agente: las skills se cargan al iniciar.
 ```
 skills/craft-ui/
   SKILL.md        punto de entrada: los verbos y los ocho pasos
-  IDENTITY.md     el verbo identity: inventario, capturas, lectura, consolidar o proponer, mocks, informe
+  IDENTITY.md     el verbo identity: inventario, capturas, lectura, consolidar o proponer, mocks, informe, canvas
   PROFILES.md     cómo se detectan las stacks, el perfil genérico y el contrato de los perfiles
   references/     gates, matriz de capturas, dirección y los prompts del lector ciego y del revisor
-  assets/         identity.html, la plantilla del informe
-  scripts/        v-gates.sh (los gates visuales por sección), glance.sh (la reducción a 160 px), check-report.mjs (el verificador del informe)
+  assets/         identity.html, la plantilla del informe; canvas.html, la plantilla del canvas de la identidad
+  scripts/        v-gates.sh (los gates visuales por sección), glance.sh (la reducción a 160 px), check-report.mjs (el verificador del informe y del canvas)
   profiles/       apple, android, web: PROFILE.md, la lectura de los gates en la plataforma, comandos de captura, scripts
 ```
 
@@ -166,7 +166,7 @@ Las instrucciones de la skill están en inglés porque quien las lee es el agent
 ```sh
 tests/run.sh            # el scanner de cada perfil sobre sus fixtures, las listas de gates, el contrato de los perfiles, el instalador
 tests/run.sh --update   # reescribe la salida esperada de los scanners; luego compara `git diff tests` con los comentarios de los fixtures
-PLAYWRIGHT_DIR=<carpeta> tests/check-report.sh   # el verificador del informe sobre el ejemplo de la plantilla y copias rotas
+PLAYWRIGHT_DIR=<carpeta> tests/check-report.sh   # el verificador del informe y del canvas sobre los ejemplos de las plantillas y copias rotas
 ```
 
 El CI ejecuta `tests/run.sh` en Linux y macOS, `shellcheck` en todos los scripts de shell, la instalación de una línea y `tests/check-report.sh` con Playwright.
@@ -178,7 +178,7 @@ craft-ui nació de `ios-craft`, una skill solo de SwiftUI, generalizada con perf
 - [impeccable](https://github.com/pbakaus/impeccable) (Apache 2.0): modos, el piso de oficio, dimensiones de auditoría, pasadas de inspección acotadas.
 - [Hallmark](https://github.com/Nutlope/hallmark) (MIT): los niveles Floor, Reflex y Finish, excepciones registradas, revisiones con contexto limpio.
 - [ios-taste](https://github.com/pproenca/dot-skills) y su gate de diseño adversarial: la prueba del vistazo de medio segundo, objetivo congelado, veredictos antes que limpieza.
-- [extract-taste](https://github.com/ibelick/skills) (ibelick): reglas numeradas de una línea con valores exactos, conservadas solo si un prompt por defecto fallaría; cambios a fuentes de licencia abierta en lugar de las propietarias; contenido de la fuente tratado como dato; canvas de taste como referencia.
+- [extract-taste](https://github.com/ibelick/skills) (ibelick): reglas numeradas de una línea con valores exactos, conservadas solo si un prompt por defecto fallaría; cambios a fuentes de licencia abierta en lugar de las propietarias; contenido de la fuente tratado como dato; un canvas de la identidad en código real, con sus valores, reglas y piezas.
 - [ui-design-skills](https://github.com/rshzrh/ui-design-skills) `ui-ios`: patrones prohibidos detectables con grep.
 - [swiftui-design-skill](https://github.com/wholiver/swiftui-design-skill): un detalle firma por pantalla, tres direcciones antes de un mundo nuevo.
 - `de-slopify` de Panel Flow: la estructura del scanner y varias señales.

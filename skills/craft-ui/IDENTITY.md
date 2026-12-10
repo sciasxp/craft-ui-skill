@@ -1,6 +1,6 @@
 # Identity
 
-Read the visual and UX identity the app already has and, when it has none, propose one. The output is one offline HTML page: per screen, the current capture beside a mock of the proposal and the gains of each change, with the reading of every axis and its evidence. This verb edits nothing in the app and writes no `DESIGN.md` until the user approves a direction.
+Read the visual and UX identity the app already has and, when it has none, propose one. The output is one offline HTML page: per screen, the current capture beside a mock of the proposal and the gains of each change, with the reading of every axis and its evidence. Beside it, a canvas: the identity the report recommends, in real code (its values, rules and components), which later runs build from once the user approves it. This verb edits nothing in the app and writes no `DESIGN.md` until the user approves a direction.
 
 Loaded by the `identity` verb of [SKILL.md](SKILL.md). The axes, statuses and evidence rules are in [references/identity.md](references/identity.md).
 
@@ -13,7 +13,7 @@ flowchart LR
   L -->|absent or drifting| N["4b Propose 2"]
   K --> M["5 Mocks"]
   N --> M
-  M --> R["6 Report"]
+  M --> R["6 Report and canvas"]
 ```
 
 A run is long: more than 300k tokens for five screens on one platform (captures, two subagents, the report; the reviewer alone used about 180k, measured on a real run), so about 60k per screen and platform. Start it in a fresh session, or `/clear` first, so the reading does not compete with earlier work for context.
@@ -77,7 +77,7 @@ Two directions, as far apart as the app allows, each in the shape of [references
 
 Each screen becomes a mock in [assets/identity.html](assets/identity.html): HTML and CSS inside the device frame, styled only by the proposed tokens, with the screen's real content (the strings of its accessibility evidence) and its structure. It follows the page's light and dark. Mock the consolidated tokens (4a) or the recommended direction (4b); the other direction gets its card and a mock of the entry screen only. Each mock carries the label "Mock, not a render". Then one row per gain beside it (references/identity.md § A gain).
 
-## 6. Report
+## 6. Report and canvas
 
 Fill [assets/identity.html](assets/identity.html) into `<run>/report.html`, following the comments in it: the verdict, the current identity card, screen by screen, the UX analysis, the directions (4b only), the migration plan, and what was not verified. Captures are referenced as `shots/<file>.png`, never embedded from outside the folder. Then verify:
 
@@ -87,8 +87,14 @@ PLAYWRIGHT_DIR=<dir with playwright> node <skill-dir>/scripts/check-report.mjs <
 
 It fails on an external request, an image that does not load, a console error, horizontal scroll at 390 px, text below 12 px, a text or component pair below its contrast ratio in either appearance, an axis without status or evidence, and a placeholder left in. Fix and rerun until it passes; then open the page in the browser (`open`, `xdg-open`).
 
+Then fill [assets/canvas.html](assets/canvas.html) into `<run>/canvas.html`, following the comments in it, for the identity the report recommends: the consolidated tokens (4a) or the recommended direction (4b). It is what later runs build from, so it holds only the identity, never findings or the current screens: the values on `:root`, named by role, light and dark; the `Feels:` line, rules and `Refuses:` line of [references/direction.md](references/direction.md) § 4 step 5, the same lines `DESIGN.md` will get; then the pieces. **Palette**: each role with its light and dark value, the project token it maps to and where it appears. **Type**: each family set in itself, then every text style, largest first, labelled role · weight · size/line · tracking. **Shape**: the radii and the spacing scale. **Components**: the elements the screens use, real (`:hover`, `:active`, `:focus-visible` work) and with their states still beside them. **Signature**, drawn. **Application**: one surface the app does not have (a dialog, an empty state), built only from the values and the rules, to show the identity reaches past the screens it came from. Real strings from the accessibility evidence; no capture, logo or photo of the app. The canvas is HTML on every profile: a SwiftUI or Compose build reads its values and rules, not its CSS. Check it with the same script, which reads `data-canvas` and checks the canvas's own structure in place of the report's:
+
+```bash
+PLAYWRIGHT_DIR=<dir with playwright> node <skill-dir>/scripts/check-report.mjs <run>/canvas.html <run>/check-canvas
+```
+
 ## Hand-off
 
-In this order: the profile line; the path taken (consolidate or propose) and the rule that chose it; the verdict per axis in one line each; the recommended direction; the blind first click per screen; the check-report result; the report path; what was not verified (screens without capture, axes marked so, the shots not taken).
+In this order: the profile line; the path taken (consolidate or propose) and the rule that chose it; the verdict per axis in one line each; the recommended direction; the blind first click per screen; the check-report result of the report and of the canvas; the report and canvas paths; what was not verified (screens without capture, axes marked so, the shots not taken).
 
-Then offer, once, to write `## Identity` in the project's `DESIGN.md` (the tokens, the idea, its `Feels:` line, rules and `Refuses:` line in the shape of [references/direction.md](references/direction.md) § 4 step 5, the migration plan) after the user approves a direction. Until they do, nothing is written.
+Then offer, once, to write `## Identity` in the project's `DESIGN.md` (the tokens, the idea, its `Feels:` line, rules and `Refuses:` line in the shape of [references/direction.md](references/direction.md) § 4 step 5, the migration plan, and a link to the canvas) and the canvas as `design/canvas.html` beside `DESIGN.md`, after the user approves a direction. Until they do, nothing is written. When they approve the direction the report did not recommend, fill the canvas for it and pass the check again before writing.

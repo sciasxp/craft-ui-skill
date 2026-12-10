@@ -4,8 +4,11 @@
 // pair (li[data-fg][data-bg][data-min]) in both appearances, the eight axes each with a status and evidence, every
 // screen with a capture (or the reason it has none), a labelled mock and gains, nav anchors that resolve, and no
 // placeholder or example content left.
+// It also checks the identity canvas (assets/canvas.html, html[data-canvas]): the same page checks, then in place of
+// the report's structure the canvas's own: the Feels and Refuses lines, 3 to 6 one-line rules each with a number,
+// every required piece, at least 4 values on :root, and focus styles.
 //
-// Usage:   [PLAYWRIGHT_DIR=<dir>] node check-report.mjs <report.html> <captures-folder> [--example]
+// Usage:   [PLAYWRIGHT_DIR=<dir>] node check-report.mjs <report.html | canvas.html> <captures-folder> [--example]
 //          --example accepts the template's own worked example (html[data-example]); a real report must not.
 // Playwright is resolved from PLAYWRIGHT_DIR, then the current directory, then this script's folder, then the
 // global npm root (the same order as profiles/web/scripts/web-shots.mjs).
@@ -46,9 +49,10 @@ function loadChromium() {
 const AXES = ['palette', 'typography', 'shape', 'iconography', 'motion', 'voice', 'structure', 'signature'];
 const STATUSES = ['defined', 'implicit', 'drifting', 'absent', 'unverified'];
 const SECTIONS = ['verdict', 'identity', 'screens', 'ux', 'migration', 'unverified'];
+const PIECES = ['rules', 'palette', 'type', 'shape', 'components', 'signature', 'application'];
 
 // Runs in the page: every problem it finds, as text.
-function audit({ AXES, STATUSES, SECTIONS }) {
+function audit({ AXES, STATUSES, SECTIONS, PIECES }) {
   const problems = [];
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 1;
@@ -84,7 +88,8 @@ function audit({ AXES, STATUSES, SECTIONS }) {
     const fg = over(rgba(st.color), bg);
     const large = size >= 24 || (size >= 18.66 && Number(st.fontWeight) >= 700);
     const r = ratio(fg, bg);
-    if (r < (large ? 3 : 4.5)) low.push(`${name(el)} "${n.textContent.trim().slice(0, 30)}" ${r.toFixed(2)}:1`);
+    // a disabled control is exempt from contrast (WCAG 1.4.3), not from size
+    if (r < (large ? 3 : 4.5) && !el.closest('[disabled], [aria-disabled="true"]')) low.push(`${name(el)} "${n.textContent.trim().slice(0, 30)}" ${r.toFixed(2)}:1`);
   }
   if (small.size) problems.push('text under 12px: ' + [...small].slice(0, 5).join(', '));
   if (low.length) problems.push('text contrast: ' + low.slice(0, 5).join('; '));
@@ -95,7 +100,29 @@ function audit({ AXES, STATUSES, SECTIONS }) {
     if (r < Number(li.dataset.min)) problems.push(`pair contrast: ${li.dataset.fg} on ${li.dataset.bg} ${r.toFixed(2)}:1 < ${li.dataset.min}:1`);
   }
 
-  // Structure.
+  // Structure: the canvas's, or the report's.
+  const dead = [...document.querySelectorAll('a[href^="#"]')].map((a) => a.getAttribute('href').slice(1)).filter((id) => id && !document.getElementById(id));
+  if (dead.length) problems.push('anchor without id: ' + dead.join(', '));
+  if (/\{\{[^}]*\}\}/.test(document.documentElement.outerHTML)) problems.push('placeholder {{…}} left in');
+  const broken = [...document.images].filter((img) => !img.complete || !img.naturalWidth).map((img) => img.getAttribute('src'));
+  if (broken.length) problems.push('image did not load: ' + broken.join(', '));
+  if (document.documentElement.hasAttribute('data-canvas')) {
+    const lead = (sel, word) => (document.querySelector(`#rules ${sel}`)?.textContent ?? '').replace(word, '').trim();
+    if (!lead('.feels', 'Feels:')) problems.push('canvas: no Feels line');
+    if (!lead('.refuses', 'Refuses:')) problems.push('canvas: no Refuses line');
+    const rules = [...document.querySelectorAll('#rules ol.rules > li')].map((li) => li.textContent.trim());
+    if (rules.length < 3 || rules.length > 6) problems.push(`canvas: ${rules.length} rules, want 3 to 6`);
+    for (const r of rules) {
+      if (r.length > 130) problems.push(`canvas: rule over 130 characters: "${r.slice(0, 40)}…"`);
+      if (!/\d/.test(r)) problems.push(`canvas: rule without a number: "${r.slice(0, 40)}"`);
+    }
+    for (const p of PIECES) if (!document.querySelector(`[data-piece="${p}"]`)) problems.push(`canvas: piece missing: ${p}`);
+    const css = [...document.styleSheets].flatMap((sh) => { try { return [...sh.cssRules]; } catch { return []; } });
+    const values = new Set(css.filter((r) => r.selectorText === ':root').flatMap((r) => [...r.style].filter((n) => n.startsWith('--'))));
+    if (values.size < 4) problems.push(`canvas: ${values.size} values on :root, want at least 4`);
+    if (!css.some((r) => /:focus-visible/.test(r.selectorText ?? ''))) problems.push('canvas: no :focus-visible style');
+    return problems;
+  }
   for (const id of SECTIONS) if (!document.getElementById(id)) problems.push(`missing section #${id}`);
   const axes = [...document.querySelectorAll('#verdict [data-axis]')];
   const seen = axes.map((a) => a.dataset.axis);
@@ -117,11 +144,6 @@ function audit({ AXES, STATUSES, SECTIONS }) {
   if (document.getElementById('directions') && document.querySelectorAll('#directions .direction.recommended').length !== 1) {
     problems.push('#directions: exactly one .direction.recommended');
   }
-  const dead = [...document.querySelectorAll('a[href^="#"]')].map((a) => a.getAttribute('href').slice(1)).filter((id) => id && !document.getElementById(id));
-  if (dead.length) problems.push('anchor without id: ' + dead.join(', '));
-  if (/\{\{[^}]*\}\}/.test(document.documentElement.outerHTML)) problems.push('placeholder {{…}} left in');
-  const broken = [...document.images].filter((img) => !img.complete || !img.naturalWidth).map((img) => img.getAttribute('src'));
-  if (broken.length) problems.push('image did not load: ' + broken.join(', '));
   return problems;
 }
 
@@ -139,7 +161,7 @@ async function check(name, opts) {
   page.on('console', (m) => { if (m.type() === 'error') problems.push('console: ' + m.text()); });
   page.on('request', (r) => { if (!/^(file|data|blob):/.test(r.url())) problems.push('external: ' + r.url()); });
   await page.goto(url, { waitUntil: 'load' });
-  problems.push(...await page.evaluate(audit, { AXES, STATUSES, SECTIONS }));
+  problems.push(...await page.evaluate(audit, { AXES, STATUSES, SECTIONS, PIECES }));
   const { scrollW, clientW } = await page.evaluate(() => ({ scrollW: document.documentElement.scrollWidth, clientW: document.documentElement.clientWidth }));
   if (scrollW > clientW) problems.push(`horizontal scroll: ${scrollW} > ${clientW}`);
   if (name === 'light' && !example && await page.evaluate(() => document.documentElement.hasAttribute('data-example'))) {

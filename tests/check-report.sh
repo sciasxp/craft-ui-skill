@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Runs the identity report checker (skills/craft-ui/scripts/check-report.mjs) on the template's worked example, which
-# must pass, and on broken copies of it that must fail. Needs Playwright: run from a folder where it resolves, or
+# Runs the identity report checker (skills/craft-ui/scripts/check-report.mjs) on the worked examples of the report and
+# canvas templates, which must pass, and on broken copies of them that must fail. Needs Playwright: run from a folder where it resolves, or
 # pass PLAYWRIGHT_DIR=<dir>.
 set -uo pipefail
 
@@ -14,6 +14,8 @@ node "$ROOT/tests/identity/make-shots.mjs" "$W/shots" || { echo "FAIL could not 
 
 # variant NAME PERL: a copy of the template, edited by the perl substitution, beside the same shots
 variant() { perl -0pe "$2" "$SK/assets/identity.html" >"$W/$1.html"; }
+# canvas NAME PERL: the same, on a copy of the canvas template
+canvas() { perl -0pe "$2" "$SK/assets/canvas.html" >"$W/$1.html"; }
 # expect NAME CODE HTML [GREP] [FLAG]: the checker exits with CODE on HTML, and its output matches GREP
 expect() {
   local out code
@@ -38,6 +40,14 @@ variant nolabel    's{<span class="mock-label">Mock, not a render</span>}{}'
 variant overflow   's{</main>}{<div style="width:900px">wide</div></main>}'
 variant tiny       's{</main>}{<p style="font-size:10px">fine print</p></main>}'
 variant noanchor   's{<section id="ux">}{<section id="ux-gone">}'
+cp "$SK/assets/canvas.html" "$W/canvas.html"
+canvas c-norefuses 's{<p class="refuses">.*?</p>}{}s'
+canvas c-fewrules  's{(<ol class="rules">\s*<li>[^\n]*\n)(?:\s*<li>[^\n]*\n){4}}{$1}'
+canvas c-longrule  's{(<ol class="rules">\s*<li>)}{$1Ground and ink and surface and line and accent and danger, every one of them chosen with care for this habit tracker app }'
+canvas c-nonumber  's{<li>One accent, rust #b4441c \(dark #f08a5d\), only for done and the primary action</li>}{<li>One accent, rust, only for done and the primary action</li>}'
+canvas c-nopiece   's{<section id="application".*?</section>}{}s'
+canvas c-nofocus   's{:focus-visible}{:focus}g'
+canvas c-contrast  's{--ink-2: #5c544a}{--ink-2: #c9c2b8}'
 
 expect "template example passes every check"  0 "$W/report.html" '' --example
 expect "example left in a report"             1 "$W/report.html" 'example content left in'
@@ -51,6 +61,15 @@ expect "mock without its label"               1 "$W/nolabel.html" 'without its .
 expect "horizontal scroll at 390 px"          1 "$W/overflow.html" 'horizontal scroll' --example
 expect "text under 12 px"                     1 "$W/tiny.html" 'text under 12px' --example
 expect "dead anchor and missing section"      1 "$W/noanchor.html" 'anchor without id: ux' --example
+expect "canvas example passes every check"    0 "$W/canvas.html" '' --example
+expect "canvas example left in"               1 "$W/canvas.html" 'example content left in'
+expect "canvas without Refuses"               1 "$W/c-norefuses.html" 'canvas: no Refuses line' --example
+expect "canvas with too few rules"            1 "$W/c-fewrules.html" 'canvas: 1 rules, want 3 to 6' --example
+expect "canvas rule over a line"              1 "$W/c-longrule.html" 'rule over 130 characters' --example
+expect "canvas rule without a number"         1 "$W/c-nonumber.html" 'rule without a number' --example
+expect "canvas piece missing"                 1 "$W/c-nopiece.html" 'piece missing: application' --example
+expect "canvas without focus styles"          1 "$W/c-nofocus.html" 'no :focus-visible' --example
+expect "canvas text contrast"                 1 "$W/c-contrast.html" 'text contrast' --example
 expect "missing file is a usage error"        2 "$W/nope.html" 'No such file'
 
 [ "$fail" = 0 ] && echo "all passed"

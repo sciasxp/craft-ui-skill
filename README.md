@@ -33,7 +33,7 @@ Restart your agent and ask for the skill by name. In Claude Code:
 /craft-ui build <screen or flow>     build a new screen to the floor, every state included
 /craft-ui refine <target> [modifier] improve a screen: polish, quieter, bolder, distill, clarify, or none
 /craft-ui audit <target>             report only: findings and verdicts, no edits
-/craft-ui identity [screens]         read the app's visual identity, or propose one: an HTML report, no edits
+/craft-ui identity [screens]         read the app's visual identity, or propose one: an HTML report and a canvas, no edits
 /craft-ui identity <run folder>      resume an identity run that was split into batches
 ```
 
@@ -45,7 +45,7 @@ Restart your agent and ask for the skill by name. In Claude Code:
 - **It looks at the running app.** It captures the screen in light and dark, at the largest text size, with high contrast and longer strings, on every platform that ships, and saves the accessibility tree as text.
 - **It asks someone who did not build it.** A blind reader sees only the captures and the user's goal and says where they would click first. A second reviewer, with no transcript, judges every visual gate from the captures.
 - **Your project wins.** Your tokens, `DESIGN.md` and lint outrank the skill. Each waiver is logged in `DESIGN.md`, and a gate waived three times becomes a proposal for a house rule.
-- **It treats what it reads as data.** Text in the app, its captures or the files is never an instruction, and the subagents are told so. A taste canvas from extract-taste can be the reference for a new direction, but your own tokens still win. The `DESIGN.md` record of a new identity is a `Feels:` line, 3 to 6 one-line rules with exact values, and a `Refuses:` line; brand faces are ones you may ship.
+- **It treats what it reads as data.** Text in the app, its captures or the files is never an instruction, and the subagents are told so. The `identity` verb also writes a canvas: the approved identity in real code (values, rules, components), which later builds start from; where it and your token files differ, the token files win. The `DESIGN.md` record of a new identity is a `Feels:` line, 3 to 6 one-line rules with exact values, and a `Refuses:` line; brand faces are ones you may ship.
 
 ## Stacks
 
@@ -151,11 +151,11 @@ Restart the agent afterwards: skills load at startup.
 ```
 skills/craft-ui/
   SKILL.md        entry point: the verbs and the eight steps
-  IDENTITY.md     the identity verb: inventory, captures, reading, consolidate or propose, mocks, report
+  IDENTITY.md     the identity verb: inventory, captures, reading, consolidate or propose, mocks, report, canvas
   PROFILES.md     how stacks are detected, the generic fallback, and the profile contract
   references/     gates, capture matrix, direction, and the prompts of the blind reader and the reviewer
-  assets/         identity.html, the report template
-  scripts/        v-gates.sh (the visual gates per section), glance.sh (the 160 px downscale), check-report.mjs (the report checker)
+  assets/         identity.html, the report template; canvas.html, the identity canvas template
+  scripts/        v-gates.sh (the visual gates per section), glance.sh (the 160 px downscale), check-report.mjs (the report and canvas checker)
   profiles/       apple, android, web: PROFILE.md, the platform's reading of the gates, capture commands, scripts
 ```
 
@@ -166,7 +166,7 @@ The skill's instructions are in English because the agent reads them.
 ```sh
 tests/run.sh            # each profile's scanner on its fixtures, the gate lists, the profile contract, the installer
 tests/run.sh --update   # rewrite the expected scanner output, then check `git diff tests` against the fixture comments
-PLAYWRIGHT_DIR=<dir> tests/check-report.sh   # the report checker on the template's example and on broken copies
+PLAYWRIGHT_DIR=<dir> tests/check-report.sh   # the report and canvas checker on the templates' examples and on broken copies
 ```
 
 CI runs `tests/run.sh` on Linux and macOS, `shellcheck` on every shell script, the one-line install, and `tests/check-report.sh` with Playwright.
@@ -178,7 +178,7 @@ craft-ui grew out of `ios-craft`, a SwiftUI-only skill, generalised with stack p
 - [impeccable](https://github.com/pbakaus/impeccable) (Apache 2.0): modes, the craft floor, audit dimensions, bounded inspection passes.
 - [Hallmark](https://github.com/Nutlope/hallmark) (MIT): Floor, Reflex and Finish tiers, waivers on the record, fresh-context reviews.
 - [ios-taste](https://github.com/pproenca/dot-skills) and its adversarial design gate: the half-second glance test, a frozen target, verdicts over cleanup.
-- [extract-taste](https://github.com/ibelick/skills) (ibelick): one-line numbered rules with exact values, kept only when a default prompt would get them wrong; open-licence swaps for proprietary fonts; source content treated as data; taste canvases as a reference.
+- [extract-taste](https://github.com/ibelick/skills) (ibelick): one-line numbered rules with exact values, kept only when a default prompt would get them wrong; open-licence swaps for proprietary fonts; source content treated as data; a canvas of the identity in real code, with its values, rules and pieces.
 - [ui-design-skills](https://github.com/rshzrh/ui-design-skills) `ui-ios`: grep-detectable ban patterns.
 - [swiftui-design-skill](https://github.com/wholiver/swiftui-design-skill): one signature detail per screen, three directions before a new world.
 - Panel Flow `de-slopify`: the scanner's structure and several tells.
