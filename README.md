@@ -31,14 +31,17 @@ Restart your agent and ask for the skill by name. In Claude Code:
 
 ```text
 /craft-ui build <screen or flow>     build a new screen to the floor, every state included
-/craft-ui refine <target> polish     improve a screen: polish, quieter, bolder, distill or clarify
+/craft-ui refine <target> [modifier] improve a screen: polish, quieter, bolder, distill, clarify, or none
 /craft-ui audit <target>             report only: findings and verdicts, no edits
 /craft-ui identity [screens]         read the app's visual identity, or propose one: an HTML report, no edits
+/craft-ui identity <run folder>      resume an identity run that was split into batches
 ```
+
+`refine` without a modifier is a general pass that may change the structure inside the target. `identity` is long, about 60k tokens per screen and platform: when the request, `CLAUDE.md` or `AGENTS.md` states a token budget the estimate passes, it splits the screens into batches, each ending with the line that resumes the run in a fresh session.
 
 ## What makes it different
 
-- **It holds a floor, not a style.** Every gate has an ID and a tier: Floor gates (access, honesty, correctness) never ship open; Reflex gates (the gradient hero, the card around everything) are fixed or waived with a reason about this screen; Finish checks are reported, never blocking.
+- **It holds a floor, not a style.** Every gate has an ID and a tier: Floor gates (access, honesty, correctness) never ship open, and one still open after the last review round makes the run **not ready**; Reflex gates (the gradient hero, the card around everything) are fixed or waived with a reason about this screen; Finish checks are reported, never blocking.
 - **It looks at the running app.** It captures the screen in light and dark, at the largest text size, with high contrast and longer strings, on every platform that ships, and saves the accessibility tree as text.
 - **It asks someone who did not build it.** A blind reader sees only the captures and the user's goal and says where they would click first. A second reviewer, with no transcript, judges every visual gate from the captures.
 - **Your project wins.** Your tokens, `DESIGN.md` and lint outrank the skill. Each waiver is logged in `DESIGN.md`, and a gate waived three times becomes a proposal for a house rule.

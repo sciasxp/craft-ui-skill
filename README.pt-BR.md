@@ -31,14 +31,17 @@ Reinicie o agente e chame a skill pelo nome. No Claude Code:
 
 ```text
 /craft-ui build <tela ou fluxo>      constrói uma tela nova no piso, com todos os estados
-/craft-ui refine <alvo> polish       melhora uma tela: polish, quieter, bolder, distill ou clarify
+/craft-ui refine <alvo> [modificador] melhora uma tela: polish, quieter, bolder, distill, clarify ou nenhum
 /craft-ui audit <alvo>               só relatório: achados e vereditos, sem edições
 /craft-ui identity [telas]           lê a identidade visual do app, ou propõe uma: relatório HTML, sem edições
+/craft-ui identity <pasta do run>    retoma um run de identity dividido em lotes
 ```
+
+O `refine` sem modificador é uma passada geral que pode mudar a estrutura dentro do alvo. O `identity` é longo, cerca de 60k tokens por tela e plataforma: quando o pedido, o `CLAUDE.md` ou o `AGENTS.md` declara um orçamento de tokens que a estimativa ultrapassa, ele divide as telas em lotes, e cada lote termina com a linha que retoma o run numa sessão nova.
 
 ## O que a torna diferente
 
-- **Ela garante um piso, não um estilo.** Todo gate tem um ID e um nível: gates Floor (acesso, honestidade, correção) nunca saem abertos; gates Reflex (o hero com degradê, o card em volta de tudo) são corrigidos ou dispensados com um motivo sobre aquela tela; os checks Finish são relatados e nunca bloqueiam.
+- **Ela garante um piso, não um estilo.** Todo gate tem um ID e um nível: gates Floor (acesso, honestidade, correção) nunca saem abertos, e um que continue aberto depois da última rodada de revisão deixa o run **not ready**; gates Reflex (o hero com degradê, o card em volta de tudo) são corrigidos ou dispensados com um motivo sobre aquela tela; os checks Finish são relatados e nunca bloqueiam.
 - **Ela olha o app rodando.** Captura a tela em claro e escuro, no maior tamanho de texto, com alto contraste e textos mais longos, em cada plataforma que vai ao ar, e salva a árvore de acessibilidade como texto.
 - **Ela pergunta a quem não construiu.** Um leitor cego vê só as capturas e o objetivo do usuário e diz onde clicaria primeiro. Um segundo revisor, sem a transcrição, julga cada gate visual pelas capturas.
 - **Seu projeto manda.** Seus tokens, o `DESIGN.md` e o lint têm precedência sobre a skill. Cada exceção é registrada no `DESIGN.md`, e um gate dispensado três vezes vira proposta de regra da casa.

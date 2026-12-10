@@ -31,14 +31,17 @@ Reinicia el agente y pide la skill por su nombre. En Claude Code:
 
 ```text
 /craft-ui build <pantalla o flujo>   construye una pantalla nueva sobre el piso, con todos los estados
-/craft-ui refine <destino> polish    mejora una pantalla: polish, quieter, bolder, distill o clarify
+/craft-ui refine <destino> [modificador] mejora una pantalla: polish, quieter, bolder, distill, clarify o ninguno
 /craft-ui audit <destino>            solo informe: hallazgos y veredictos, sin ediciones
 /craft-ui identity [pantallas]       lee la identidad visual de la app, o propone una: informe HTML, sin ediciones
+/craft-ui identity <carpeta del run> retoma una ejecución de identity dividida en lotes
 ```
+
+`refine` sin modificador es una pasada general que puede cambiar la estructura dentro del destino. `identity` es largo, unos 60k tokens por pantalla y plataforma: cuando la petición, `CLAUDE.md` o `AGENTS.md` declara un presupuesto de tokens que la estimación supera, divide las pantallas en lotes, y cada lote termina con la línea que retoma la ejecución en una sesión nueva.
 
 ## Qué la hace diferente
 
-- **Garantiza un piso, no un estilo.** Cada gate tiene un ID y un nivel: los gates Floor (acceso, honestidad, corrección) nunca salen abiertos; los gates Reflex (el hero con degradado, la tarjeta alrededor de todo) se corrigen o se dispensan con un motivo sobre esa pantalla; los checks Finish se informan y nunca bloquean.
+- **Garantiza un piso, no un estilo.** Cada gate tiene un ID y un nivel: los gates Floor (acceso, honestidad, corrección) nunca salen abiertos, y uno que siga abierto tras la última ronda de revisión deja la ejecución **not ready**; los gates Reflex (el hero con degradado, la tarjeta alrededor de todo) se corrigen o se dispensan con un motivo sobre esa pantalla; los checks Finish se informan y nunca bloquean.
 - **Mira la app en ejecución.** Captura la pantalla en claro y oscuro, con el mayor tamaño de texto, con alto contraste y textos más largos, en cada plataforma que se publica, y guarda el árbol de accesibilidad como texto.
 - **Pregunta a quien no la construyó.** Un lector ciego ve solo las capturas y el objetivo del usuario y dice dónde haría clic primero. Un segundo revisor, sin la transcripción, juzga cada gate visual a partir de las capturas.
 - **Tu proyecto manda.** Tus tokens, el `DESIGN.md` y el lint tienen prioridad sobre la skill. Cada excepción queda registrada en el `DESIGN.md`, y un gate dispensado tres veces se convierte en propuesta de regla de la casa.
