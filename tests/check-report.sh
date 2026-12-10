@@ -45,6 +45,8 @@ canvas c-norefuses 's{<p class="refuses">.*?</p>}{}s'
 canvas c-fewrules  's{(<ol class="rules">\s*<li>[^\n]*\n)(?:\s*<li>[^\n]*\n){4}}{$1}'
 canvas c-longrule  's{(<ol class="rules">\s*<li>)}{$1Ground and ink and surface and line and accent and danger, every one of them chosen with care for this habit tracker app }'
 canvas c-nonumber  's{<li>One accent, rust #b4441c \(dark #f08a5d\), only for done and the primary action</li>}{<li>One accent, rust, only for done and the primary action</li>}'
+canvas c-voice     's{<li>One accent, rust #b4441c \(dark #f08a5d\), only for done and the primary action</li>}{<li>Sentence case, one verb per action: "Add habit", never "Create New Habit"</li>}'
+canvas c-faded     's{<p class="feels">}{<p class="feels" style="opacity:.3">}'
 canvas c-nopiece   's{<section id="application".*?</section>}{}s'
 canvas c-nofocus   's{:focus-visible}{:focus}g'
 canvas c-contrast  's{--ink-2: #5c544a}{--ink-2: #c9c2b8}'
@@ -66,7 +68,9 @@ expect "canvas example left in"               1 "$W/canvas.html" 'example conten
 expect "canvas without Refuses"               1 "$W/c-norefuses.html" 'canvas: no Refuses line' --example
 expect "canvas with too few rules"            1 "$W/c-fewrules.html" 'canvas: 1 rules, want 3 to 6' --example
 expect "canvas rule over a line"              1 "$W/c-longrule.html" 'rule over 130 characters' --example
-expect "canvas rule without a number"         1 "$W/c-nonumber.html" 'rule without a number' --example
+expect "canvas rule without an exact value"   1 "$W/c-nonumber.html" 'rule without an exact value' --example
+expect "canvas voice rule with a quoted value" 0 "$W/c-voice.html" '' --example
+expect "contrast counts opacity"              1 "$W/c-faded.html" 'p.feels .*warm paper' --example
 expect "canvas piece missing"                 1 "$W/c-nopiece.html" 'piece missing: application' --example
 expect "canvas without focus styles"          1 "$W/c-nofocus.html" 'no :focus-visible' --example
 expect "canvas text contrast"                 1 "$W/c-contrast.html" 'text contrast' --example

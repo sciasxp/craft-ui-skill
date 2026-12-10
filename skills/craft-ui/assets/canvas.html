@@ -122,7 +122,8 @@
 <main class="pieces">
 
 <!-- Rules: the same lines as DESIGN.md § Identity (references/direction.md § 4 step 5): a Feels line, 3 to 6
-     numbered rules of one line (130 characters at most, each with a number), a Refuses line. -->
+     numbered rules of one line (130 characters at most, each with an exact value: a number, or a quoted string for
+     voice), a Refuses line. -->
 <section id="rules" class="piece wide" data-piece="rules">
   <h2>Rules</h2>
   <p class="feels"><b>Feels:</b> warm paper written on by hand each day; quiet until a habit is done</p>
@@ -136,14 +137,18 @@
   <p class="refuses"><b>Refuses:</b> purple, glow, cards with shadows, gradients, title case</p>
 </section>
 
-<!-- Palette: one band per role, as wide as its share of the color uses (tokens.tsv, or the plan's counts after the
-     migration); then each role: light and dark value, the project token it maps to, where it appears. -->
+<!-- Palette: one band per role, as wide as its share, and a .cap under the bands saying how the shares were read:
+     from the uses in tokens.tsv (or the plan's counts after the migration) when every role goes through a token;
+     when the platform paints a role with no reference in code (the system ground, surface and ink, a global tint),
+     its uses undercount it, so the shares come from the area each role covers on the light captures, marked ≈.
+     Then each role: light and dark value, the project token it maps to, its uses, where it appears. -->
 <section id="palette" class="piece wide" data-piece="palette">
   <h2>Palette</h2>
   <div class="bands" role="img" aria-label="Color roles by share of uses">
     <span style="--c:var(--ground);flex:38"></span><span style="--c:var(--surface);flex:22"></span><span style="--c:var(--ink);flex:20"></span>
     <span style="--c:var(--ink-2);flex:10"></span><span style="--c:var(--line);flex:5"></span><span style="--c:var(--accent);flex:4"></span><span style="--c:var(--danger);flex:1"></span>
   </div>
+  <p class="cap">Bands by share of the color uses in tokens.tsv, counted after the migration.</p>
   <ul class="roles">
     <li><i style="--c:var(--ground)"></i><span><b>ground</b> #fffdf8 / #1a1714 · <code>--ground</code> in src/styles/tokens.css · every screen</span></li>
     <li><i style="--c:var(--surface)"></i><span><b>surface</b> #f4efe6 / #26221d · <code>--surface</code> · lists, fields, secondary buttons</span></li>

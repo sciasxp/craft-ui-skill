@@ -1,12 +1,12 @@
 // Checks an identity report (IDENTITY.md step 6, built from assets/identity.html) in headless Chromium:
 // no external request, every image loads, no console error, light and dark, legible at 390 px (no horizontal
-// scroll, no text under 12 px), contrast of every visible text (4.5:1, 3:1 for large text) and of every declared
-// pair (li[data-fg][data-bg][data-min]) in both appearances, the eight axes each with a status and evidence, every
-// screen with a capture (or the reason it has none), a labelled mock and gains, nav anchors that resolve, and no
-// placeholder or example content left.
+// scroll, no text under 12 px), contrast of every visible text (4.5:1, 3:1 for large text; opacity counted, disabled
+// controls exempt) and of every declared pair (li[data-fg][data-bg][data-min]) in both appearances, the eight axes
+// each with a status and evidence, every screen with a capture (or the reason it has none), a labelled mock and
+// gains, nav anchors that resolve, and no placeholder or example content left.
 // It also checks the identity canvas (assets/canvas.html, html[data-canvas]): the same page checks, then in place of
-// the report's structure the canvas's own: the Feels and Refuses lines, 3 to 6 one-line rules each with a number,
-// every required piece, at least 4 values on :root, and focus styles.
+// the report's structure the canvas's own: the Feels and Refuses lines, 3 to 6 one-line rules each with an exact value
+// (a number, or a quoted string for voice), every required piece, at least 4 values on :root, and focus styles.
 //
 // Usage:   [PLAYWRIGHT_DIR=<dir>] node check-report.mjs <report.html | canvas.html> <captures-folder> [--example]
 //          --example accepts the template's own worked example (html[data-example]); a real report must not.
@@ -67,11 +67,21 @@ function audit({ AXES, STATUSES, SECTIONS, PIECES }) {
     return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
   };
   const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
-  const background = (el) => {   // composite the backgrounds from the root down to el
+  // Composite the backgrounds from the root down to el. An ancestor (or el) with opacity under 1 fades its whole
+  // subtree, text included, into the backdrop beneath it: alpha is the product of those opacities, and backdrop
+  // the background under the outermost of them.
+  const paint = (el) => {
     const chain = [];
-    for (let e = el; e; e = e.parentElement) chain.push(rgba(getComputedStyle(e).backgroundColor));
-    return chain.reverse().reduce((under, top) => over(top, under), [255, 255, 255, 1]);
+    for (let e = el; e; e = e.parentElement) chain.push(getComputedStyle(e));
+    let under = [255, 255, 255, 1], backdrop = null, alpha = 1;
+    for (const st of chain.reverse()) {
+      const op = Number(st.opacity);
+      if (op < 1) { backdrop ??= under; alpha *= op; }
+      under = over(rgba(st.backgroundColor), under);
+    }
+    return { bg: under, alpha, backdrop: backdrop ?? under };
   };
+  const fade = (c, to, a) => c.map((v, i) => (i < 3 ? v * a + to[i] * (1 - a) : 1));
   const name = (el) => el.tagName.toLowerCase() + (el.className && typeof el.className === 'string' ? '.' + el.className.split(' ')[0] : '');
 
   // Visible text: size and contrast.
@@ -84,8 +94,9 @@ function audit({ AXES, STATUSES, SECTIONS, PIECES }) {
     if (st.visibility === 'hidden' || st.display === 'none') continue;
     const size = parseFloat(st.fontSize);
     if (size < 12) small.add(`${name(el)} ${size}px`);
-    const bg = background(el);
-    const fg = over(rgba(st.color), bg);
+    const { bg: under, alpha, backdrop } = paint(el);
+    const bg = fade(under, backdrop, alpha);
+    const fg = fade(over(rgba(st.color), under), backdrop, alpha);
     const large = size >= 24 || (size >= 18.66 && Number(st.fontWeight) >= 700);
     const r = ratio(fg, bg);
     // a disabled control is exempt from contrast (WCAG 1.4.3), not from size
@@ -114,7 +125,7 @@ function audit({ AXES, STATUSES, SECTIONS, PIECES }) {
     if (rules.length < 3 || rules.length > 6) problems.push(`canvas: ${rules.length} rules, want 3 to 6`);
     for (const r of rules) {
       if (r.length > 130) problems.push(`canvas: rule over 130 characters: "${r.slice(0, 40)}…"`);
-      if (!/\d/.test(r)) problems.push(`canvas: rule without a number: "${r.slice(0, 40)}"`);
+      if (!/\d|["“][^"“”]+["”]/.test(r)) problems.push(`canvas: rule without an exact value (a number or a quoted string): "${r.slice(0, 40)}"`);
     }
     for (const p of PIECES) if (!document.querySelector(`[data-piece="${p}"]`)) problems.push(`canvas: piece missing: ${p}`);
     const css = [...document.styleSheets].flatMap((sh) => { try { return [...sh.cssRules]; } catch { return []; } });
