@@ -1,0 +1,33 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Library" : {
+      "comment" : "expect: string system Library 'key as en' (the source shows the key); no pt-BR row, it is translated",
+      "localizations" : {
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Biblioteca" } }
+      }
+    },
+    "Settings" : {
+      "comment" : "expect: string literal Settings 'no pt-BR' and string system Settings 'key as en'"
+    },
+    "%lld chapters" : {
+      "comment" : "expect: no pt-BR row, its plural variations count as a value",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%lld chapters" } },
+        "pt-BR" : { "variations" : { "plural" : {
+          "one" : { "stringUnit" : { "state" : "translated", "value" : "%lld capítulo" } },
+          "other" : { "stringUnit" : { "state" : "translated", "value" : "%lld capítulos" } }
+        } } }
+      }
+    },
+    "Old title" : {
+      "comment" : "expect: nothing, the key is stale",
+      "extractionState" : "stale"
+    },
+    "Webnovel" : {
+      "comment" : "expect: nothing, the key is not translated",
+      "shouldTranslate" : false
+    }
+  },
+  "version" : "1.0"
+}

@@ -11,6 +11,9 @@
 #          a font, named `name()`), system (text styles, semantic colors and hues, weights, SF Symbols,
 #          animation presets, .padding() with no value), literal (a raw value outside a token definition: a
 #          deviation). Then one `#` summary line per kind.
+#          String catalogs (.xcstrings): one string row per key and language with no value, system ("key as en",
+#          the source language shows the key) or literal ("no pt-BR", the source text shows instead), and a
+#          `# string` line; stale keys and keys not to translate are left out.
 #          The AccentColor colorset tints every control, link and selection with no reference in code: its row
 #          says so in `where` ("... (global tint)"), and its `uses` count only the explicit Color.accentColor.
 # Masked:  #Preview blocks and PreviewProvider types.
@@ -22,7 +25,7 @@ paths=("$@")
 
 find "${paths[@]}" \( -name .build -o -name DerivedData -o -name Pods -o -name Carthage -o -name .git \
     -o -name '*Tests' -o -name '*UITests' \) -prune -o \
-    -type f \( -name '*.swift' -o -path '*.colorset/Contents.json' \) -print0 |
+    -type f \( -name '*.swift' -o -name '*.xcstrings' -o -path '*.colorset/Contents.json' \) -print0 |
     sort -z |
     SCAN_EXCLUDE="${SCAN_EXCLUDE:-}" perl -CSD -Mutf8 -e '
 use strict; use warnings;
@@ -47,10 +50,37 @@ sub lineat { my ($s, $pos) = @_; 1 + (() = substr($s, 0, $pos) =~ /\n/g) }
 sub byte { my $v = shift; $v =~ /^0x([0-9a-f]{2})$/i ? hex $1 : $v <= 1 ? int($v * 255 + 0.5) : int $v }
 sub rgb { sprintf "#%02x%02x%02x", map { byte($_) } @_ }
 sub num { my $v = shift; $v =~ s/\.0+$//; $v }
+# A string catalog: one row per key and language with no value there. In the source language the key itself shows
+# (system, "key as en"); in another language the source text shows in its place (literal, "no pt-BR"). Stale keys and keys marked not to translate are left out.
+my (%cat, %catKeys, %catSource);
+sub strings {
+    my ($file, $json) = @_;
+    require JSON::PP;
+    my $c = eval { JSON::PP->new->decode($json) } or return;
+    my $src = $c->{sourceLanguage} // "en";
+    $catSource{$src} = 1; $catKeys{$file} = 0;
+    my %langs = ($src => 1);
+    $langs{$_} = 1 for map { keys %{ $_->{localizations} // {} } } values %{ $c->{strings} // {} };
+    for my $key (keys %{ $c->{strings} // {} }) {
+        my $e = $c->{strings}{$key};
+        next if ($e->{extractionState} // "") eq "stale" || (exists $e->{shouldTranslate} && !$e->{shouldTranslate});
+        $catKeys{$file}++;
+        for my $lang (keys %langs) {
+            my $l = $e->{localizations}{$lang} // {};
+            my $has = length($l->{stringUnit}{value} // "") || $l->{variations} || $l->{substitutions};
+            $cat{$lang}{n}++;
+            next if $has;
+            $cat{$lang}{missing}++;
+            my $k = $key =~ s/\t/\\t/gr =~ s/\n/\\n/gr;
+            $lang eq $src ? add("string", "system", $k, "key as $lang", $file, 1) : add("string", "literal", $k, "no $lang", $file, 1);
+        }
+    }
+}
 
 for my $file (@files) {
     open(my $fh, "<:encoding(UTF-8)", $file) or next;
     my @l = <$fh>; close $fh;
+    if ($file =~ /\.xcstrings$/) { strings($file, join "", @l); next }
     if ($file =~ /\.colorset\/Contents\.json$/) {
         my ($name) = $file =~ m{([^/]+)\.colorset/Contents\.json$};
         my $s = join "", @l;
@@ -177,7 +207,7 @@ for my $file (@swift) {
     }
 }
 
-my @kinds = qw(color font size weight radius space icon motion screen);
+my @kinds = qw(color font size weight radius space icon motion screen string);
 my %korder; @korder{@kinds} = 0 .. $#kinds;
 my %oorder = (token => 0, system => 1, literal => 2);
 print join("\t", qw(kind origin name value uses files where)), "\n";
@@ -185,12 +215,13 @@ my %sum;
 for my $key (sort {
         my @a = split /\t/, $a; my @b = split /\t/, $b;
         $korder{$a[0]} <=> $korder{$b[0]} || $oorder{$a[1]} <=> $oorder{$b[1]}
-        || $row{$b}{uses} <=> $row{$a}{uses} || $a cmp $b } keys %row) {
+        || ($a[0] eq "string" ? $a[3] cmp $b[3] : 0) || $row{$b}{uses} <=> $row{$a}{uses} || $a cmp $b } keys %row) {
     my $r = $row{$key}; my ($kind, $origin) = split /\t/, $key;
     printf "%s\t%d\t%d\t%s\n", $key, $r->{uses}, scalar keys %{ $r->{files} }, $r->{where};
     $sum{$kind}{$origin}{n}++; $sum{$kind}{$origin}{uses} += $r->{uses};
 }
 for my $k (@kinds) {
+    next if $k eq "string";
     next unless $sum{$k};
     if ($k eq "screen") { printf "# screen: %d\n", $sum{$k}{system}{n} // 0; next }
     my ($all, @parts) = (0);
@@ -199,5 +230,13 @@ for my $k (@kinds) {
         push @parts, sprintf "%d %s (%d use%s)", $n, $o, $u, $u == 1 ? "" : "s";
     }
     printf "# %s: %s; literal share %d%%\n", $k, join(", ", @parts), $all ? int(100 * ($sum{$k}{literal}{uses} // 0) / $all + 0.5) : 0;
+}
+if (%catKeys) {
+    my $keys = 0; $keys += $_ for values %catKeys;
+    my @src = sort keys %catSource;
+    printf "# string: %d key%s in %d catalog%s, source %s; %s\n", $keys, $keys == 1 ? "" : "s",
+        scalar keys %catKeys, keys %catKeys == 1 ? "" : "s", join("+", @src),
+        join "; ", map { $catSource{$_} ? sprintf("%s (source) %d shown as the key", $_, $cat{$_}{missing} // 0) : sprintf("%s %d without a value", $_, $cat{$_}{missing} // 0) }
+            ((grep { $cat{$_} } @src), sort grep { !$catSource{$_} } keys %cat);
 }
 '

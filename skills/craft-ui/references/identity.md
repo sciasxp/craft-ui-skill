@@ -8,7 +8,7 @@ The axes, the statuses and the evidence rules of the `identity` verb ([IDENTITY.
 
 | Column | Holds |
 |---|---|
-| `kind` | `color`, `font`, `size` (text size), `weight`, `radius`, `space`, `icon`, `motion`, `screen` |
+| `kind` | `color`, `font`, `size` (text size), `weight`, `radius`, `space`, `icon`, `motion`, `screen`, `string` (a string-catalog key with no value in a language; apple only) |
 | `origin` | `token`: a named definition (a CSS custom property, a Tailwind theme key, a colorset, a `val Brand = Color(…)`); `system`: a platform semantic value (`.headline`, `MaterialTheme.typography.bodyLarge`, `Canvas`); `literal`: a raw value outside a token definition, which is a deviation (the F1 and R17 candidates of the scanner) |
 | `name` | the token or system name; `-` for a literal |
 | `value` | the normalized value (`#1a73e8`, `16px`, `semibold`, `12dp`, `ease-out 200ms`); for a token the defined value, `-` when it is not a literal |
@@ -27,7 +27,7 @@ Lines starting with `#` close the output: one count per kind and origin (`# colo
 | Shape | `radius`, `space` rows | at most 3 radii (plus full or pill), concentric when nested; spacing on one scale (a 4 or 8 grid), density chosen per mode |
 | Iconography | `icon` rows | one set, one style per role (outline at rest, filled when selected), one weight |
 | Motion | `motion` rows; the `motion` shot when taken | at most 3 durations and 2 curves; motion that carries meaning; a reduced path (F7) |
-| Voice | the strings of the accessibility evidence: buttons, titles, empty states, errors | one person (you, or none), one case (sentence or title), one tone; errors say the cause and the way back |
+| Voice | the strings of the accessibility evidence: buttons, titles, empty states, errors; `string` rows where the profile reads a catalog (a key shown untranslated is a voice break) | one person (you, or none), one case (sentence or title), one tone; errors say the cause and the way back |
 | Structure | `screen` rows, the navigation read from code, the captures | one navigation model per platform, used the same way on every screen; the same screen type laid out the same way |
 | Signature | the captures, the reviewer's findings | one detail that recurs and that no other app has |
 
@@ -41,7 +41,7 @@ Each axis gets one status, with its numbers:
 - **absent**: nothing was chosen: platform defaults throughout with no accent of its own, or no value dominates. The app the profile's `## Direction` says a prompt gets without trying matches here.
 - **not verified**: the evidence could not be taken (a screen not reachable, no `motion` shot); say what was missing. Never guess a status.
 
-Voice, structure and signature have no rows: their status comes from the strings, the navigation and the captures, and the evidence cites them ("Save on 4 screens, Done on 2, Confirm on 1").
+Structure and signature have no rows, and voice has only the `string` rows of a catalog: their status comes from the strings, the navigation and the captures, and the evidence cites them ("Save on 4 screens, Done on 2, Confirm on 1").
 
 ## Path
 
