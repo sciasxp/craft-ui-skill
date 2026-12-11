@@ -141,7 +141,9 @@
      from the uses in tokens.tsv (or the plan's counts after the migration) when every role goes through a token;
      when the platform paints a role with no reference in code (the system ground, surface and ink, a global tint),
      its uses undercount it, so the shares come from the area each role covers on the light captures, marked ≈.
-     Then each role: light and dark value, the project token it maps to, its uses, where it appears. -->
+     Then each role: light and dark value, the project token it maps to, its uses, where it appears. Mark data-text on
+     every role the code sets as a text color (search the color uses on text: status, helper and error text too):
+     Components shows text in each, so the contrast check measures it even when no captured screen shows it. -->
 <section id="palette" class="piece wide" data-piece="palette">
   <h2>Palette</h2>
   <div class="bands" role="img" aria-label="Color roles by share of uses">
@@ -152,11 +154,11 @@
   <ul class="roles">
     <li><i style="--c:var(--ground)"></i><span><b>ground</b> #fffdf8 / #1a1714 · <code>--ground</code> in src/styles/tokens.css · every screen</span></li>
     <li><i style="--c:var(--surface)"></i><span><b>surface</b> #f4efe6 / #26221d · <code>--surface</code> · lists, fields, secondary buttons</span></li>
-    <li><i style="--c:var(--ink)"></i><span><b>ink</b> #1f1b16 / #f2ece3 · <code>--ink</code> · titles and body</span></li>
-    <li><i style="--c:var(--ink-2)"></i><span><b>ink-2</b> #5c544a / #b9afa2 · <code>--ink-2</code> · subtitles, captions, 7.3:1 on ground</span></li>
+    <li data-text><i style="--c:var(--ink)"></i><span><b>ink</b> #1f1b16 / #f2ece3 · <code>--ink</code> · titles and body</span></li>
+    <li data-text><i style="--c:var(--ink-2)"></i><span><b>ink-2</b> #5c544a / #b9afa2 · <code>--ink-2</code> · subtitles, captions, 7.3:1 on ground</span></li>
     <li><i style="--c:var(--line)"></i><span><b>line</b> #e2d9cb / #3a342d · <code>--line</code> · hairlines and borders</span></li>
-    <li><i style="--c:var(--accent)"></i><span><b>accent</b> #b4441c / #f08a5d · <code>--accent</code> · done, the primary action, focus</span></li>
-    <li><i style="--c:var(--danger)"></i><span><b>danger</b> #b3261e / #ff8a80 · <code>--danger</code> · delete, field errors</span></li>
+    <li data-text><i style="--c:var(--accent)"></i><span><b>accent</b> #b4441c / #f08a5d · <code>--accent</code> · done, the primary action, focus</span></li>
+    <li data-text><i style="--c:var(--danger)"></i><span><b>danger</b> #b3261e / #ff8a80 · <code>--danger</code> · delete, field errors</span></li>
   </ul>
 </section>
 
@@ -186,7 +188,8 @@
 </section>
 
 <!-- Components: the elements the screens use, each real (:hover, :active, :focus-visible work on it), then its
-     states still beside it: rest, hover, press, focus, disabled (aria-disabled), selected or error where it has one. -->
+     states still beside it: rest, hover, press, focus, disabled (aria-disabled), selected or error where it has one;
+     and text in every palette role marked data-text (an error message, a warning, a helper line). -->
 <section id="components" class="piece wide" data-piece="components">
   <h2>Components</h2>
   <div class="row">

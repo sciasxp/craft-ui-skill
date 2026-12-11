@@ -16,10 +16,10 @@ node "$ROOT/tests/identity/make-shots.mjs" "$W/shots" || { echo "FAIL could not 
 variant() { perl -0pe "$2" "$SK/assets/identity.html" >"$W/$1.html"; }
 # canvas NAME PERL: the same, on a copy of the canvas template
 canvas() { perl -0pe "$2" "$SK/assets/canvas.html" >"$W/$1.html"; }
-# expect NAME CODE HTML [GREP] [FLAG]: the checker exits with CODE on HTML, and its output matches GREP
+# expect NAME CODE HTML [GREP] [FLAG ...]: the checker exits with CODE on HTML, and its output matches GREP
 expect() {
   local out code
-  out=$(node "$SK/scripts/check-report.mjs" "$3" "$W/check" ${5:+"$5"} 2>&1); code=$?
+  out=$(node "$SK/scripts/check-report.mjs" "$3" "$W/check" "${@:5}" 2>&1); code=$?
   if [ "$code" != "$2" ]; then
     printf 'FAIL %s: exit %s, want %s\n' "$1" "$code" "$2"; printf '%s\n' "$out" | sed 's/^/     | /'; fail=1
   elif [ -n "${4:-}" ] && ! grep -qE "$4" <<<"$out"; then
@@ -47,6 +47,10 @@ canvas c-longrule  's{(<ol class="rules">\s*<li>)}{$1Ground and ink and surface 
 canvas c-nonumber  's{<li>One accent, rust #b4441c \(dark #f08a5d\), only for done and the primary action</li>}{<li>One accent, rust, only for done and the primary action</li>}'
 canvas c-voice     's{<li>One accent, rust #b4441c \(dark #f08a5d\), only for done and the primary action</li>}{<li>Sentence case, one verb per action: "Add habit", never "Create New Habit"</li>}'
 canvas c-faded     's{<p class="feels">}{<p class="feels" style="opacity:.3">}'
+canvas c-nocap     's{<p class="cap">Bands by share[^<]*</p>}{}'
+canvas c-notext    's{<span class="err">[^<]*</span>}{}'
+canvas c-nomark    's{ data-text}{}g'
+perl -pe 's{One radius, 10 px}{One radius, 8 px}' "$ROOT/tests/identity/DESIGN.md" >"$W/DESIGN-drift.md"
 canvas c-nopiece   's{<section id="application".*?</section>}{}s'
 canvas c-nofocus   's{:focus-visible}{:focus}g'
 canvas c-contrast  's{--ink-2: #5c544a}{--ink-2: #c9c2b8}'
@@ -73,6 +77,11 @@ expect "canvas voice rule with a quoted value" 0 "$W/c-voice.html" '' --example
 expect "contrast counts opacity"              1 "$W/c-faded.html" 'p.feels .*warm paper' --example
 expect "canvas piece missing"                 1 "$W/c-nopiece.html" 'piece missing: application' --example
 expect "canvas without focus styles"          1 "$W/c-nofocus.html" 'no :focus-visible' --example
+expect "canvas palette without its caption"  1 "$W/c-nocap.html" 'palette bands without the .cap' --example
+expect "canvas text role without a sample"    1 "$W/c-notext.html" 'text role danger has no text in Components' --example
+expect "canvas without data-text roles"       1 "$W/c-nomark.html" 'no palette role marked data-text' --example
+expect "canvas matches its DESIGN.md"         0 "$W/canvas.html" '' --example --design "$ROOT/tests/identity/DESIGN.md"
+expect "canvas drifts from DESIGN.md"         1 "$W/canvas.html" 'design: rule 4 not in' --example --design "$W/DESIGN-drift.md"
 expect "canvas text contrast"                 1 "$W/c-contrast.html" 'text contrast' --example
 expect "missing file is a usage error"        2 "$W/nope.html" 'No such file'
 

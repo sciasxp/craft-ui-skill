@@ -6,29 +6,37 @@
 // gains, nav anchors that resolve, and no placeholder or example content left.
 // It also checks the identity canvas (assets/canvas.html, html[data-canvas]): the same page checks, then in place of
 // the report's structure the canvas's own: the Feels and Refuses lines, 3 to 6 one-line rules each with an exact value
-// (a number, or a quoted string for voice), every required piece, at least 4 values on :root, and focus styles.
+// (a number, or a quoted string for voice), every required piece, at least 4 values on :root, focus styles, the
+// caption under the palette bands, and text in Components for every palette role marked data-text.
 //
 // Usage:   [PLAYWRIGHT_DIR=<dir>] node check-report.mjs <report.html | canvas.html> <captures-folder> [--example]
+//            [--design <DESIGN.md>]
 //          --example accepts the template's own worked example (html[data-example]); a real report must not.
+//          --design (canvas only) also checks that the canvas's Feels line, rules and Refuses line appear in that
+//          file as written (backticks, emphasis and spacing aside).
 // Playwright is resolved from PLAYWRIGHT_DIR, then the current directory, then this script's folder, then the
 // global npm root (the same order as profiles/web/scripts/web-shots.mjs).
 // Exit codes: 0 every check passes, 1 a check failed, 2 usage error or Playwright missing.
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const args = process.argv.slice(2);
 const example = args.includes('--example');
-const [html, out] = args.filter((a) => a !== '--example');
-if (!html || !out) {
-  console.error('Usage: node check-report.mjs <report.html> <captures-folder> [--example]');
+const di = args.indexOf('--design');
+const design = di >= 0 ? args[di + 1] : null;
+const [html, out] = args.filter((a, i) => a !== '--example' && !(di >= 0 && (i === di || i === di + 1)));
+if (!html || !out || (di >= 0 && !design)) {
+  console.error('Usage: node check-report.mjs <report.html | canvas.html> <captures-folder> [--example] [--design <DESIGN.md>]');
   process.exit(2);
 }
-if (!existsSync(html)) {
-  console.error(`No such file: ${html}`);
-  process.exit(2);
+for (const f of [html, design].filter(Boolean)) {
+  if (!existsSync(f)) {
+    console.error(`No such file: ${f}`);
+    process.exit(2);
+  }
 }
 mkdirSync(out, { recursive: true });
 
@@ -132,6 +140,22 @@ function audit({ AXES, STATUSES, SECTIONS, PIECES }) {
     const values = new Set(css.filter((r) => r.selectorText === ':root').flatMap((r) => [...r.style].filter((n) => n.startsWith('--'))));
     if (values.size < 4) problems.push(`canvas: ${values.size} values on :root, want at least 4`);
     if (!css.some((r) => /:focus-visible/.test(r.selectorText ?? ''))) problems.push('canvas: no :focus-visible style');
+    if (!document.querySelector('[data-piece="palette"] .bands ~ .cap')?.textContent.trim()) problems.push('canvas: palette bands without the .cap that says how the shares were read');
+    // Every role the code sets as a text color shows text in Components, where the contrast above measures it.
+    const inks = new Set();
+    const comp = document.querySelector('[data-piece="components"]');
+    if (comp) {
+      const w = document.createTreeWalker(comp, NodeFilter.SHOW_TEXT);
+      for (let n = w.nextNode(); n; n = w.nextNode()) {
+        if (n.textContent.trim() && n.parentElement?.getClientRects().length) inks.add(rgba(getComputedStyle(n.parentElement).color).join());
+      }
+    }
+    const roles = [...document.querySelectorAll('[data-piece="palette"] [data-text]')];
+    if (!roles.length) problems.push('canvas: no palette role marked data-text (the roles the code sets as text colors)');
+    for (const li of roles) {
+      const sw = li.querySelector('i');
+      if (!sw || !inks.has(rgba(getComputedStyle(sw).backgroundColor).join())) problems.push(`canvas: text role ${li.querySelector('b')?.textContent ?? '?'} has no text in Components`);
+    }
     return problems;
   }
   for (const id of SECTIONS) if (!document.getElementById(id)) problems.push(`missing section #${id}`);
@@ -158,6 +182,19 @@ function audit({ AXES, STATUSES, SECTIONS, PIECES }) {
   return problems;
 }
 
+// The canvas's Feels line, rules and Refuses line, each found in DESIGN.md as written.
+async function designSync(page) {
+  const lines = await page.evaluate(() => {
+    if (!document.documentElement.hasAttribute('data-canvas')) return null;
+    const lead = (sel, word) => (document.querySelector(`#rules ${sel}`)?.textContent ?? '').replace(word, '').trim();
+    return [['Feels', lead('.feels', 'Feels:')], ...[...document.querySelectorAll('#rules ol.rules > li')].map((li, i) => [`rule ${i + 1}`, li.textContent.trim()]), ['Refuses', lead('.refuses', 'Refuses:')]];
+  });
+  if (!lines) return ['--design applies to a canvas (html[data-canvas])'];
+  const norm = (t) => t.replace(/[`*_]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+  const doc = norm(readFileSync(design, 'utf8'));
+  return lines.filter(([, t]) => t && !doc.includes(norm(t))).map(([k, t]) => `design: ${k} not in ${design}: "${t.slice(0, 50)}"`);
+}
+
 const chromium = loadChromium();
 const url = pathToFileURL(resolve(html)).href;
 const browser = await chromium.launch();
@@ -178,6 +215,7 @@ async function check(name, opts) {
   if (name === 'light' && !example && await page.evaluate(() => document.documentElement.hasAttribute('data-example'))) {
     problems.push('example content left in: replace it and remove data-example from <html>');
   }
+  if (name === 'light' && design) problems.push(...await designSync(page));
   await page.screenshot({ path: join(out, `${name}.png`), fullPage: true });
   await ctx.close();
   report[name] = problems.length ? [...new Set(problems)] : 'ok';
