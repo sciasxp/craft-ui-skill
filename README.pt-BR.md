@@ -56,7 +56,7 @@ O `refine` sem modificador é uma passada geral que pode mudar a estrutura dentr
 | `web` | `package.json` com um framework de UI, ou HTML e CSS puros | `web-scan.sh` (CSS, HTML, JSX, TSX, Vue, Svelte, Astro) | Playwright com Chromium |
 | `generic` | qualquer outra coisa | nenhum: os gates são percorridos lendo o código | o que o framework oferecer |
 
-Os scanners precisam de `bash` e `perl`; a redução `glance` precisa de `sips` (macOS) ou ImageMagick. Um script de captura restaura todo ajuste que muda, inclusive quando falha.
+Os scanners precisam de `bash` e `perl`; a redução `glance` precisa de `sips` (macOS) ou ImageMagick; o medidor de contraste precisa de Node, e de `sips` para converter uma captura marcada com outro perfil que não o sRGB. Um script de captura restaura todo ajuste que muda, inclusive quando falha.
 
 Para adicionar uma stack, crie uma pasta em `skills/craft-ui/profiles/`. O contrato está em [PROFILES.md](skills/craft-ui/PROFILES.md). Adicione fixtures do scanner em `tests/<perfil>/` e um caso em `tests/run.sh`, que o CI roda em Linux e macOS.
 
@@ -155,7 +155,7 @@ skills/craft-ui/
   PROFILES.md     como as stacks são detectadas, o fallback genérico e o contrato dos perfis
   references/     gates, matriz de capturas, direção e os prompts do leitor cego e do revisor
   assets/         identity.html, o modelo do relatório; canvas.html, o modelo do canvas da identidade
-  scripts/        v-gates.sh (os gates visuais por seção), glance.sh (a redução para 160 px), check-report.mjs (o verificador do relatório e do canvas)
+  scripts/        v-gates.sh (os gates visuais por seção), glance.sh (a redução para 160 px), check-report.mjs (o verificador do relatório e do canvas), contrast.mjs (cor e contraste medidos numa captura)
   profiles/       apple, android, web: PROFILE.md, a leitura dos gates na plataforma, comandos de captura, scripts
 ```
 
@@ -164,7 +164,7 @@ As instruções da skill estão em inglês porque quem as lê é o agente.
 ## Desenvolvimento
 
 ```sh
-tests/run.sh            # o scanner de cada perfil nos fixtures, as listas de gates, o contrato dos perfis, o instalador
+tests/run.sh            # o scanner de cada perfil nos fixtures, as listas de gates, o contrato dos perfis, o medidor de contraste, o instalador
 tests/run.sh --update   # regrava a saída esperada dos scanners; depois confira `git diff tests` com os comentários dos fixtures
 PLAYWRIGHT_DIR=<pasta> tests/check-report.sh   # o verificador do relatório e do canvas nos exemplos dos modelos e em cópias quebradas
 ```

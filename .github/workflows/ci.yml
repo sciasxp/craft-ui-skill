@@ -42,7 +42,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Syntax of the Node scripts
-        run: for f in skills/craft-ui/scripts/*.mjs skills/craft-ui/profiles/*/scripts/*.mjs tests/identity/*.mjs; do node --check "$f"; done
+        run: for f in skills/craft-ui/scripts/*.mjs skills/craft-ui/profiles/*/scripts/*.mjs tests/identity/*.mjs tests/contrast/*.mjs; do node --check "$f"; done
       - name: Run the report checker
         run: |
           cd "$RUNNER_TEMP"

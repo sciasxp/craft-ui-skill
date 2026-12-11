@@ -56,7 +56,7 @@ Restart your agent and ask for the skill by name. In Claude Code:
 | `web` | `package.json` with a UI framework, or plain HTML and CSS | `web-scan.sh` (CSS, HTML, JSX, TSX, Vue, Svelte, Astro) | Playwright with Chromium |
 | `generic` | anything else | none: the gates are walked by reading | whatever the framework offers |
 
-The scanners need `bash` and `perl`; the `glance` downscale needs `sips` (macOS) or ImageMagick. A capture script restores every setting it changes, on failure too.
+The scanners need `bash` and `perl`; the `glance` downscale needs `sips` (macOS) or ImageMagick; the contrast meter needs Node, and `sips` to convert a capture tagged with a profile other than sRGB. A capture script restores every setting it changes, on failure too.
 
 To add a stack, add a folder under `skills/craft-ui/profiles/`. The contract is in [PROFILES.md](skills/craft-ui/PROFILES.md). Add fixtures for its scanner under `tests/<profile>/` and a case in `tests/run.sh`, which CI runs on Linux and macOS.
 
@@ -155,7 +155,7 @@ skills/craft-ui/
   PROFILES.md     how stacks are detected, the generic fallback, and the profile contract
   references/     gates, capture matrix, direction, and the prompts of the blind reader and the reviewer
   assets/         identity.html, the report template; canvas.html, the identity canvas template
-  scripts/        v-gates.sh (the visual gates per section), glance.sh (the 160 px downscale), check-report.mjs (the report and canvas checker)
+  scripts/        v-gates.sh (the visual gates per section), glance.sh (the 160 px downscale), check-report.mjs (the report and canvas checker), contrast.mjs (color and contrast measured on a capture)
   profiles/       apple, android, web: PROFILE.md, the platform's reading of the gates, capture commands, scripts
 ```
 
@@ -164,7 +164,7 @@ The skill's instructions are in English because the agent reads them.
 ## Development
 
 ```sh
-tests/run.sh            # each profile's scanner on its fixtures, the gate lists, the profile contract, the installer
+tests/run.sh            # each profile's scanner on its fixtures, the gate lists, the profile contract, the contrast meter, the installer
 tests/run.sh --update   # rewrite the expected scanner output, then check `git diff tests` against the fixture comments
 PLAYWRIGHT_DIR=<dir> tests/check-report.sh   # the report and canvas checker on the templates' examples and on broken copies
 ```
