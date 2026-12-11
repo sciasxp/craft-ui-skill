@@ -1,6 +1,6 @@
 # Identity
 
-Read the visual and UX identity the app already has and, when it has none, propose one. The output is one offline HTML page: per screen, the current capture beside a mock of the proposal and the gains of each change, with the reading of every axis and its evidence. Beside it, a canvas: the identity the report recommends, in real code (its values, rules and components), which later runs build from once the user approves it. This verb edits nothing in the app and writes no `DESIGN.md` until the user approves a direction.
+Read the visual and UX identity the app already has and, when it has none, propose one; with `identity new`, replace it (step 4c). The output is one offline HTML page: per screen, the current capture beside a mock of the proposal and the gains of each change, with the reading of every axis and its evidence. Beside it, a canvas: the identity the report recommends, in real code (its values, rules and components), which later runs build from once the user approves it. This verb edits nothing in the app and writes no `DESIGN.md` until the user approves a direction.
 
 Loaded by the `identity` verb of [SKILL.md](SKILL.md). The axes, statuses and evidence rules are in [references/identity.md](references/identity.md).
 
@@ -9,10 +9,12 @@ flowchart LR
   P["0 Pre-flight"] --> I["1 Inventory"] --> C["2 Capture"] --> B["3 Batch reading"]
   B -->|next batch| C
   B -->|last batch| L["3 Axes"]
+  B -->|identity new| S["4c Sketch 3, the user picks"]
   L -->|identity exists| K["4a Consolidate"]
   L -->|absent or drifting| N["4b Propose 2"]
   K --> M["5 Mocks"]
   N --> M
+  S --> M
   M --> R["6 Report and canvas"]
 ```
 
@@ -22,12 +24,12 @@ Work in one run folder with `shots/` for the captures; never write into the repo
 
 ## Budget
 
-At the end of step 1, once the screen list is known, state the estimate: screens × shipped platforms × 60k tokens. When the user or the project sets a token budget (the request, `CLAUDE.md`, `AGENTS.md`) and the estimate passes it, run in **batches**; otherwise one batch holds every screen.
+At the end of step 1, once the screen list is known, state the estimate: screens × shipped platforms × 60k tokens; on the new path (step 4c), which runs no reviewer, 25k (the measured 60k less the reviewer's 36k per screen; not yet measured on a run of its own). When the user or the project sets a token budget (the request, `CLAUDE.md`, `AGENTS.md`) and the estimate passes it, run in **batches**; otherwise one batch holds every screen.
 
 - **Size**: as many screens as fit the per-task budget at 60k each, at least one; the entry screen goes in the first batch. When the batches together also pass the per-session budget, each batch after the first starts in a fresh session.
 - **Per batch**: step 2 and the screen part of step 3 (Orient, blind first click, review) run on the batch's screens only, with one blind reader and one reviewer per batch. Before the batch ends, write `<run>/batch-<n>.md`: the inferred Orient lines, the blind answer verbatim and the reviewer's answer verbatim.
 - **Once**: steps 0 and 1 before the first batch; the axes of step 3 and steps 4 to 6 after the last, reading every `batch-<n>.md`.
-- **State**: `<run>/state.md` holds what a fresh session needs to go on: the profile line, the screen list with each route and its batch, the batches done, and the next step. Update it at the end of every batch, and end each batch that is not the last with its path and the line that resumes the run: `/craft-ui identity <run>`. An `identity` request whose argument is a folder holding `state.md` resumes from it: read it first and go on from the next step, skipping what it marks done.
+- **State**: `<run>/state.md` holds what a fresh session needs to go on: the profile line, the path when it is `new`, the screen list with each route and its batch, the batches done, and the next step. Update it at the end of every batch, and end each batch that is not the last with its path and the line that resumes the run: `/craft-ui identity <run>`. An `identity` request whose argument is a folder holding `state.md` resumes from it: read it first and go on from the next step, skipping what it marks done.
 
 ## 0. Pre-flight
 
@@ -50,7 +52,7 @@ Per screen of the batch and shipped platform, with the profile's `verify.md`: `l
 
 ## 3. Reading
 
-Read [references/identity.md](references/identity.md). Then, per batch (§ Budget), on its screens:
+Read [references/identity.md](references/identity.md). On the new path (step 4c), take only the Orient lines, then go to 4c. Otherwise, per batch (§ Budget), on its screens:
 
 - **Orient**: the six lines of SKILL.md step 1 per screen, each marked **(inferred)**.
 - **Blind first click**: one subagent with no transcript, as SKILL.md step 6 starts it (*Read `<skill-dir>/references/blind.md` and follow it*), given the `glance` and `light` captures of all the batch's screens at once, each with its own task. Keep its answer verbatim.
@@ -73,21 +75,34 @@ Keep it. For each drifting axis, map every value to the one it becomes (14 grays
 
 Two directions, as far apart as the app allows, each in the shape of [references/direction.md](references/direction.md) § 4: the idea in one sentence (true of this app and no other), the reference app from the profile's `## Direction`, the palette per appearance with its contrast ratios computed, the type, the shape (radii, spacing scale, density), the motion, the signature, and what it refuses. Keep what already works (the structure, a voice that is consistent). Recommend one, with the reason in one line; the user decides.
 
+## 4c. New (the user asked for one)
+
+Only when the user asks to replace the identity (`identity new`, or a new identity or a redesign in their words), never on your own reading: an app that has an identity keeps it unless its user asks otherwise (references/identity.md § Path). The app is read for what the new identity keeps (its structure, its screens, its real content), not judged. The steps above change so:
+
+- **Steps 0 and 1** as written: `tokens.tsv` still gives the current identity card and the migration plan.
+- **Step 2**: `light`, `dark` and `a11y` per screen; no `glance` of the current screens.
+- **Step 3**: the Orient lines only, each **(inferred)**. No blind reader or reviewer on the current screens and no axis status: the new identity does not wait on a verdict about the old one. In batches, steps 2 and 3 run per batch and the rest once, after the last.
+- **Sketch**: three directions, in [references/direction.md](references/direction.md) § 4 steps 1 and 2: rule out the app a prompt gets without trying and its obvious twist, then two lines each, the idea (true of this app and no other) and how it looks (ground, ink, accent, type). They keep what the user did not ask to change: the structure, and the voice unless they name it. Write them in `<run>/sketches.md`, set the next step in `state.md` to "the user picks a sketch", present them, and stop. A run with no user to ask (a subagent) stops there too and returns the three. The user's pick resumes the run.
+- **The chosen direction**, in full, as 4b writes one: the reference app, the palette per appearance with its contrast computed, the type, the shape, the motion, the signature and what it refuses. Its signature is drawn: the consolidate fallback of step 6 does not apply.
+- **Step 5**: every screen mocked in the chosen direction; the other two keep their sketch card and no mock. With no reviewer, a gain's why is the rule of the direction it applies, or the Orient line it serves.
+- **Blind first click on the mocks**: once the mocks are in the report, run check-report (step 6), which writes `mock-<n>-light.png` and `mock-<n>-dark.png` for the n-th screen's mock in its folder. `glance.sh` each light one, then one blind reader as step 3 starts it, on the mocks, each with its screen's task. Its answers go in the report's UX section; a `guess` or `lost` is a finding against the direction: change the mock within the direction's rules and ask once more, or report it.
+- **Step 6**: `<html data-mode="new">`, no Verdict section, and the Directions section holds the three with `.chosen` on the user's pick. The canvas is filled for the chosen direction.
+
 ## 5. Mocks
 
-Each screen becomes a mock in [assets/identity.html](assets/identity.html): HTML and CSS inside the device frame, styled only by the proposed tokens, with the screen's real content (the strings of its accessibility evidence) and its structure. It follows the page's light and dark. Mock the consolidated tokens (4a) or the recommended direction (4b); the other direction gets its card and a mock of the entry screen only. Each mock carries the label "Mock, not a render". Then one row per gain beside it (references/identity.md § A gain).
+Each screen becomes a mock in [assets/identity.html](assets/identity.html): HTML and CSS inside the device frame, styled only by the proposed tokens, with the screen's real content (the strings of its accessibility evidence) and its structure. It follows the page's light and dark. Mock the consolidated tokens (4a), the recommended direction (4b) or the chosen one (4c); the other 4b direction gets its card and a mock of the entry screen only. Each mock carries the label "Mock, not a render". Then one row per gain beside it (references/identity.md § A gain).
 
 ## 6. Report and canvas
 
-Fill [assets/identity.html](assets/identity.html) into `<run>/report.html`, following the comments in it: the verdict, the current identity card, screen by screen, the UX analysis, the directions (4b only), the migration plan, and what was not verified. Captures are referenced as `shots/<file>.png`, never embedded from outside the folder. Then verify:
+Fill [assets/identity.html](assets/identity.html) into `<run>/report.html`, following the comments in it: the verdict, the current identity card, screen by screen, the UX analysis, the directions (4b and 4c), the migration plan, and what was not verified. Captures are referenced as `shots/<file>.png`, never embedded from outside the folder. Then verify:
 
 ```bash
 PLAYWRIGHT_DIR=<dir with playwright> node <skill-dir>/scripts/check-report.mjs <run>/report.html <run>/check
 ```
 
-It fails on an external request, an image that does not load, a console error, horizontal scroll at 390 px, text below 12 px, a text or component pair below its contrast ratio in either appearance, a capture framed in other proportions than its `--device`, an axis without status or evidence, and a placeholder left in. Text marked `data-platform` (what the platform draws in its own style) is listed as noted, not failed. Fix and rerun until it passes; then open the page in the browser (`open`, `xdg-open`).
+It fails on an external request, an image that does not load, a console error, horizontal scroll at 390 px, text below 12 px, a text or component pair below its contrast ratio in either appearance, a capture framed in other proportions than its `--device`, an axis without status or evidence (on the new path, in their place: three directions, one `.chosen`), and a placeholder left in. Text marked `data-platform` (what the platform draws in its own style) is listed as noted, not failed. Fix and rerun until it passes; then open the page in the browser (`open`, `xdg-open`).
 
-Then fill [assets/canvas.html](assets/canvas.html) into `<run>/canvas.html`, following the comments in it, for the identity the report recommends: the consolidated tokens (4a) or the recommended direction (4b). It is what later runs build from, so it holds only the identity, never findings or the current screens: the values on `:root`, named by role, light and dark; the `Feels:` line, rules and `Refuses:` line of [references/direction.md](references/direction.md) § 4 step 5, the same lines `DESIGN.md` will get; then the pieces. **Palette**: a band per role as wide as its share, saying how the shares were read (uses undercount a role the platform paints with no reference in code: then the area on the captures, marked ≈), then each role with its light and dark value, the project token it maps to and where it appears; `data-text` on each role the code sets as a text color (search the color uses on text, status and error text included). **Type**: each family set in itself, then every text style, largest first, labelled role · weight · size/line · tracking. **Shape**: the radii and the spacing scale. **Components**: the elements the screens use, real (`:hover`, `:active`, `:focus-visible` work) and with their states still beside them (text the platform draws in its own style, as iOS dims a pressed system button or draws a grouped list's section header, drawn its way and marked `data-platform="<what>"`, which check-report lists as the platform's), and text in every `data-text` role, so its contrast is measured even when no captured screen shows it. **Voice**, optional (when the voice axis is not absent, or the direction proposes a voice): 3 or more lines, each a string to say, the one it replaces and the pattern, from the strings of the accessibility evidence; Components and Application say each one and never the string it replaces. **Signature**, drawn; on the consolidate path, when the signature axis is absent or not verified, nothing is invented: the piece says so in a `.cap` and draws nothing. **Application**: one surface the app does not have (a dialog, an empty state), built only from the values and the rules, to show the identity reaches past the screens it came from. Real strings from the accessibility evidence; no capture, logo or photo of the app. The canvas is HTML on every profile: a SwiftUI or Compose build reads its values and rules, not its CSS. Check it with the same script, which reads `data-canvas` and checks the canvas's own structure in place of the report's:
+Then fill [assets/canvas.html](assets/canvas.html) into `<run>/canvas.html`, following the comments in it, for the identity the report recommends: the consolidated tokens (4a), the recommended direction (4b) or the chosen one (4c). It is what later runs build from, so it holds only the identity, never findings or the current screens: the values on `:root`, named by role, light and dark; the `Feels:` line, rules and `Refuses:` line of [references/direction.md](references/direction.md) § 4 step 5, the same lines `DESIGN.md` will get; then the pieces. **Palette**: a band per role as wide as its share, saying how the shares were read (uses undercount a role the platform paints with no reference in code: then the area on the captures, marked ≈), then each role with its light and dark value, the project token it maps to and where it appears; `data-text` on each role the code sets as a text color (search the color uses on text, status and error text included). **Type**: each family set in itself, then every text style, largest first, labelled role · weight · size/line · tracking. **Shape**: the radii and the spacing scale. **Components**: the elements the screens use, real (`:hover`, `:active`, `:focus-visible` work) and with their states still beside them (text the platform draws in its own style, as iOS dims a pressed system button or draws a grouped list's section header, drawn its way and marked `data-platform="<what>"`, which check-report lists as the platform's), and text in every `data-text` role, so its contrast is measured even when no captured screen shows it. **Voice**, optional (when the voice axis is not absent, or the direction proposes a voice): 3 or more lines, each a string to say, the one it replaces and the pattern, from the strings of the accessibility evidence; Components and Application say each one and never the string it replaces. **Signature**, drawn; on the consolidate path, when the signature axis is absent or not verified, nothing is invented: the piece says so in a `.cap` and draws nothing. **Application**: one surface the app does not have (a dialog, an empty state), built only from the values and the rules, to show the identity reaches past the screens it came from. Real strings from the accessibility evidence; no capture, logo or photo of the app. The canvas is HTML on every profile: a SwiftUI or Compose build reads its values and rules, not its CSS. Check it with the same script, which reads `data-canvas` and checks the canvas's own structure in place of the report's:
 
 ```bash
 PLAYWRIGHT_DIR=<dir with playwright> node <skill-dir>/scripts/check-report.mjs <run>/canvas.html <run>/check-canvas
@@ -95,7 +110,7 @@ PLAYWRIGHT_DIR=<dir with playwright> node <skill-dir>/scripts/check-report.mjs <
 
 ## Hand-off
 
-In this order: the profile line; the path taken (consolidate or propose) and the rule that chose it; the verdict per axis in one line each; the recommended direction; the blind first click per screen; the check-report result of the report and of the canvas; the report and canvas paths; what was not verified (screens without capture, axes marked so, the shots not taken).
+In this order: the profile line; the path taken (consolidate, propose or new) and the rule or request that chose it; the verdict per axis in one line each (none on the new path); the recommended direction (on the new path, the chosen one and the two sketches it beat); the blind first click per screen (per mock on the new path); the check-report result of the report and of the canvas; the report and canvas paths; what was not verified (screens without capture, axes marked so, the shots not taken).
 
 Then offer, once, to write `## Identity` in the project's `DESIGN.md` (the tokens, the idea, its `Feels:` line, rules and `Refuses:` line in the shape of [references/direction.md](references/direction.md) § 4 step 5, the migration plan, and a link to the canvas) and the canvas as `design/canvas.html` beside `DESIGN.md`, after the user approves a direction. Until they do, nothing is written. When they approve the direction the report did not recommend, fill the canvas for it and pass the check again before writing. When `DESIGN.md` already has a `## Identity` (an older run's, or one written by hand), the draft replaces it whole, never merged line by line: the hand-off lists what the old section holds that the draft drops, and the user approves the replacement with the direction. Before writing, draft the `## Identity` section as `<run>/DESIGN-identity.md` and check the canvas against it, so the two never disagree:
 

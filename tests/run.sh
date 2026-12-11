@@ -83,6 +83,13 @@ if grep -q 'a link to the canvas' <<<"$ho" && grep -qF "\`design/canvas.html\` b
     && grep -qF '](design/canvas.html)' "$ROOT/tests/identity/DESIGN.md"; then ok "canvas: the identity hand-off writes design/canvas.html and its link"
 else bad "canvas: IDENTITY.md § Hand-off or tests/identity/DESIGN.md lacks design/canvas.html or the link to it"; fi
 
+# identity new: SKILL.md offers it, § Path sends only the user's request to step 4c, IDENTITY.md has that step and
+# direction.md § 4 knows the verb sketches three there
+if grep -q '^argument-hint:.*identity \[new\]' "$SK/SKILL.md" && grep -qF "| \`identity [new] " "$SK/SKILL.md" \
+    && grep -q '^## 4c\. New' "$SK/IDENTITY.md" && grep -q "(\`identity new\`): \*\*new\*\* (IDENTITY.md step 4c)" <<<"$(section "$SK/references/identity.md" '## Path')" \
+    && grep -q 'step 4c), it sketches three' "$SK/references/direction.md"; then ok "identity new: SKILL.md, § Path, IDENTITY.md step 4c and direction.md agree"
+else bad "identity new: SKILL.md hint or § Verbs, references/identity.md § Path, IDENTITY.md § 4c or direction.md § 4 lacks it"; fi
+
 # every gate ID a profile reads exists in the core gates
 ids=$(grep -oE '^\| [FRC][0-9]+ ' "$SK/references/gates.md" | tr -d '| ' | sort -u)
 for g in "$SK"/profiles/*/gates.md; do

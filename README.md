@@ -34,10 +34,11 @@ Restart your agent and ask for the skill by name. In Claude Code:
 /craft-ui refine <target> [modifier] improve a screen: polish, quieter, bolder, distill, clarify, or none
 /craft-ui audit <target>             report only: findings and verdicts, no edits
 /craft-ui identity [screens]         read the app's visual identity, or propose one: an HTML report and a canvas, no edits
+/craft-ui identity new [screens]     replace the identity: three sketches, you pick one, then mocks and its canvas
 /craft-ui identity <run folder>      resume an identity run that was split into batches
 ```
 
-`refine` without a modifier is a general pass that may change the structure inside the target. `identity` is long, about 60k tokens per screen and platform: when the request, `CLAUDE.md` or `AGENTS.md` states a token budget the estimate passes, it splits the screens into batches, each ending with the line that resumes the run in a fresh session.
+`refine` without a modifier is a general pass that may change the structure inside the target. `identity` is long, about 60k tokens per screen and platform (`identity new`, which runs no reviewer, an estimated 25k): when the request, `CLAUDE.md` or `AGENTS.md` states a token budget the estimate passes, it splits the screens into batches, each ending with the line that resumes the run in a fresh session.
 
 ## What makes it different
 
@@ -151,7 +152,7 @@ Restart the agent afterwards: skills load at startup.
 ```
 skills/craft-ui/
   SKILL.md        entry point: the verbs and the eight steps
-  IDENTITY.md     the identity verb: inventory, captures, reading, consolidate or propose, mocks, report, canvas
+  IDENTITY.md     the identity verb: inventory, captures, reading, consolidate, propose or new, mocks, report, canvas
   PROFILES.md     how stacks are detected, the generic fallback, and the profile contract
   references/     gates, capture matrix, direction, and the prompts of the blind reader and the reviewer
   assets/         identity.html, the report template; canvas.html, the identity canvas template

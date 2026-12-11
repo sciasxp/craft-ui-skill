@@ -4,6 +4,8 @@
   the run's content, keep the structure, classes and ids (scripts/check-report.mjs reads them), and remove
   `data-example` from <html> once nothing of the example is left. Offline: no external font, image or script.
   Captures live beside the report as shots/<screen>-<shot>.png, and the canvas (assets/canvas.html) as canvas.html.
+  On the new path (IDENTITY.md step 4c), <html> carries data-mode="new": delete section 1 and its nav link, and section 5
+  holds three directions.
 -->
 <html lang="en" data-example>
 <head>
@@ -128,7 +130,8 @@
 <main>
 
 <!-- 1. Verdict: one row per axis, all eight. data-status: defined | implicit | drifting | absent | unverified.
-     .evidence holds the numbers (tokens.tsv, scan.txt, captures), or what was missing for unverified. -->
+     .evidence holds the numbers (tokens.tsv, scan.txt, captures), or what was missing for unverified. Deleted on the new
+     path, with its nav link. -->
 <section id="verdict">
   <h2>Verdict</h2>
   <p>Tally has no identity of its own: palette and type are absent, so this report proposes two directions (references/identity.md § Path).</p>
@@ -224,8 +227,9 @@
   </table></div>
 </section>
 
-<!-- 5. Directions (propose path only; delete the section when consolidating, and its nav link). One .direction per
-     direction, .recommended on one. Each .pairs li[data-fg][data-bg][data-min] is a pair check-report.mjs measures. -->
+<!-- 5. Directions (propose and new paths; delete the section when consolidating, and its nav link). One .direction per
+     direction: on the propose path two, .recommended on one; on the new path three, .chosen on the user's pick, the other
+     two a sketch card with no mock. Each .pairs li[data-fg][data-bg][data-min] is a pair check-report.mjs measures. -->
 <section id="directions">
   <h2>Directions</h2>
   <div class="directions">

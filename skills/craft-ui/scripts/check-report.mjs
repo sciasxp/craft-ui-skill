@@ -4,7 +4,9 @@
 // controls exempt; text the platform draws in its own style, marked data-platform="<what>", listed as noted) and of
 // every declared pair (li[data-fg][data-bg][data-min]) in both appearances, the eight axes each with a status and
 // evidence, every screen with a capture (or the reason it has none) framed in its own proportions (--device), a
-// labelled mock and gains, nav anchors that resolve, and no placeholder or example content left.
+// labelled mock and gains, nav anchors that resolve, and no placeholder or example content left. A report of the new
+// path (html[data-mode="new"], IDENTITY.md step 4c) has no axes: three directions in their place, one .chosen. Each
+// screen's mock is written beside the page captures as mock-<n>-light.png and mock-<n>-dark.png, at 2x.
 // It also checks the identity canvas (assets/canvas.html, html[data-canvas]): the same page checks, then in place of
 // the report's structure the canvas's own: the Feels and Refuses lines, 3 to 6 one-line rules each with an exact value
 // (a number, or a quoted string for voice), every required piece, at least 4 values on :root, focus styles, the
@@ -181,14 +183,26 @@ function audit({ AXES, STATUSES, SECTIONS, PIECES }) {
     }
     return problems;
   }
-  for (const id of SECTIONS) if (!document.getElementById(id)) problems.push(`missing section #${id}`);
-  const axes = [...document.querySelectorAll('#verdict [data-axis]')];
-  const seen = axes.map((a) => a.dataset.axis);
-  const missing = AXES.filter((a) => !seen.includes(a));
-  if (missing.length) problems.push('axis missing: ' + missing.join(', '));
-  for (const a of axes) {
-    if (!STATUSES.includes(a.dataset.status)) problems.push(`axis ${a.dataset.axis}: status "${a.dataset.status ?? ''}" not one of ${STATUSES.join(', ')}`);
-    if (!a.querySelector('.evidence')?.textContent.trim()) problems.push(`axis ${a.dataset.axis}: no evidence`);
+  // the new path (IDENTITY.md step 4c) takes no axis status: three directions, the user's pick .chosen, in its place
+  const mode = document.documentElement.dataset.mode;
+  if (mode !== undefined && mode !== 'new') problems.push(`data-mode "${mode}": "new" or no data-mode`);
+  const isNew = mode === 'new';
+  for (const id of isNew ? SECTIONS.filter((s) => s !== 'verdict').concat('directions') : SECTIONS) {
+    if (!document.getElementById(id)) problems.push(`missing section #${id}`);
+  }
+  if (isNew) {
+    const n = document.querySelectorAll('#directions .direction').length;
+    if (n !== 3) problems.push(`#directions: ${n} .direction, the new path sketches 3`);
+    if (document.querySelectorAll('#directions .direction.chosen').length !== 1) problems.push('#directions: exactly one .direction.chosen, the user\'s pick');
+  } else {
+    const axes = [...document.querySelectorAll('#verdict [data-axis]')];
+    const seen = axes.map((a) => a.dataset.axis);
+    const missing = AXES.filter((a) => !seen.includes(a));
+    if (missing.length) problems.push('axis missing: ' + missing.join(', '));
+    for (const a of axes) {
+      if (!STATUSES.includes(a.dataset.status)) problems.push(`axis ${a.dataset.axis}: status "${a.dataset.status ?? ''}" not one of ${STATUSES.join(', ')}`);
+      if (!a.querySelector('.evidence')?.textContent.trim()) problems.push(`axis ${a.dataset.axis}: no evidence`);
+    }
   }
   const screens = [...document.querySelectorAll('#screens .screen')];
   if (!screens.length) problems.push('no .screen in #screens');
@@ -205,7 +219,7 @@ function audit({ AXES, STATUSES, SECTIONS, PIECES }) {
     else if (!/mock/i.test(mock.querySelector('.mock-label')?.textContent ?? '')) problems.push(`screen ${i + 1}: mock without its "Mock, not a render" label`);
     if (!s.querySelector('.gains tbody tr, .gains li')) problems.push(`screen ${i + 1}: no gains`);
   });
-  if (document.getElementById('directions') && document.querySelectorAll('#directions .direction.recommended').length !== 1) {
+  if (!isNew && document.getElementById('directions') && document.querySelectorAll('#directions .direction.recommended').length !== 1) {
     problems.push('#directions: exactly one .direction.recommended');
   }
   return problems;
@@ -245,7 +259,15 @@ async function check(name, opts) {
     problems.push('example content left in: replace it and remove data-example from <html>');
   }
   if (name === 'light' && design) problems.push(...await designSync(page));
-  await page.screenshot({ path: join(out, `${name}.png`), fullPage: true });
+  await page.screenshot({ path: join(out, `${name}.png`), fullPage: true, scale: 'css' });
+  // each screen's mock, at 2x, for the blind reader of the new path (IDENTITY.md step 4c)
+  if (name === 'light' || name === 'dark') {
+    const mocks = page.locator('#screens .screen .mock');
+    for (let i = 0; i < await mocks.count(); i++) {
+      await mocks.nth(i).screenshot({ path: join(out, `mock-${i + 1}-${name}.png`) });
+      shots.add(`mock-${i + 1}-${name}.png`);
+    }
+  }
   await ctx.close();
   const failed = [...new Set(problems.filter((p) => !p.startsWith('noted: ')))];
   for (const p of problems) if (p.startsWith('noted: ')) noted.add(`${p.slice(7)} (${name})`);
@@ -253,14 +275,15 @@ async function check(name, opts) {
   if (failed.length) fail = true;
 }
 const noted = new Set();
+const shots = new Set();
 
-await check('light', { viewport: { width: 1200, height: 900 }, colorScheme: 'light' });
-await check('dark', { viewport: { width: 1200, height: 900 }, colorScheme: 'dark' });
+await check('light', { viewport: { width: 1200, height: 900 }, colorScheme: 'light', deviceScaleFactor: 2 });
+await check('dark', { viewport: { width: 1200, height: 900 }, colorScheme: 'dark', deviceScaleFactor: 2 });
 await check('width-390', { viewport: { width: 390, height: 844 }, colorScheme: 'light' });
 await check('width-390-dark', { viewport: { width: 390, height: 844 }, colorScheme: 'dark' });
 await browser.close();
 
 console.log(JSON.stringify(report, null, 1));
 for (const n of noted) console.log(`Noted as the platform's (F5), not failed: ${n}`);
-console.log(`Captures in ${resolve(out)}: light.png, dark.png, width-390.png, width-390-dark.png.`);
+console.log(`Captures in ${resolve(out)}: light.png, dark.png, width-390.png, width-390-dark.png${shots.size ? ', ' + [...shots].sort().join(', ') : ''}.`);
 process.exit(fail ? 1 : 0);

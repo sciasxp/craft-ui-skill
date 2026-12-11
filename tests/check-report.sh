@@ -65,6 +65,11 @@ canvas c-pressplat  's{<button class="btn btn-primary is-press" type="button"}{<
 canvas c-platmisuse 's{<p class="feels">}{<p class="feels" data-platform="">}'
 canvas c-nosig      's{<section id="signature"[^>]*>\s*<h2>Signature</h2>\K.*?(?=</section>)}{<p class="cap">No signature: the axis was not verified, and consolidate invents none.</p>}s'
 
+variant new        's{<html lang="en" data-example>}{<html lang="en" data-example data-mode="new">}; s{<!-- 1\. Verdict.*?</section>\n\n}{}s; s{<a href="#verdict">Verdict</a>}{}; s{direction recommended}{direction chosen}; s{</article>\n  </div>\n</section>}{</article>\n    <article class="direction"><h3>C, Field notes</h3><p>A habit is a note taken outdoors: green ground, pencil ink, one ochre for done.</p></article>\n  </div>\n</section>}'
+perl -0pe 's{\n    <article class="direction"><h3>C, [^\n]*}{}' "$W/new.html" >"$W/new-two.html"
+perl -0pe 's{direction chosen}{direction}' "$W/new.html" >"$W/new-nochosen.html"
+perl -0pe 's{<html lang="en" data-example data-mode="new">}{<html lang="en" data-example data-mode="rebrand">}' "$W/new.html" >"$W/new-badmode.html"
+
 expect "template example passes every check"  0 "$W/report.html" '' --example
 expect "example left in a report"             1 "$W/report.html" 'example content left in'
 expect "external request"                     1 "$W/external.html" 'external: https://example.com' --example
@@ -103,6 +108,13 @@ expect "a press the app dims is measured"      1 "$W/c-pressdim.html" 'text cont
 expect "a press the platform dims is noted"   0 "$W/c-pressplat.html" 'Noted as the platform.s \(F5\), not failed: button.btn .{1,2}Add habit.* iOS dims a pressed system button' --example
 expect "data-platform that names nothing"     1 "$W/c-platmisuse.html" 'data-platform without what the platform draws: p.feels' --example
 expect "signature piece that draws nothing"  0 "$W/c-nosig.html" '' --example
+rm -rf "$W/check"
+expect "new path: three directions, no axes"  0 "$W/new.html" '' --example
+if [ -s "$W/check/mock-1-light.png" ] && [ -s "$W/check/mock-2-dark.png" ]; then printf 'ok   %s\n' "each screen's mock captured for the blind reader"
+else printf 'FAIL %s\n' "no mock-<n>-<appearance>.png in the check folder"; fail=1; fi
+expect "new path with two directions"         1 "$W/new-two.html" '#directions: 2 .direction, the new path sketches 3' --example
+expect "new path without the user's pick"     1 "$W/new-nochosen.html" 'exactly one .direction.chosen' --example
+expect "data-mode other than new"             1 "$W/new-badmode.html" 'data-mode .{1,2}rebrand' --example
 expect "missing file is a usage error"       2 "$W/nope.html" 'No such file'
 
 [ "$fail" = 0 ] && echo "all passed"

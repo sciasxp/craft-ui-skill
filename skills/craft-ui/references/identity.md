@@ -45,10 +45,11 @@ Structure and signature have no rows, and voice has only the `string` rows of a 
 
 ## Path
 
-The status of **palette** and **typography** decides it:
+The status of **palette** and **typography** decides it, unless the user asked for a new identity (the last case):
 
 - Either one is **defined** or **implicit**: the app has an identity. **Consolidate** (IDENTITY.md step 4a): keep it, and close every drifting axis onto the values it already uses most (14 grays onto 5 roles, 9 radii onto 3), unless that value fails a Floor gate: a candidate below F5 contrast loses to a passing one, whatever the counts (`.secondary`, 16 uses at ≈3.4:1, gives way to `Palette.secondaryText`, 5 uses at 7.0:1). Inventing a new world here is the failure ("Project truth wins").
-- Both **absent** or **drifting**, or the user asked for a redesign: **propose** two directions (step 4b), one recommended.
+- Both **absent** or **drifting**: **propose** two directions (step 4b), one recommended.
+- The user asked for a new identity or a redesign (`identity new`): **new** (IDENTITY.md step 4c), whatever the statuses, which that path does not take. Only the user's request opens it; a reading never does.
 
 ## Evidence rules
 
