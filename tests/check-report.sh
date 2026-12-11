@@ -42,8 +42,8 @@ variant tiny       's{</main>}{<p style="font-size:10px">fine print</p></main>}'
 variant noanchor   's{<section id="ux">}{<section id="ux-gone">}'
 cp "$SK/assets/canvas.html" "$W/canvas.html"
 canvas c-norefuses 's{<p class="refuses">.*?</p>}{}s'
-canvas c-fewrules  's{(<ol class="rules">\s*<li>[^\n]*\n)(?:\s*<li>[^\n]*\n){4}}{$1}'
-canvas c-longrule  's{(<ol class="rules">\s*<li>)}{$1Ground and ink and surface and line and accent and danger, every one of them chosen with care for this habit tracker app }'
+canvas c-fewrules  's{<ol class="rules">\s*<li>[^\n]*\n\K(?:\s*<li>[^\n]*\n){4}}{}'
+canvas c-longrule  's{<ol class="rules">\s*<li>\K}{Ground and ink and surface and line and accent and danger, every one of them chosen with care for this habit tracker app }'
 canvas c-nonumber  's{<li>One accent, rust #b4441c \(dark #f08a5d\), only for done and the primary action</li>}{<li>One accent, rust, only for done and the primary action</li>}'
 canvas c-voice     's{<li>One accent, rust #b4441c \(dark #f08a5d\), only for done and the primary action</li>}{<li>Sentence case, one verb per action: "Add habit", never "Create New Habit"</li>}'
 canvas c-faded     's{<p class="feels">}{<p class="feels" style="opacity:.3">}'
@@ -54,6 +54,11 @@ perl -pe 's{One radius, 10 px}{One radius, 8 px}' "$ROOT/tests/identity/DESIGN.m
 canvas c-nopiece   's{<section id="application".*?</section>}{}s'
 canvas c-nofocus   's{:focus-visible}{:focus}g'
 canvas c-contrast  's{--ink-2: #5c544a}{--ink-2: #c9c2b8}'
+canvas c-novoice   's{<section id="voice".*?</section>}{}s'
+canvas c-voicefew  's{<ul class="voice">\s*<li>[^\n]*\n\s*<li>[^\n]*\n\K(?:\s*<li>[^\n]*\n)+}{}'
+canvas c-voiceunsaid 's{<q class="say">Keep it</q>}{<q class="say">Keep habit</q>}'
+canvas c-voicebroken 's{>Keep it</button>}{>Cancel</button>}'
+canvas c-voicenever 's{<q class="never">Completed!</q>}{}'
 
 expect "template example passes every check"  0 "$W/report.html" '' --example
 expect "example left in a report"             1 "$W/report.html" 'example content left in'
@@ -83,7 +88,12 @@ expect "canvas without data-text roles"       1 "$W/c-nomark.html" 'no palette r
 expect "canvas matches its DESIGN.md"         0 "$W/canvas.html" '' --example --design "$ROOT/tests/identity/DESIGN.md"
 expect "canvas drifts from DESIGN.md"         1 "$W/canvas.html" 'design: rule 4 not in' --example --design "$W/DESIGN-drift.md"
 expect "canvas text contrast"                 1 "$W/c-contrast.html" 'text contrast' --example
-expect "missing file is a usage error"        2 "$W/nope.html" 'No such file'
+expect "canvas without Voice (optional)"      0 "$W/c-novoice.html" '' --example
+expect "canvas voice with too few lines"      1 "$W/c-voicefew.html" 'voice has 2 lines, want at least 3' --example
+expect "canvas voice the pieces never say"    1 "$W/c-voiceunsaid.html" 'voice says .{1,2}Keep habit.{1,2}, but Components and Application never do' --example
+expect "canvas pieces say what voice replaces" 1 "$W/c-voicebroken.html" 'say .{1,2}Cancel.{1,2}, which the voice replaces' --example
+expect "canvas voice line without a .never"   1 "$W/c-voicenever.html" 'voice line without a .say and a .never' --example
+expect "missing file is a usage error"       2 "$W/nope.html" 'No such file'
 
 [ "$fail" = 0 ] && echo "all passed"
 exit "$fail"

@@ -98,6 +98,11 @@
   .field.error input { border-color: var(--danger); }
   .field .err { color: var(--danger); font-size: 13px; line-height: 18px; }
 
+  /* Voice: each line a string to say, the one it replaces, struck, and the pattern. */
+  .voice { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-3); }
+  .voice li { display: grid; gap: 2px; }
+  .voice .never { color: var(--ink-2); text-decoration: line-through; }
+
   /* Signature: the streak as a running tally, drawn. */
   .tally { display: flex; flex-wrap: wrap; gap: var(--space-3); color: var(--accent); }
   .tally svg { width: 44px; height: 36px; }
@@ -211,6 +216,19 @@
       <label class="field error"><span class="cap">Habit name</span><input value="" aria-invalid="true"><span class="err">Give the habit a name to save it.</span></label>
     </div>
   </div>
+</section>
+
+<!-- Voice (optional: when the voice axis is not absent, or the direction proposes a voice): 3 or more lines, each a
+     string to say (.say), the string it replaces (.never) and the pattern (.cap), from the strings of the accessibility
+     evidence. Every .say appears in Components or Application, which use the voice; no .never appears in them. -->
+<section id="voice" class="piece" data-piece="voice">
+  <h2>Voice</h2>
+  <ul class="voice">
+    <li><q class="say">Add habit</q> <q class="never">Create New Habit</q><span class="cap">actions: one verb and its object, sentence case</span></li>
+    <li><q class="say">Done</q> <q class="never">Completed!</q><span class="cap">states: one word, no exclamation</span></li>
+    <li><q class="say">Give the habit a name to save it.</q> <q class="never">Invalid input</q><span class="cap">errors: the cause and the way back</span></li>
+    <li><q class="say">Keep it</q> <q class="never">Cancel</q><span class="cap">a dialog's way out names what stays</span></li>
+  </ul>
 </section>
 
 <!-- Signature: the one detail that recurs and no other app has, at full effort, drawn (CSS, SVG), never a capture. -->

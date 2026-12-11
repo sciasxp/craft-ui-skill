@@ -7,7 +7,8 @@
 // It also checks the identity canvas (assets/canvas.html, html[data-canvas]): the same page checks, then in place of
 // the report's structure the canvas's own: the Feels and Refuses lines, 3 to 6 one-line rules each with an exact value
 // (a number, or a quoted string for voice), every required piece, at least 4 values on :root, focus styles, the
-// caption under the palette bands, and text in Components for every palette role marked data-text.
+// caption under the palette bands, text in Components for every palette role marked data-text, and, when the optional
+// Voice piece is there, at least 3 lines whose every .say Components or Application uses and no .never.
 //
 // Usage:   [PLAYWRIGHT_DIR=<dir>] node check-report.mjs <report.html | canvas.html> <captures-folder> [--example]
 //            [--design <DESIGN.md>]
@@ -155,6 +156,20 @@ function audit({ AXES, STATUSES, SECTIONS, PIECES }) {
     for (const li of roles) {
       const sw = li.querySelector('i');
       if (!sw || !inks.has(rgba(getComputedStyle(sw).backgroundColor).join())) problems.push(`canvas: text role ${li.querySelector('b')?.textContent ?? '?'} has no text in Components`);
+    }
+    // The optional Voice piece: at least 3 lines, and Components and Application, which use the voice, say each .say
+    // and no .never.
+    const voice = document.querySelector('[data-piece="voice"]');
+    if (voice) {
+      const lines = [...voice.querySelectorAll('li')];
+      if (lines.length < 3) problems.push(`canvas: voice has ${lines.length} lines, want at least 3`);
+      const used = ['components', 'application'].map((p) => document.querySelector(`[data-piece="${p}"]`)?.textContent ?? '').join('\n');
+      for (const li of lines) {
+        const [say, never] = ['.say', '.never'].map((s) => li.querySelector(s)?.textContent.trim());
+        if (!say || !never) { problems.push(`canvas: voice line without a .say and a .never: "${li.textContent.trim().slice(0, 40)}"`); continue; }
+        if (!used.includes(say)) problems.push(`canvas: voice says "${say}", but Components and Application never do`);
+        if (used.includes(never)) problems.push(`canvas: Components or Application say "${never}", which the voice replaces`);
+      }
     }
     return problems;
   }
