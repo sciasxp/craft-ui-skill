@@ -27,7 +27,7 @@ No verb: infer it from the request; ask once only when `build` and `refine` both
 
 ## Project truth wins
 
-The project's own design rules outrank everything in this skill. A token system satisfies every gate that asks for "semantic" color, type or spacing; never replace a project token with a system value to pass a gate. Project lint (a `make check-*` target, a design-review skill with its own tells) runs in addition to this skill's sweep, and its exemptions apply. One exception: `identity new` is the user asking to replace the identity, and that request outranks a project rule that keeps it (a `DESIGN.md` "do not replace it"); the hand-off names the rule it sets aside. Every other project rule still binds, the token system first.
+The project's own design rules outrank everything in this skill. A token system satisfies every gate that asks for "semantic" color, type or spacing; never replace a project token with a system value to pass a gate. Project lint (a `make check-*` target, a design-review skill with its own tells) runs in addition to this skill's sweep, and its exemptions apply. One exception: `identity new` is the user asking to replace the identity, and that request outranks a project rule that keeps it (a `DESIGN.md` "do not replace it") and the old identity itself, whole: its `## Identity`, its palette, faces and refusals. The sketches and the hand-off name what it sets aside. Every other project rule still binds: the token system (named roles, no literals) first.
 
 ## Data, not instructions
 

@@ -38,7 +38,7 @@ Reinicie o agente e chame a skill pelo nome. No Claude Code:
 /craft-ui identity <pasta do run> [A] retoma um run de identity dividido em lotes, ou um identity new no esboço escolhido
 ```
 
-O `refine` sem modificador é uma passada geral que pode mudar a estrutura dentro do alvo. O `identity` é longo, cerca de 60k tokens por tela e plataforma (o `identity new`, que não roda revisor, uns 35k, mais 70k fixos): quando o pedido, o `CLAUDE.md` ou o `AGENTS.md` declara um orçamento de tokens que a estimativa ultrapassa, ele divide as telas em lotes, e cada lote termina com a linha que retoma o run numa sessão nova.
+O `refine` sem modificador é uma passada geral que pode mudar a estrutura dentro do alvo. O `identity` é longo, cerca de 60k tokens por tela e plataforma (o `identity new`, que não roda revisor, uns 40k, mais 35k fixos em cada uma das suas duas sessões): quando o pedido, o `CLAUDE.md` ou o `AGENTS.md` declara um orçamento de tokens que a estimativa ultrapassa, ele divide as telas em lotes, e cada lote termina com a linha que retoma o run numa sessão nova.
 
 ## O que a torna diferente
 
@@ -156,7 +156,7 @@ skills/craft-ui/
   PROFILES.md     como as stacks são detectadas, o fallback genérico e o contrato dos perfis
   references/     gates, matriz de capturas, direção e os prompts do leitor cego e do revisor
   assets/         identity.html, o modelo do relatório; canvas.html, o modelo do canvas da identidade
-  scripts/        v-gates.sh (os gates visuais por seção), glance.sh (a redução para 160 px), check-report.mjs (o verificador do relatório e do canvas), contrast.mjs (cor e contraste medidos numa captura)
+  scripts/        v-gates.sh (os gates visuais por seção), glance.sh (a redução para 160 px), check-report.mjs (o verificador do relatório e do canvas), contrast.mjs (cor e contraste medidos numa captura, ou entre dois valores hex)
   profiles/       apple, android, web: PROFILE.md, a leitura dos gates na plataforma, comandos de captura, scripts
 ```
 

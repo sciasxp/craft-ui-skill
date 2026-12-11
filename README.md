@@ -38,7 +38,7 @@ Restart your agent and ask for the skill by name. In Claude Code:
 /craft-ui identity <run folder> [A]  resume an identity run split into batches, or an identity new run on the sketch you picked
 ```
 
-`refine` without a modifier is a general pass that may change the structure inside the target. `identity` is long, about 60k tokens per screen and platform (`identity new`, which runs no reviewer, about 35k, plus 70k fixed): when the request, `CLAUDE.md` or `AGENTS.md` states a token budget the estimate passes, it splits the screens into batches, each ending with the line that resumes the run in a fresh session.
+`refine` without a modifier is a general pass that may change the structure inside the target. `identity` is long, about 60k tokens per screen and platform (`identity new`, which runs no reviewer, about 40k, plus 35k fixed in each of its two sessions): when the request, `CLAUDE.md` or `AGENTS.md` states a token budget the estimate passes, it splits the screens into batches, each ending with the line that resumes the run in a fresh session.
 
 ## What makes it different
 
@@ -156,7 +156,7 @@ skills/craft-ui/
   PROFILES.md     how stacks are detected, the generic fallback, and the profile contract
   references/     gates, capture matrix, direction, and the prompts of the blind reader and the reviewer
   assets/         identity.html, the report template; canvas.html, the identity canvas template
-  scripts/        v-gates.sh (the visual gates per section), glance.sh (the 160 px downscale), check-report.mjs (the report and canvas checker), contrast.mjs (color and contrast measured on a capture)
+  scripts/        v-gates.sh (the visual gates per section), glance.sh (the 160 px downscale), check-report.mjs (the report and canvas checker), contrast.mjs (color and contrast measured on a capture, or between two hex values)
   profiles/       apple, android, web: PROFILE.md, the platform's reading of the gates, capture commands, scripts
 ```
 

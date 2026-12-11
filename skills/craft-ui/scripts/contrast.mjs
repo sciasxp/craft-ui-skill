@@ -10,6 +10,12 @@
 //          (rocketsim elements JSON `.frame`), the bounds of a uiautomator dump (already pixels), a Playwright box times
 //          the device scale factor. Every region is measured in every capture, so the light and dark captures of one
 //          screen take one call.
+//          node contrast.mjs --pair <#fg> <#bg> [<#fg> <#bg> ...]
+//          Values on paper (a direction's sketch, before anything is drawn): one row per pair,
+//          pair|<#fg>|<#bg>|<ratio>:1|4.5 pass|fail, 3 pass|fail, cut to two decimals as below.
+//          node contrast.mjs --share <capture.png> [...] <#hex:role> [<#hex:role> ...]
+//          The area each role covers (a palette band's share): every pixel of every capture counts for the role whose
+//          value is nearest; one row per role, share|<role>|<#hex>|<percent>%, largest first.
 // Output:  per capture a header, `# <file> <W>x<H> <color space>`, then one row per region:
 //          <file>|<label>|<region>|bg <#hex> <share>|fg <#hex> <share>|<ratio>:1|4.5 pass|fail, 3 pass|fail[|note: …]
 //          The ratio is cut, never rounded up, to two decimals (4.499 prints 4.49). bg is the region's most frequent
@@ -29,12 +35,16 @@ import { inflateSync } from 'node:zlib';
 const die = (msg) => { console.error(msg); process.exit(2); };
 const REGION = /^(\d+),(\d+),(\d+),(\d+)(?::(.*))?$/;
 const args = process.argv.slice(2);
-const files = args.filter((a) => !REGION.test(a));
+const pairs = args[0] === '--pair' ? args.slice(1) : null;
+const ROLE = /^#?([0-9a-f]{6}):(.+)$/i;
+const shares = args[0] === '--share' ? args.slice(1) : null;
+const files = (shares ?? args).filter((a) => !REGION.test(a) && !(shares && ROLE.test(a)));
 const regions = args.filter((a) => REGION.test(a)).map((a) => {
   const [, x0, y0, x1, y1, label = ''] = a.match(REGION);
   return { x0: +x0, y0: +y0, x1: +x1, y1: +y1, label: label.replace(/\|/g, '/'), spec: `${x0},${y0},${x1},${y1}` };
 });
-if (!files.length || !regions.length) die('Usage: node contrast.mjs <capture.png> [<capture.png> ...] <x0,y0,x1,y1[:label]> [...]');
+if (shares && (!files.length || !shares.some((a) => ROLE.test(a)))) die('Usage: node contrast.mjs --share <capture.png> [...] <#hex:role> [...]');
+if (!pairs && !shares && (!files.length || !regions.length)) die('Usage: node contrast.mjs <capture.png> [<capture.png> ...] <x0,y0,x1,y1[:label]> [...]');
 
 const SRGB_ICC = '/System/Library/ColorSync/Profiles/sRGB Profile.icc';
 const CHANNELS = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 };
@@ -139,9 +149,20 @@ const lum = (k) => {
 };
 const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 const hex = (k) => '#' + k.toString(16).toUpperCase().padStart(6, '0');
+const verdict = (r) => [`${(Math.floor(r * 100) / 100).toFixed(2)}:1`, `4.5 ${r >= 4.5 ? 'pass' : 'fail'}, 3 ${r >= 3 ? 'pass' : 'fail'}`];
+if (pairs) {
+  const HEX = /^#?([0-9a-f]{6}|[0-9a-f]{3})$/i;
+  if (!pairs.length || pairs.length % 2 || !pairs.every((v) => HEX.test(v))) die('Usage: node contrast.mjs --pair <#fg> <#bg> [<#fg> <#bg> ...] (hex, 3 or 6 digits)');
+  const k = (v) => { let h = v.match(HEX)[1]; if (h.length === 3) h = [...h].map((c) => c + c).join(''); return parseInt(h, 16); };
+  for (let i = 0; i < pairs.length; i += 2) {
+    const [fg, bg] = [k(pairs[i]), k(pairs[i + 1])];
+    console.log(['pair', hex(fg), hex(bg), ...verdict(ratio(fg, bg))].join('|'));
+  }
+  process.exit(0);
+}
 const share = (n, total) => { const p = Math.round((n * 100) / total); return p === 0 && n ? '<1%' : `${p}%`; };
 
-for (const file of files) {
+function load(file) {
   if (!existsSync(file)) die(`No such file: ${file}`);
   let png = chunks(readFileSync(file), file);
   let { name, other } = space(png);
@@ -150,7 +171,26 @@ for (const file of files) {
     if (copy) { png = chunks(copy, file); name += ', converted to sRGB with sips'; }
     else name += ', not sRGB and read unconverted (no sips): saturated colors may be off';
   }
-  const { w, h, rgb, translucent } = decode(png, file);
+  return { name, ...decode(png, file) };
+}
+if (shares) {
+  const roles = shares.filter((a) => ROLE.test(a)).map((a) => { const [, h, role] = a.match(ROLE); const k = parseInt(h, 16); return { role, k, r: k >> 16, g: (k >> 8) & 255, b: k & 255, n: 0 }; });
+  let total = 0;
+  for (const file of files) {
+    const { w, h, rgb, name } = load(file);
+    console.log(`# ${basename(file)} ${w}x${h} ${name}`);
+    for (let i = 0; i < w * h * 3; i += 3) {
+      let best = roles[0], d = Infinity;
+      for (const c of roles) { const e = (rgb[i] - c.r) ** 2 + (rgb[i + 1] - c.g) ** 2 + (rgb[i + 2] - c.b) ** 2; if (e < d) [best, d] = [c, e]; }
+      best.n++; total++;
+    }
+  }
+  for (const c of roles.sort((a, b) => b.n - a.n)) console.log(['share', c.role, hex(c.k), `${(c.n * 100 / total).toFixed(1)}%`].join('|'));
+  process.exit(0);
+}
+
+for (const file of files) {
+  const { w, h, rgb, translucent, name } = load(file);
   const note = translucent ? `, ${translucent} translucent pixels composited over white` : '';
   console.log(`# ${basename(file)} ${w}x${h} ${name}${note}`);
   for (const { x0, y0, x1, y1, label, spec } of regions) {
@@ -174,8 +214,7 @@ for (const file of files) {
     const row = [basename(file), label, spec, `bg ${hex(bg)} ${share(bgN, total)}`];
     if (fg < 0) row.push('fg none', '-', 'no second color seen 3 times');
     else {
-      const cut = Math.floor(best * 100) / 100;
-      row.push(`fg ${hex(fg)} ${share(fgN, total)}`, `${cut.toFixed(2)}:1`, `4.5 ${best >= 4.5 ? 'pass' : 'fail'}, 3 ${best >= 3 ? 'pass' : 'fail'}`);
+      row.push(`fg ${hex(fg)} ${share(fgN, total)}`, ...verdict(best));
     }
     if (bgN * 100 < total * 30) row.push(`note: the background covers ${share(bgN, total)} of the region`);
     console.log(row.join('|'));

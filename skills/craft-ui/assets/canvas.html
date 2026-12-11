@@ -5,7 +5,8 @@
   assets/identity.html): replace every piece with the run's identity, keep the ids, classes and data-piece names
   (scripts/check-report.mjs reads them), and remove `data-example` from <html> once nothing of the example is left.
   Offline: no external font, image or script; no capture, logo or photo of the app, pictures drawn in CSS or SVG.
-  The page is painted by the identity itself: every color, size, radius and timing below goes through :root.
+  The page is painted by the identity itself: every color, size, radius and timing below goes through :root, except
+  the value of a state the platform paints its own way (Components).
 -->
 <html lang="en" data-canvas data-example>
 <head>
@@ -197,7 +198,10 @@
      states still beside it: rest, hover, press, focus, disabled (aria-disabled), selected or error where it has one;
      a sample of text the platform draws in its own style (iOS dims a pressed system button by opacity; a grouped list's
      section header) is drawn its way and marked data-platform="<what the platform draws>": the contrast check lists it
-     as the platform's (gates.md F5) instead of failing it; never on text whose color, opacity or press the app sets;
+     as the platform's (gates.md F5) instead of failing it; never on text whose color, opacity or press the app sets.
+     A state the platform paints in a value of its own (iOS's gray under a pressed list row) takes that value as a
+     literal on the marked element, never a mix of the roles: data-platform excuses what the platform paints, not a
+     pair the canvas chose;
      and text in every palette role marked data-text (an error message, a warning, a helper line). -->
 <section id="components" class="piece wide" data-piece="components">
   <h2>Components</h2>

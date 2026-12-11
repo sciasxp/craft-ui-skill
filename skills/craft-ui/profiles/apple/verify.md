@@ -11,7 +11,7 @@ xcrun simctl list devices booted
 UDID=<udid>
 ```
 
-A simulator another session is driving is not yours to capture on: it shuts down or brings another app to the front mid-run, and `ios-shots.sh` fails with "not a booted simulator" or a setting it could not restore. Clone it while it is shut down (`xcrun simctl clone <udid> "<device> craft-ui"` needs that; the clone keeps the installed app and its data), or, when it never is, create a device of the same model and install the build; capture on that one, and delete it at the end; a run that stops for the user (`identity new`) keeps it, with its UDID in `state.md`, until it ends (`xcrun simctl delete <clone udid>`). Never change the appearance or settings of the shared one.
+A simulator another session is driving is not yours to capture on: it shuts down or brings another app to the front mid-run, and `ios-shots.sh` fails with "not a booted simulator" or a setting it could not restore. Clone it while it is shut down (`xcrun simctl clone <udid> "<device> craft-ui"` needs that; the clone keeps the installed app and its data, which may be older than the source: install a fresh build when the run reads the code, as `identity` does), or, when it never is, create a device of the same model and install the build; capture on that one, and delete it at the end; a run that stops for the user (`identity new`) keeps it, with its UDID in `state.md`, until it ends (`xcrun simctl delete <clone udid>`). Never change the appearance or settings of the shared one.
 
 When the project's run target fails after the build (a common case: `open -a Simulator` cannot find the app on some Xcode installs), install and launch directly instead of retrying it, and never let a run script erase the simulator:
 

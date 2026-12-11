@@ -38,7 +38,7 @@ Reinicia el agente y pide la skill por su nombre. En Claude Code:
 /craft-ui identity <carpeta del run> [A] retoma una ejecución de identity dividida en lotes, o un identity new en el boceto elegido
 ```
 
-`refine` sin modificador es una pasada general que puede cambiar la estructura dentro del destino. `identity` es largo, unos 60k tokens por pantalla y plataforma (`identity new`, que no ejecuta revisor, unos 35k, más 70k fijos): cuando la petición, `CLAUDE.md` o `AGENTS.md` declara un presupuesto de tokens que la estimación supera, divide las pantallas en lotes, y cada lote termina con la línea que retoma la ejecución en una sesión nueva.
+`refine` sin modificador es una pasada general que puede cambiar la estructura dentro del destino. `identity` es largo, unos 60k tokens por pantalla y plataforma (`identity new`, que no ejecuta revisor, unos 40k, más 35k fijos en cada una de sus dos sesiones): cuando la petición, `CLAUDE.md` o `AGENTS.md` declara un presupuesto de tokens que la estimación supera, divide las pantallas en lotes, y cada lote termina con la línea que retoma la ejecución en una sesión nueva.
 
 ## Qué la hace diferente
 
@@ -156,7 +156,7 @@ skills/craft-ui/
   PROFILES.md     cómo se detectan las stacks, el perfil genérico y el contrato de los perfiles
   references/     gates, matriz de capturas, dirección y los prompts del lector ciego y del revisor
   assets/         identity.html, la plantilla del informe; canvas.html, la plantilla del canvas de la identidad
-  scripts/        v-gates.sh (los gates visuales por sección), glance.sh (la reducción a 160 px), check-report.mjs (el verificador del informe y del canvas), contrast.mjs (color y contraste medidos en una captura)
+  scripts/        v-gates.sh (los gates visuales por sección), glance.sh (la reducción a 160 px), check-report.mjs (el verificador del informe y del canvas), contrast.mjs (color y contraste medidos en una captura, o entre dos valores hex)
   profiles/       apple, android, web: PROFILE.md, la lectura de los gates en la plataforma, comandos de captura, scripts
 ```
 

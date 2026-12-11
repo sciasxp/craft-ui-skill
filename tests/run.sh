@@ -136,6 +136,13 @@ if command -v node >/dev/null 2>&1; then
     has "4-bit palette" 'palette.png|text|0,0,40,40|bg #FFFFFF 75%|fg #767676 25%|4.54:1|4.5 pass, 3 pass' "$out"
     if node "$M" "$C/rgba.png" 0,0,121,10 >/dev/null 2>&1; [[ $? -eq 2 ]]; then ok "contrast: region outside the capture exits 2"; else bad "contrast: region outside the capture"; fi
     if node "$M" "$C/rgba.png" >/dev/null 2>&1; [[ $? -eq 2 ]]; then ok "contrast: no region exits 2"; else bad "contrast: no region"; fi
+    out=$(node "$M" --pair '#767676' '#fff' 777777 FFFFFF 2>&1)
+    has "a pair of hex values, 3 or 6 digits" 'pair|#767676|#FFFFFF|4.54:1|4.5 pass, 3 pass' "$out"
+    has "a pair cut, never rounded up" 'pair|#777777|#FFFFFF|4.47:1|4.5 fail, 3 pass' "$out"
+    out=$(node "$M" --share "$C/rgba.png" '#ffffff:ground' '#767676:ink' '#ff0000:accent' 2>&1)
+    has "area share per role, largest first" 'share|ground|#FFFFFF|75.0%' "$out"
+    has "every pixel to its nearest role" 'share|accent|#FF0000|6.7%' "$out"
+    if node "$M" --pair '#fff' >/dev/null 2>&1; [[ $? -eq 2 ]]; then ok "contrast: a pair without its background exits 2"; else bad "contrast: a pair without its background"; fi
     if [[ -f "/System/Library/ColorSync/Profiles/Display P3.icc" ]] && command -v sips >/dev/null 2>&1; then
         sips --matchTo "/System/Library/ColorSync/Profiles/Display P3.icc" "$C/rgba.png" --out "$C/p3.png" >/dev/null
         out=$(node "$M" "$C/p3.png" 40,0,80,40:red 2>&1)
