@@ -13,3 +13,5 @@ The `canvas.html` example of the skill, as `DESIGN.md` records it (IDENTITY.md Â
 5. Motion 200 ms ease-out on color and position, nothing moves more than 20 px; none with reduced motion
 
 **Refuses:** purple, glow, cards with shadows, gradients, title case
+
+Canvas: [design/canvas.html](design/canvas.html)

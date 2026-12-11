@@ -61,6 +61,28 @@ kr=$(awk '/^\*\*Inputs, and nothing else/,/^\*\*Frozen target/' "$SK/references/
 if [[ -n "$ks" && "$ks" == "$kr" ]]; then ok "reviewer inputs of SKILL.md match review.md"
 else bad "reviewer inputs differ (< SKILL.md, > review.md): $(diff <(printf '%s\n' "$ks") <(printf '%s\n' "$kr") | grep '^[<>]' | tr '\n' ' ')"; fi
 
+# build and refine read the identity canvas: § Verbs sends both through step 0 and build through step 2, step 0 reads the
+# canvas DESIGN.md § Identity links, step 2 holds it as the incumbent world, and the identity hand-off writes that link
+# and the canvas as design/canvas.html (the example DESIGN.md of tests/identity carries the link)
+steps() {   # the Steps column of a verb's row in SKILL.md § Verbs, one step per line
+    local p a b ps
+    IFS=',' read -ra ps <<<"$(awk -F'|' -v v="\`$1 " 'index($2, v) == 2 { sub(/\(.*/, "", $3); print $3 }' "$SK/SKILL.md")"
+    for p in "${ps[@]}"; do read -r a _ b _ <<<"$p"; [[ $a =~ ^[0-9]+$ ]] && seq "$a" "${b:-$a}"; done
+}
+section() { awk -v h="$2" 'index($0, h) == 1 { on = 1; next } on && /^##/ { exit } on' "$1"; }
+bs=$(steps build); rs=$(steps refine)
+if grep -qx 0 <<<"$bs" && grep -qx 2 <<<"$bs" && grep -qx 0 <<<"$rs"; then ok "canvas: build runs steps 0 and 2, refine step 0"
+else bad "canvas: § Verbs gives build steps $(tr '\n' ' ' <<<"$bs")and refine steps $(tr '\n' ' ' <<<"$rs")"; fi
+s0=$(section "$SK/SKILL.md" '### 0. Pre-flight'); s2=$(section "$SK/SKILL.md" '### 2. Direction')
+if grep -q 'identity canvas' <<<"$s0" && grep -qF "\`DESIGN.md\` § Identity" <<<"$s0"; then ok "canvas: step 0 reads the canvas DESIGN.md § Identity links"
+else bad "canvas: step 0 does not read the canvas from DESIGN.md § Identity"; fi
+if grep -q 'identity canvas, it is the incumbent world' <<<"$s2"; then ok "canvas: step 2 holds it as the incumbent world"
+else bad "canvas: step 2 does not hold the canvas as the incumbent world"; fi
+ho=$(section "$SK/IDENTITY.md" '## Hand-off')
+if grep -q 'a link to the canvas' <<<"$ho" && grep -qF "\`design/canvas.html\` beside \`DESIGN.md\`" <<<"$ho" \
+    && grep -qF '](design/canvas.html)' "$ROOT/tests/identity/DESIGN.md"; then ok "canvas: the identity hand-off writes design/canvas.html and its link"
+else bad "canvas: IDENTITY.md § Hand-off or tests/identity/DESIGN.md lacks design/canvas.html or the link to it"; fi
+
 # every gate ID a profile reads exists in the core gates
 ids=$(grep -oE '^\| [FRC][0-9]+ ' "$SK/references/gates.md" | tr -d '| ' | sort -u)
 for g in "$SK"/profiles/*/gates.md; do
