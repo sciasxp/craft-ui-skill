@@ -4,6 +4,17 @@
 
 The `canvas.html` example of the skill, as `DESIGN.md` records it (IDENTITY.md § Hand-off): tests/check-report.sh checks the canvas against this file with `--design`.
 
+| Token | Light | Dark |
+|---|---|---|
+| ground | #fffdf8 | #1a1714 |
+| surface | #f4efe6 | #26221d |
+| ink | #1f1b16 | #f2ece3 |
+| ink-2 | #5c544a | #b9afa2 |
+| line | #e2d9cb | #3a342d |
+| accent | #b4441c | #f08a5d |
+| on-accent | #ffffff | #1a1714 |
+| danger | #b3261e | #ff8a80 |
+
 **Feels:** warm paper written on by hand each day; quiet until a habit is done
 
 1. Ground #fffdf8, ink #1f1b16 and #5c544a; dark ground #1a1714; never pure black or pure white text

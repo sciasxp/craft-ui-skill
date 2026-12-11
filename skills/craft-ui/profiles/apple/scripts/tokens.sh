@@ -9,7 +9,7 @@
 #          origin: token (a colorset of an asset catalog, a `static let` Color, Font or CGFloat whose name says
 #          radius or spacing, named `Type.name`, also when it names a system value; a View extension that sets
 #          a font, named `name()`), system (text styles, semantic colors and hues, weights, SF Symbols,
-#          animation presets, .padding() with no value), literal (a raw value outside a token definition: a
+#          animation presets, .default for a withAnimation with none, .padding() with no value), literal (a raw value outside a token definition: a
 #          deviation). Then one `#` summary line per kind.
 #          String catalogs (.xcstrings): one string row per key and language with no value, system ("key as en",
 #          the source language shows the key) or literal ("no pt-BR", the source text shows instead), and a
@@ -207,6 +207,8 @@ for my $file (@swift) {
         }
         # Motion
         add("motion", "system", ".$1", "-", $file, $n) while $l =~ /(?:\.animation\(|withAnimation\(|\banimation:)\s*\.(\w+)/g;
+        # withAnimation with no animation runs the default animation of SwiftUI
+        add("motion", "system", ".default", "-", $file, $n) while $l =~ /\bwithAnimation\s*(?:\(\s*\))?\s*\{/g;
         if ($l =~ /\.animation\(|withAnimation\(|\.transition\(|\banimation:/) {
             add("motion", "literal", "-", num($1) . "s", $file, $n) while $l =~ /\bduration:\s*([\d.]+)/g;
         }
@@ -236,7 +238,6 @@ for my $key (sort {
 }
 for my $k (@kinds) {
     next if $k eq "string";
-    next unless $sum{$k};
     if ($k eq "screen") { printf "# screen: %d\n", $sum{$k}{system}{n} // 0; next }
     my ($all, @parts) = (0);
     for my $o (qw(token system literal)) {

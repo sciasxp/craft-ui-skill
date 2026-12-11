@@ -35,10 +35,10 @@ Restart your agent and ask for the skill by name. In Claude Code:
 /craft-ui audit <target>             report only: findings and verdicts, no edits
 /craft-ui identity [screens]         read the app's visual identity, or propose one: an HTML report and a canvas, no edits
 /craft-ui identity new [screens]     replace the identity: three sketches, you pick one, then mocks and its canvas
-/craft-ui identity <run folder>      resume an identity run that was split into batches
+/craft-ui identity <run folder> [A]  resume an identity run split into batches, or an identity new run on the sketch you picked
 ```
 
-`refine` without a modifier is a general pass that may change the structure inside the target. `identity` is long, about 60k tokens per screen and platform (`identity new`, which runs no reviewer, an estimated 25k): when the request, `CLAUDE.md` or `AGENTS.md` states a token budget the estimate passes, it splits the screens into batches, each ending with the line that resumes the run in a fresh session.
+`refine` without a modifier is a general pass that may change the structure inside the target. `identity` is long, about 60k tokens per screen and platform (`identity new`, which runs no reviewer, about 35k, plus 70k fixed): when the request, `CLAUDE.md` or `AGENTS.md` states a token budget the estimate passes, it splits the screens into batches, each ending with the line that resumes the run in a fresh session.
 
 ## What makes it different
 

@@ -1,6 +1,6 @@
 # Direction
 
-How much to invent, and how to decide it. Read at `build` step 2 only.
+How much to invent, and how to decide it. Read at `build` step 2, and for § 4 at `identity` steps 4b and 4c.
 
 ## 1. Decide what is already true
 
@@ -25,7 +25,7 @@ Let the content build the structure: what the user must see, understand and do, 
 
 ## 4. New world only
 
-1. Picture the app this prompt gets without trying, then its obvious twist. Neither ships. The profile's `## Direction` describes that app on each of its platforms.
+1. Picture the app this prompt gets without trying, then its obvious twist. Neither ships. The profile's `## Direction` describes that app on each of its platforms. A reference app the profile names lends its structure; its look may be the obvious twist, and then the direction cites it for structure and refuses its look.
 2. Sketch three directions as far apart as you can make them, two lines each: the idea (true of this app and no other) and how it looks (ground, ink, accent, type). Present them and let the user choose. Build the one a design lead would fight for, never the safest. The `identity` verb proposes two, one recommended, for an app whose identity is absent or drifting (IDENTITY.md step 4b); asked for a new one (step 4c), it sketches three and the user chooses.
 3. Pick light, dark or both from the use scene (who, where, what ambient light), not from the category.
 4. Type and color: the profile's `## Direction` names the platform's UI face and defaults. The platform face carries the UI; a brand face may own display moments only, and it is one the project may ship: an open-licence face, or one it already licenses. A reference app's proprietary face stays in the reference line; the direction names the closest open face instead and says it is a swap. Never link or copy the reference's font files. One accent with a job (interactive and selected states), a neutral ground with a second, slightly shifted neutral for grouped layers.

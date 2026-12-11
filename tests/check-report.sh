@@ -69,6 +69,10 @@ variant new        's{<html lang="en" data-example>}{<html lang="en" data-exampl
 perl -0pe 's{\n    <article class="direction"><h3>C, [^\n]*}{}' "$W/new.html" >"$W/new-two.html"
 perl -0pe 's{direction chosen}{direction}' "$W/new.html" >"$W/new-nochosen.html"
 perl -0pe 's{<html lang="en" data-example data-mode="new">}{<html lang="en" data-example data-mode="rebrand">}' "$W/new.html" >"$W/new-badmode.html"
+variant mock11     's{<p class="m-sub">3 of 5 done}{<p class="m-sub" style="font-size:11px">3 of 5 done}'
+variant mock10     's{<p class="m-sub">3 of 5 done}{<p class="m-sub" style="font-size:10px">3 of 5 done}'
+canvas c-fadein    's{</head>}{<style>.feels { animation: fade-in 3s ease-out both; } \@keyframes fade-in { from { opacity: 0; } }</style></head>}'
+perl -pe 's{\| surface \| #f4efe6}{| surface | #f4efe7}' "$ROOT/tests/identity/DESIGN.md" >"$W/DESIGN-hex.md"
 
 expect "template example passes every check"  0 "$W/report.html" '' --example
 expect "example left in a report"             1 "$W/report.html" 'example content left in'
@@ -115,6 +119,10 @@ else printf 'FAIL %s\n' "no mock-<n>-<appearance>.png in the check folder"; fail
 expect "new path with two directions"         1 "$W/new-two.html" '#directions: 2 .direction, the new path sketches 3' --example
 expect "new path without the user's pick"     1 "$W/new-nochosen.html" 'exactly one .direction.chosen' --example
 expect "data-mode other than new"             1 "$W/new-badmode.html" 'data-mode .{1,2}rebrand' --example
+expect "11 px text inside a mock"             0 "$W/mock11.html" '' --example
+expect "10 px text inside a mock"             1 "$W/mock10.html" 'text under 12px \(11 in a mock\): p.m-sub 10px' --example
+expect "contrast measured after an entrance"  0 "$W/c-fadein.html" '' --example
+expect "canvas color not in DESIGN.md"        1 "$W/canvas.html" 'design: --surface #f4efe6 not in' --example --design "$W/DESIGN-hex.md"
 expect "missing file is a usage error"       2 "$W/nope.html" 'No such file'
 
 [ "$fail" = 0 ] && echo "all passed"

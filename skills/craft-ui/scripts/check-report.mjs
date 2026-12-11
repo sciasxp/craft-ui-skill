@@ -4,7 +4,8 @@
 // controls exempt; text the platform draws in its own style, marked data-platform="<what>", listed as noted) and of
 // every declared pair (li[data-fg][data-bg][data-min]) in both appearances, the eight axes each with a status and
 // evidence, every screen with a capture (or the reason it has none) framed in its own proportions (--device), a
-// labelled mock and gains, nav anchors that resolve, and no placeholder or example content left. A report of the new
+// labelled mock and gains (a mock is drawn at 1 px per point: 11 px text passes in it), contrast measured once the
+// entrance animations have ended, nav anchors that resolve, and no placeholder or example content left. A report of the new
 // path (html[data-mode="new"], IDENTITY.md step 4c) has no axes: three directions in their place, one .chosen. Each
 // screen's mock is written beside the page captures as mock-<n>-light.png and mock-<n>-dark.png, at 2x.
 // It also checks the identity canvas (assets/canvas.html, html[data-canvas]): the same page checks, then in place of
@@ -17,7 +18,7 @@
 //            [--design <DESIGN.md>]
 //          --example accepts the template's own worked example (html[data-example]); a real report must not.
 //          --design (canvas only) also checks that the canvas's Feels line, rules and Refuses line appear in that
-//          file as written (backticks, emphasis and spacing aside).
+//          file as written (backticks, emphasis and spacing aside), and every color value on its :root, light and dark.
 // Playwright is resolved from PLAYWRIGHT_DIR, then the current directory, then this script's folder, then the
 // global npm root (the same order as profiles/web/scripts/web-shots.mjs).
 // Exit codes: 0 every check passes, 1 a check failed, 2 usage error or Playwright missing.
@@ -105,7 +106,8 @@ function audit({ AXES, STATUSES, SECTIONS, PIECES }) {
     const st = getComputedStyle(el);
     if (st.visibility === 'hidden' || st.display === 'none') continue;
     const size = parseFloat(st.fontSize);
-    if (size < 12) small.add(`${name(el)} ${size}px`);
+    // a mock is drawn at 1 CSS px per point, so its floor is the platform's smallest text style (11 pt)
+    if (size < (el.closest('.mock') ? 11 : 12)) small.add(`${name(el)} ${size}px`);
     const { bg: under, alpha, backdrop } = paint(el);
     const bg = fade(under, backdrop, alpha);
     const fg = fade(over(rgba(st.color), under), backdrop, alpha);
@@ -119,7 +121,7 @@ function audit({ AXES, STATUSES, SECTIONS, PIECES }) {
     const platform = el.closest('[data-platform]')?.dataset.platform.trim();
     if (platform) problems.push(`noted: ${said}, ${platform}`); else low.push(said);
   }
-  if (small.size) problems.push('text under 12px: ' + [...small].slice(0, 5).join(', '));
+  if (small.size) problems.push('text under 12px (11 in a mock): ' + [...small].slice(0, 5).join(', '));
   if (low.length) problems.push('text contrast: ' + low.slice(0, 5).join('; '));
 
   // Declared pairs.
@@ -235,7 +237,13 @@ async function designSync(page) {
   if (!lines) return ['--design applies to a canvas (html[data-canvas])'];
   const norm = (t) => t.replace(/[`*_]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
   const doc = norm(readFileSync(design, 'utf8'));
-  return lines.filter(([, t]) => t && !doc.includes(norm(t))).map(([k, t]) => `design: ${k} not in ${design}: "${t.slice(0, 50)}"`);
+  // every color value on the canvas's :root, light and dark, is in the draft's tokens too
+  const colors = await page.evaluate(() => [...document.styleSheets].flatMap((sh) => [...sh.cssRules])
+    .filter((r) => /^(:root|\[data-theme=.?dark.?\])$/.test(r.selectorText ?? ''))
+    .flatMap((r) => [...r.style].filter((p) => p.startsWith('--')).map((p) => [p, r.style.getPropertyValue(p).trim()]))
+    .filter(([, v]) => /^#[0-9a-f]{3,8}$/i.test(v)));
+  return lines.filter(([, t]) => t && !doc.includes(norm(t))).map(([k, t]) => `design: ${k} not in ${design}: "${t.slice(0, 50)}"`)
+    .concat(colors.filter(([, v]) => !doc.includes(v.toLowerCase())).map(([p, v]) => `design: ${p} ${v} not in ${design}`));
 }
 
 const chromium = loadChromium();
@@ -252,6 +260,8 @@ async function check(name, opts) {
   page.on('console', (m) => { if (m.type() === 'error') problems.push('console: ' + m.text()); });
   page.on('request', (r) => { if (!/^(file|data|blob):/.test(r.url())) problems.push('external: ' + r.url()); });
   await page.goto(url, { waitUntil: 'load' });
+  // measure the end state: an entrance that fades in would read as faint text mid-way (infinite loops stay as they are)
+  await page.evaluate(() => document.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity).forEach((a) => a.finish()));
   problems.push(...await page.evaluate(audit, { AXES, STATUSES, SECTIONS, PIECES }));
   const { scrollW, clientW } = await page.evaluate(() => ({ scrollW: document.documentElement.scrollWidth, clientW: document.documentElement.clientWidth }));
   if (scrollW > clientW) problems.push(`horizontal scroll: ${scrollW} > ${clientW}`);

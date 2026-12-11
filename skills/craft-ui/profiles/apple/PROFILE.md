@@ -64,7 +64,7 @@ PLATFORM=catalyst MIN_IOS=<IPHONEOS_DEPLOYMENT_TARGET> <profile-dir>/scripts/ios
 
 ## Accessibility evidence
 
-- **iOS**: `<screen>-audit.json` (`rocketsim accessibility-audit`: labels, hit areas, contrast) and `<screen>-elements.txt` (`rocketsim elements --agent`: one row per element, `id|role|label`, in accessibility order).
+- **iOS**: `<screen>-audit.json` (`rocketsim accessibility-audit`: labels, hit areas, contrast) and `<screen>-elements.txt` (`rocketsim elements --agent`: one row per element, `id|role|label`, in accessibility order; it may hold no static text, verify.md says what to read then).
   - `overlapping_targets` between scroll content and the floating tab bar or toolbar is the system design (content scrolls under bar glass): n/a, not a finding.
   - `label_style_*` warnings on labels built from user content (publication titles, names) are not findings; on labels the app writes, they are.
   - A check listed under `not_covered` (such as `contrast_unverifiable`) gets no help from the audit: judge it from the captures.

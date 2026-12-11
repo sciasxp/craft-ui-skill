@@ -35,10 +35,10 @@ Reinicie o agente e chame a skill pelo nome. No Claude Code:
 /craft-ui audit <alvo>               só relatório: achados e vereditos, sem edições
 /craft-ui identity [telas]           lê a identidade visual do app, ou propõe uma: relatório HTML e um canvas, sem edições
 /craft-ui identity new [telas]       troca a identidade: três esboços, você escolhe um, depois mocks e o canvas dele
-/craft-ui identity <pasta do run>    retoma um run de identity dividido em lotes
+/craft-ui identity <pasta do run> [A] retoma um run de identity dividido em lotes, ou um identity new no esboço escolhido
 ```
 
-O `refine` sem modificador é uma passada geral que pode mudar a estrutura dentro do alvo. O `identity` é longo, cerca de 60k tokens por tela e plataforma (o `identity new`, que não roda revisor, uns 25k estimados): quando o pedido, o `CLAUDE.md` ou o `AGENTS.md` declara um orçamento de tokens que a estimativa ultrapassa, ele divide as telas em lotes, e cada lote termina com a linha que retoma o run numa sessão nova.
+O `refine` sem modificador é uma passada geral que pode mudar a estrutura dentro do alvo. O `identity` é longo, cerca de 60k tokens por tela e plataforma (o `identity new`, que não roda revisor, uns 35k, mais 70k fixos): quando o pedido, o `CLAUDE.md` ou o `AGENTS.md` declara um orçamento de tokens que a estimativa ultrapassa, ele divide as telas em lotes, e cada lote termina com a linha que retoma o run numa sessão nova.
 
 ## O que a torna diferente
 

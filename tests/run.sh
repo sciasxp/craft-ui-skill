@@ -61,6 +61,14 @@ kr=$(awk '/^\*\*Inputs, and nothing else/,/^\*\*Frozen target/' "$SK/references/
 if [[ -n "$ks" && "$ks" == "$kr" ]]; then ok "reviewer inputs of SKILL.md match review.md"
 else bad "reviewer inputs differ (< SKILL.md, > review.md): $(diff <(printf '%s\n' "$ks") <(printf '%s\n' "$kr") | grep '^[<>]' | tr '\n' ' ')"; fi
 
+# tokens.sh on a folder with nothing in it still prints one # line per kind, every count 0
+E=$(mktemp -d)
+for prof in web android apple; do
+    n=$(bash "$SK/profiles/$prof/scripts/tokens.sh" "$E" | grep -c '^# [a-z]*: 0 token (0 uses), 0 system (0 uses), 0 literal (0 uses)')
+    if [[ $n == 8 ]]; then ok "tokens.sh $prof: a kind with no row keeps its # line"; else bad "tokens.sh $prof: $n of 8 kinds print a # line at zero"; fi
+done
+rmdir "$E"
+
 # build and refine read the identity canvas: § Verbs sends both through step 0 and build through step 2, step 0 reads the
 # canvas DESIGN.md § Identity links, step 2 holds it as the incumbent world, and the identity hand-off writes that link
 # and the canvas as design/canvas.html (the example DESIGN.md of tests/identity carries the link)
@@ -87,8 +95,10 @@ else bad "canvas: IDENTITY.md § Hand-off or tests/identity/DESIGN.md lacks desi
 # direction.md § 4 knows the verb sketches three there
 if grep -q '^argument-hint:.*identity \[new\]' "$SK/SKILL.md" && grep -qF "| \`identity [new] " "$SK/SKILL.md" \
     && grep -q '^## 4c\. New' "$SK/IDENTITY.md" && grep -q "(\`identity new\`): \*\*new\*\* (IDENTITY.md step 4c)" <<<"$(section "$SK/references/identity.md" '## Path')" \
-    && grep -q 'step 4c), it sketches three' "$SK/references/direction.md"; then ok "identity new: SKILL.md, § Path, IDENTITY.md step 4c and direction.md agree"
-else bad "identity new: SKILL.md hint or § Verbs, references/identity.md § Path, IDENTITY.md § 4c or direction.md § 4 lacks it"; fi
+    && grep -q 'step 4c), it sketches three' "$SK/references/direction.md" \
+    && grep -q "One exception: \`identity new\`" <<<"$(section "$SK/SKILL.md" '## Project truth wins')" \
+    && grep -qF "\`/craft-ui identity <run> B\`" "$SK/IDENTITY.md"; then ok "identity new: SKILL.md (hint, § Verbs, Project truth wins), § Path, IDENTITY.md (step 4c, resume) and direction.md agree"
+else bad "identity new: SKILL.md hint, § Verbs or Project truth wins, references/identity.md § Path, IDENTITY.md § 4c or its resume, or direction.md § 4 lacks it"; fi
 
 # every gate ID a profile reads exists in the core gates
 ids=$(grep -oE '^\| [FRC][0-9]+ ' "$SK/references/gates.md" | tr -d '| ' | sort -u)

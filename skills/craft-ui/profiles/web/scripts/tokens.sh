@@ -234,7 +234,6 @@ for my $key (sort {
     $sum{$kind}{$origin}{n}++; $sum{$kind}{$origin}{uses} += $r->{uses};
 }
 for my $k (@kinds) {
-    next unless $sum{$k};
     if ($k eq "screen") { printf "# screen: %d\n", $sum{$k}{system}{n} // 0; next }
     my ($all, @parts) = (0);
     for my $o (qw(token system literal)) {

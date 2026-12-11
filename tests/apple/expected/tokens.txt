@@ -28,6 +28,7 @@ space	literal	-	20pt	1	1	./App/LibraryView.swift:12
 icon	system	sf-symbols	-	1	1	./App/LibraryView.swift:16
 icon	system	sf-symbols.fill	-	1	1	./App/LibraryView.swift:16
 icon	literal	-	asset image	1	1	./App/LibraryView.swift:16
+motion	system	.default	-	2	1	./App/Motion.swift:6
 motion	system	.easeInOut	-	1	1	./App/LibraryView.swift:18
 motion	system	.snappy	-	1	1	./App/LibraryView.swift:18
 motion	literal	-	0.3s	1	1	./App/LibraryView.swift:18
@@ -53,7 +54,7 @@ string	literal	z	not in a catalog	1	1	./App/LibraryView.swift:22
 # radius: 1 token (2 uses), 1 system (1 use), 1 literal (1 use); literal share 25%
 # space: 2 token (2 uses), 1 system (1 use), 2 literal (2 uses); literal share 40%
 # icon: 0 token (0 uses), 2 system (2 uses), 1 literal (1 use); literal share 33%
-# motion: 0 token (0 uses), 2 system (2 uses), 1 literal (1 use); literal share 33%
+# motion: 0 token (0 uses), 3 system (4 uses), 1 literal (1 use); literal share 20%
 # screen: 2
 # string: 3 keys in 1 catalog, source en; en (source) 2 shown as the key; pt-BR 1 without a value
 # string: 10 literals in code not in a catalog

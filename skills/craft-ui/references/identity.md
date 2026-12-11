@@ -16,7 +16,7 @@ The axes, the statuses and the evidence rules of the `identity` verb ([IDENTITY.
 | `files` | distinct files with a use |
 | `where` | `file:line` of the definition (token) or of the first use; a token the platform applies without a reference in code adds a note (`(global tint)`: the apple `AccentColor`), and its `uses` undercount it |
 
-Lines starting with `#` close the output: one count per kind and origin (`# color: 6 token, 3 system, 14 literal (9 distinct)`). The numbers of the verdict come from these rows; recount nothing by hand.
+Lines starting with `#` close the output: one count per kind and origin, every kind, at 0 when no row has it (`# color: 6 token, 3 system, 14 literal (9 distinct)`). The numbers of the verdict come from these rows; recount nothing by hand.
 
 ## Axes
 
@@ -56,7 +56,7 @@ The status of **palette** and **typography** decides it, unless the user asked f
 - Every status, gain and finding cites a number from `tokens.tsv`, a capture, a line of the accessibility evidence or a gate ID. A sentence with none of those is opinion: cut it or mark it **not verified**.
 - A literal counts as a deviation only after the project's token rules are read: a value the project documents as allowed (a `DESIGN.md` waiver) is not one.
 - The current screen is always the capture. Never redraw it: only the proposal is a mock.
-- A mock keeps the screen's real content (the strings of its accessibility evidence) and its structure; it changes tokens, not features. A structural change goes in the gains as a proposal, with the finding that asks for it.
+- A mock keeps the screen's real content (the strings of its accessibility evidence) and its structure; it changes tokens, not features. A structural change goes in the gains as a proposal, with the finding that asks for it. One exception: on the new path (IDENTITY.md step 4c) the chosen direction's signature is drawn on the screens it belongs to, the one new element a mock may add.
 
 ## A gain
 

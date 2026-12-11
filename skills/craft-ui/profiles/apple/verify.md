@@ -11,7 +11,7 @@ xcrun simctl list devices booted
 UDID=<udid>
 ```
 
-A simulator another session is driving is not yours to capture on: it shuts down or brings another app to the front mid-run, and `ios-shots.sh` fails with "not a booted simulator" or a setting it could not restore. Clone it while it is shut down (`xcrun simctl clone <udid> "<device> craft-ui"` needs that; the clone keeps the installed app and its data), or, when it never is, create a device of the same model and install the build; capture on that one, and delete it at the end (`xcrun simctl delete <clone udid>`). Never change the appearance or settings of the shared one.
+A simulator another session is driving is not yours to capture on: it shuts down or brings another app to the front mid-run, and `ios-shots.sh` fails with "not a booted simulator" or a setting it could not restore. Clone it while it is shut down (`xcrun simctl clone <udid> "<device> craft-ui"` needs that; the clone keeps the installed app and its data), or, when it never is, create a device of the same model and install the build; capture on that one, and delete it at the end; a run that stops for the user (`identity new`) keeps it, with its UDID in `state.md`, until it ends (`xcrun simctl delete <clone udid>`). Never change the appearance or settings of the shared one.
 
 When the project's run target fails after the build (a common case: `open -a Simulator` cannot find the app on some Xcode installs), install and launch directly instead of retrying it, and never let a run script erase the simulator:
 
@@ -68,7 +68,7 @@ rocketsim elements --udid $UDID --agent --exclude-chrome > "$OUT/<screen>-elemen
 
 The reviewer reads the `audit` and `elements` files (review.md § Accessibility evidence); the building thread only saves them. `rocketsim elements` without `--agent` also lists the children of a combined element, including icons hidden with `accessibilityHidden`; a listed child is not proof that VoiceOver reaches it. Record it as unverified unless a VoiceOver pass confirms it.
 
-The `--agent` snapshot cuts long text: a reader's body or a long description does not appear whole. When the strings themselves are the evidence (the voice axis and the mocks of the `identity` verb, a C5 check of a long label), save the JSON that `rocketsim elements` prints without `--agent` and read the text rows from it (`--role` does not filter this output, so filter with `jq`):
+The `--agent` snapshot cuts long text: a reader's body or a long description does not appear whole, and with `--exclude-chrome` it may list no static text at all (seen on iOS 27.2, on every screen of a run): then confirm the capture from the strings below. When the strings themselves are the evidence (the voice axis and the mocks of the `identity` verb, a C5 check of a long label), save the JSON that `rocketsim elements` prints without `--agent` and read the text rows from it (`--role` does not filter this output, so filter with `jq`):
 
 ```bash
 rocketsim elements --udid $UDID > "$OUT/<screen>-strings.json"                                 # every label, uncut
