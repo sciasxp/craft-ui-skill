@@ -14,7 +14,7 @@ S below means `profiles/apple/scripts/ios-scan.sh` has a rule for the gate.
 | F2 | Dynamic Type: no fixed point size without `relativeTo:` or `@ScaledMetric`; no fixed-height frame caging text; the screen reads at `accessibility-extra-extra-extra-large`. |
 | F3 | Every tappable control is at least 44 × 44 pt. |
 | F4 | VoiceOver: decorative images `accessibilityHidden`; selection exposes `.isSelected`; tap handlers live on `Button`, not `onTapGesture`, unless the tap location matters. |
-| F5 | Text over imagery or glass stays legible at any glass intensity and with Reduce Transparency and Increase Contrast. |
+| F5 | Text over imagery or glass stays legible at any glass intensity and with Reduce Transparency and Increase Contrast. A system button's pressed dimming is the platform's; a `ButtonStyle` that draws its own pressed state is held to F5. |
 | F7 | `@Environment(\.accessibilityReduceMotion)` or a project helper (`REDUCE_MOTION_HELPERS`) gives the reduced path. |
 | F8 | Dynamic Island, home indicator, rounded corners, keyboard; `ignoresSafeArea` only on backgrounds and media. |
 | F9 | Edge-swipe back, swipe-to-dismiss on sheets (`interactiveDismissDisabled` only when unsaved data would be lost), the home gesture; no hidden back button on a hierarchy. |
