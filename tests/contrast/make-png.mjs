@@ -1,10 +1,11 @@
 // Writes the PNGs of the contrast test in tests/run.sh, every pixel known, rows cycling through the five PNG filters:
-//   rgba.png     120x40 RGBA 8-bit, tagged sRGB, three 40x40 regions on white:
+//   rgba.png     120x50 RGBA 8-bit, tagged sRGB, three 40x40 regions on white:
 //                text   a #767676 block (400 px) in a #BBBBBB ring (84 px, the antialiasing), and 2 black pixels,
 //                       under the 3 the foreground needs                                       -> fg #767676, 4.54:1
 //                red    a #FF0000 block (400 px)                                               -> 3.99:1
 //                faded  a black block at alpha 102 (400 px), composited over white             -> fg #999999, 2.84:1
 //                and 0,35,5,40, white only                                                     -> fg none
+//                and 0,40,40,50, four grays in turn, 25% each (white first)                    -> a note: no one background
 //   gray16.png   40x40 gray 16-bit, untagged: the text block without ring or strays            -> fg #767676, 4.54:1
 //   palette.png  40x40 palette 4-bit, untagged: the same                                       -> fg #767676, 4.54:1
 // Usage: node make-png.mjs <out-dir>
@@ -55,6 +56,7 @@ function png(file, w, depth, ctype, bpp, rows, extra = []) {
 const inBlock = (x, y, ox) => x >= ox + 10 && x < ox + 30 && y >= 10 && y < 30;
 const inRing = (x, y) => x >= 9 && x < 31 && y >= 9 && y < 31 && !inBlock(x, y, 0);
 const rgbaPixel = (x, y) => {
+  if (y >= 40) return [[255, 255, 255, 255], [0xdd, 0xdd, 0xdd, 255], [0xbb, 0xbb, 0xbb, 255], [0x22, 0x22, 0x22, 255]][(x + y) % 4];
   if (inBlock(x, y, 0)) return [0x76, 0x76, 0x76, 255];
   if (inRing(x, y)) return [0xbb, 0xbb, 0xbb, 255];
   if (y === 2 && (x === 2 || x === 3)) return [0, 0, 0, 255];
@@ -64,7 +66,7 @@ const rgbaPixel = (x, y) => {
 };
 const rows = (w, h, px) => Array.from({ length: h }, (_, y) => Buffer.from(Array.from({ length: w }, (_, x) => px(x, y)).flat()));
 
-png('rgba.png', 120, 8, 6, 4, rows(120, 40, rgbaPixel), [chunk('sRGB', Buffer.from([0]))]);
+png('rgba.png', 120, 8, 6, 4, rows(120, 50, rgbaPixel), [chunk('sRGB', Buffer.from([0]))]);
 png('gray16.png', 40, 16, 0, 2, rows(40, 40, (x, y) => (inBlock(x, y, 0) ? [0x76, 0x76] : [0xff, 0xff])));
 // 4-bit palette: index 0 white, 1 #767676; two pixels per byte, the left one in the high nibble
 const index = (x, y) => (inBlock(x, y, 0) ? 1 : 0);

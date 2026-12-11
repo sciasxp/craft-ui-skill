@@ -194,6 +194,9 @@
 
 <!-- Components: the elements the screens use, each real (:hover, :active, :focus-visible work on it), then its
      states still beside it: rest, hover, press, focus, disabled (aria-disabled), selected or error where it has one;
+     a sample of text the platform draws in its own style (iOS dims a pressed system button by opacity; a grouped list's
+     section header) is drawn its way and marked data-platform="<what the platform draws>": the contrast check lists it
+     as the platform's (gates.md F5) instead of failing it; never on text whose color, opacity or press the app sets;
      and text in every palette role marked data-text (an error message, a warning, a helper line). -->
 <section id="components" class="piece wide" data-piece="components">
   <h2>Components</h2>
@@ -231,7 +234,8 @@
   </ul>
 </section>
 
-<!-- Signature: the one detail that recurs and no other app has, at full effort, drawn (CSS, SVG), never a capture. -->
+<!-- Signature: the one detail that recurs and no other app has, at full effort, drawn (CSS, SVG), never a capture. On the
+     consolidate path, when the signature axis is absent or not verified: a .cap that says so, nothing drawn. -->
 <section id="signature" class="piece" data-piece="signature">
   <h2>Signature</h2>
   <div class="tally" role="img" aria-label="A 12-day streak as tally marks">

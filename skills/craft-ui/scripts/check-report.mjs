@@ -1,9 +1,10 @@
 // Checks an identity report (IDENTITY.md step 6, built from assets/identity.html) in headless Chromium:
 // no external request, every image loads, no console error, light and dark, legible at 390 px (no horizontal
 // scroll, no text under 12 px), contrast of every visible text (4.5:1, 3:1 for large text; opacity counted, disabled
-// controls exempt) and of every declared pair (li[data-fg][data-bg][data-min]) in both appearances, the eight axes
-// each with a status and evidence, every screen with a capture (or the reason it has none), a labelled mock and
-// gains, nav anchors that resolve, and no placeholder or example content left.
+// controls exempt; text the platform draws in its own style, marked data-platform="<what>", listed as noted) and of
+// every declared pair (li[data-fg][data-bg][data-min]) in both appearances, the eight axes each with a status and
+// evidence, every screen with a capture (or the reason it has none) framed in its own proportions (--device), a
+// labelled mock and gains, nav anchors that resolve, and no placeholder or example content left.
 // It also checks the identity canvas (assets/canvas.html, html[data-canvas]): the same page checks, then in place of
 // the report's structure the canvas's own: the Feels and Refuses lines, 3 to 6 one-line rules each with an exact value
 // (a number, or a quoted string for voice), every required piece, at least 4 values on :root, focus styles, the
@@ -108,8 +109,13 @@ function audit({ AXES, STATUSES, SECTIONS, PIECES }) {
     const fg = fade(over(rgba(st.color), under), backdrop, alpha);
     const large = size >= 24 || (size >= 18.66 && Number(st.fontWeight) >= 700);
     const r = ratio(fg, bg);
-    // a disabled control is exempt from contrast (WCAG 1.4.3), not from size
-    if (r < (large ? 3 : 4.5) && !el.closest('[disabled], [aria-disabled="true"]')) low.push(`${name(el)} "${n.textContent.trim().slice(0, 30)}" ${r.toFixed(2)}:1`);
+    // a disabled control is exempt from contrast (WCAG 1.4.3), not from size; text the platform draws in its own style
+    // (a sample marked data-platform="<what>": iOS dims a pressed system button, a grouped list's section header) is
+    // noted as the platform's, not failed (gates.md F5)
+    if (r >= (large ? 3 : 4.5) || el.closest('[disabled], [aria-disabled="true"]')) continue;
+    const said = `${name(el)} "${n.textContent.trim().slice(0, 30)}" ${r.toFixed(2)}:1`;
+    const platform = el.closest('[data-platform]')?.dataset.platform.trim();
+    if (platform) problems.push(`noted: ${said}, ${platform}`); else low.push(said);
   }
   if (small.size) problems.push('text under 12px: ' + [...small].slice(0, 5).join(', '));
   if (low.length) problems.push('text contrast: ' + low.slice(0, 5).join('; '));
@@ -124,6 +130,8 @@ function audit({ AXES, STATUSES, SECTIONS, PIECES }) {
   const dead = [...document.querySelectorAll('a[href^="#"]')].map((a) => a.getAttribute('href').slice(1)).filter((id) => id && !document.getElementById(id));
   if (dead.length) problems.push('anchor without id: ' + dead.join(', '));
   if (/\{\{[^}]*\}\}/.test(document.documentElement.outerHTML)) problems.push('placeholder {{…}} left in');
+  const unsaid = [...document.querySelectorAll('[data-platform]')].filter((e) => !e.dataset.platform.trim()).map(name);
+  if (unsaid.length) problems.push('data-platform without what the platform draws: ' + unsaid.join(', '));
   const broken = [...document.images].filter((img) => !img.complete || !img.naturalWidth).map((img) => img.getAttribute('src'));
   if (broken.length) problems.push('image did not load: ' + broken.join(', '));
   if (document.documentElement.hasAttribute('data-canvas')) {
@@ -186,6 +194,12 @@ function audit({ AXES, STATUSES, SECTIONS, PIECES }) {
   if (!screens.length) problems.push('no .screen in #screens');
   screens.forEach((s, i) => {
     if (!s.querySelector('img.capture') && !s.querySelector('.no-capture')?.textContent.trim()) problems.push(`screen ${i + 1}: no img.capture and no .no-capture reason`);
+    // a capture in a frame of other proportions is cropped without a word (object-fit: cover)
+    for (const img of s.querySelectorAll('.device img.capture')) {
+      const frame = img.closest('.device');
+      const [a, b] = [img.naturalWidth / img.naturalHeight, frame.clientWidth / frame.clientHeight];
+      if (img.naturalWidth && Math.abs(a / b - 1) > 0.01) problems.push(`${img.getAttribute('src')} is ${img.naturalWidth}x${img.naturalHeight}, its .device frame ${b.toFixed(3)}: set --device to the captured size`);
+    }
     const mock = s.querySelector('.mock');
     if (!mock) problems.push(`screen ${i + 1}: no .mock`);
     else if (!/mock/i.test(mock.querySelector('.mock-label')?.textContent ?? '')) problems.push(`screen ${i + 1}: mock without its "Mock, not a render" label`);
@@ -233,9 +247,12 @@ async function check(name, opts) {
   if (name === 'light' && design) problems.push(...await designSync(page));
   await page.screenshot({ path: join(out, `${name}.png`), fullPage: true });
   await ctx.close();
-  report[name] = problems.length ? [...new Set(problems)] : 'ok';
-  if (problems.length) fail = true;
+  const failed = [...new Set(problems.filter((p) => !p.startsWith('noted: ')))];
+  for (const p of problems) if (p.startsWith('noted: ')) noted.add(`${p.slice(7)} (${name})`);
+  report[name] = failed.length ? failed : 'ok';
+  if (failed.length) fail = true;
 }
+const noted = new Set();
 
 await check('light', { viewport: { width: 1200, height: 900 }, colorScheme: 'light' });
 await check('dark', { viewport: { width: 1200, height: 900 }, colorScheme: 'dark' });
@@ -244,5 +261,6 @@ await check('width-390-dark', { viewport: { width: 390, height: 844 }, colorSche
 await browser.close();
 
 console.log(JSON.stringify(report, null, 1));
+for (const n of noted) console.log(`Noted as the platform's (F5), not failed: ${n}`);
 console.log(`Captures in ${resolve(out)}: light.png, dark.png, width-390.png, width-390-dark.png.`);
 process.exit(fail ? 1 : 0);

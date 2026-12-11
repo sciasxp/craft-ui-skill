@@ -36,6 +36,16 @@ screen	system	SettingsScreen	-	1	1	./App/LibraryView.swift:32
 string	system	Library	key as en	1	1	./App/Localizable.xcstrings:1
 string	system	Settings	key as en	1	1	./App/Localizable.xcstrings:1
 string	literal	Settings	no pt-BR	1	1	./App/Localizable.xcstrings:1
+string	literal	Voice provider	not in a catalog	2	1	./App/Strings.swift:12
+string	literal	Couldn't load chapters	not in a catalog	1	1	./App/Strings.swift:16
+string	literal	Discard import	not in a catalog	1	1	./App/Strings.swift:14
+string	literal	Nothing here yet	not in a catalog	1	1	./App/LibraryView.swift:12
+string	literal	Recent	not in a catalog	1	1	./App/LibraryView.swift:10
+string	literal	Starred	not in a catalog	1	1	./App/LibraryView.swift:16
+string	literal	row	not in a catalog	1	1	./App/LibraryView.swift:30
+string	literal	x	not in a catalog	1	1	./App/LibraryView.swift:18
+string	literal	y	not in a catalog	1	1	./App/LibraryView.swift:20
+string	literal	z	not in a catalog	1	1	./App/LibraryView.swift:22
 # color: 5 token (5 uses), 3 system (3 uses), 1 literal (1 use); literal share 11%
 # font: 1 token (1 use), 0 system (0 uses), 1 literal (1 use); literal share 50%
 # size: 2 token (2 uses), 1 system (1 use), 2 literal (2 uses); literal share 40%
@@ -46,3 +56,4 @@ string	literal	Settings	no pt-BR	1	1	./App/Localizable.xcstrings:1
 # motion: 0 token (0 uses), 2 system (2 uses), 1 literal (1 use); literal share 33%
 # screen: 2
 # string: 3 keys in 1 catalog, source en; en (source) 2 shown as the key; pt-BR 1 without a value
+# string: 10 literals in code not in a catalog

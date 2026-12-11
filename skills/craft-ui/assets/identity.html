@@ -15,7 +15,9 @@
   document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 </script>
 <style>
-  :root { color-scheme: light; --bg: #fbfaf8; --panel: #ffffff; --ink: #1d1d1f; --ink-2: #55555a; --line: #d9d6d0; --accent: #0b6b7c;
+  /* --device: the captured screen, width / height in points or CSS px (iPhone 17: 402 / 874): the frame of every capture
+     and mock. scripts/check-report.mjs fails a capture whose own proportions differ from it. */
+  :root { color-scheme: light; --device: 390 / 844; --bg: #fbfaf8; --panel: #ffffff; --ink: #1d1d1f; --ink-2: #55555a; --line: #d9d6d0; --accent: #0b6b7c;
     --defined: #2f7d32; --implicit: #2b62b8; --drifting: #b26a00; --absent: #c0392b; --unverified: #77777c; }
   [data-theme=dark] { color-scheme: dark; --bg: #121314; --panel: #1b1c1e; --ink: #ececec; --ink-2: #a9a9ad; --line: #34353a; --accent: #6fd3e0;
     --defined: #7cc47f; --implicit: #8fb4f0; --drifting: #f0b45c; --absent: #f08a7e; --unverified: #a9a9ad; }
@@ -48,7 +50,7 @@
   .screen { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px 24px; align-items: start; }
   .screen > figure { margin: 0; display: grid; gap: 8px; justify-items: center; }
   figcaption { font-size: .9rem; color: var(--ink-2); text-align: center; }
-  .device { width: 100%; max-width: 300px; aspect-ratio: 390 / 844; border: 8px solid #1c1c1e; border-radius: 40px; overflow: hidden; background: #000; }
+  .device { box-sizing: content-box; width: calc(100% - 16px); max-width: 284px; aspect-ratio: var(--device); border: 8px solid #1c1c1e; border-radius: 40px; overflow: hidden; background: #000; }
   .device img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .no-capture { display: grid; place-items: center; height: 100%; padding: 24px; background: var(--panel); color: var(--ink); text-align: center; }
   .gains { grid-column: 1 / -1; }

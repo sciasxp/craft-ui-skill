@@ -107,12 +107,13 @@ if command -v node >/dev/null 2>&1; then
     C=$(mktemp -d)
     M="$SK/scripts/contrast.mjs"
     node "$ROOT/tests/contrast/make-png.mjs" "$C"
-    out=$(node "$M" "$C/rgba.png" 0,0,40,40:text 40,0,80,40:red 80,0,120,40:faded 0,35,5,40:flat 2>&1)
-    has "header names the size, sRGB and the translucent pixels" '# rgba.png 120x40 sRGB, 400 translucent pixels composited over white' "$out"
+    out=$(node "$M" "$C/rgba.png" 0,0,40,40:text 40,0,80,40:red 80,0,120,40:faded 0,35,5,40:flat 0,40,40,50:noise 2>&1)
+    has "header names the size, sRGB and the translucent pixels" '# rgba.png 120x50 sRGB, 400 translucent pixels composited over white' "$out"
     has "text over its antialiasing, strays under 3 ignored" 'rgba.png|text|0,0,40,40|bg #FFFFFF 70%|fg #767676 25%|4.54:1|4.5 pass, 3 pass' "$out"
     has "saturated red" 'rgba.png|red|40,0,80,40|bg #FFFFFF 75%|fg #FF0000 25%|3.99:1|4.5 fail, 3 pass' "$out"
     has "translucent black composited over white" 'rgba.png|faded|80,0,120,40|bg #FFFFFF 75%|fg #999999 25%|2.84:1|4.5 fail, 3 fail' "$out"
     has "one color" 'rgba.png|flat|0,35,5,40|bg #FFFFFF 100%|fg none|-|no second color seen 3 times' "$out"
+    has "a background under 30% gets a note" 'rgba.png|noise|0,40,40,50|bg #FFFFFF 25%|fg #222222 25%|15.90:1|4.5 pass, 3 pass|note: the background covers 25% of the region' "$out"
     out=$(node "$M" "$C/gray16.png" "$C/palette.png" 0,0,40,40:text 2>&1)
     has "16-bit gray" 'gray16.png|text|0,0,40,40|bg #FFFFFF 75%|fg #767676 25%|4.54:1|4.5 pass, 3 pass' "$out"
     has "4-bit palette" 'palette.png|text|0,0,40,40|bg #FFFFFF 75%|fg #767676 25%|4.54:1|4.5 pass, 3 pass' "$out"

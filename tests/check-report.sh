@@ -40,6 +40,7 @@ variant nolabel    's{<span class="mock-label">Mock, not a render</span>}{}'
 variant overflow   's{</main>}{<div style="width:900px">wide</div></main>}'
 variant tiny       's{</main>}{<p style="font-size:10px">fine print</p></main>}'
 variant noanchor   's{<section id="ux">}{<section id="ux-gone">}'
+variant device     's{--device: 390 / 844;}{--device: 820 / 1180;}'
 cp "$SK/assets/canvas.html" "$W/canvas.html"
 canvas c-norefuses 's{<p class="refuses">.*?</p>}{}s'
 canvas c-fewrules  's{<ol class="rules">\s*<li>[^\n]*\n\K(?:\s*<li>[^\n]*\n){4}}{}'
@@ -59,6 +60,10 @@ canvas c-voicefew  's{<ul class="voice">\s*<li>[^\n]*\n\s*<li>[^\n]*\n\K(?:\s*<l
 canvas c-voiceunsaid 's{<q class="say">Keep it</q>}{<q class="say">Keep habit</q>}'
 canvas c-voicebroken 's{>Keep it</button>}{>Cancel</button>}'
 canvas c-voicenever 's{<q class="never">Completed!</q>}{}'
+canvas c-pressdim   's{<button class="btn btn-primary is-press" type="button"}{<button class="btn btn-primary is-press" style="opacity:.4" type="button"}'
+canvas c-pressplat  's{<button class="btn btn-primary is-press" type="button"}{<button class="btn btn-primary is-press" data-platform="iOS dims a pressed system button" style="opacity:.4" type="button"}'
+canvas c-platmisuse 's{<p class="feels">}{<p class="feels" data-platform="">}'
+canvas c-nosig      's{<section id="signature"[^>]*>\s*<h2>Signature</h2>\K.*?(?=</section>)}{<p class="cap">No signature: the axis was not verified, and consolidate invents none.</p>}s'
 
 expect "template example passes every check"  0 "$W/report.html" '' --example
 expect "example left in a report"             1 "$W/report.html" 'example content left in'
@@ -72,6 +77,7 @@ expect "mock without its label"               1 "$W/nolabel.html" 'without its .
 expect "horizontal scroll at 390 px"          1 "$W/overflow.html" 'horizontal scroll' --example
 expect "text under 12 px"                     1 "$W/tiny.html" 'text under 12px' --example
 expect "dead anchor and missing section"      1 "$W/noanchor.html" 'anchor without id: ux' --example
+expect "capture framed in other proportions" 1 "$W/device.html" 'shots/home-light.png is 390x844, its .device frame 0\.69' --example
 expect "canvas example passes every check"    0 "$W/canvas.html" '' --example
 expect "canvas example left in"               1 "$W/canvas.html" 'example content left in'
 expect "canvas without Refuses"               1 "$W/c-norefuses.html" 'canvas: no Refuses line' --example
@@ -93,6 +99,10 @@ expect "canvas voice with too few lines"      1 "$W/c-voicefew.html" 'voice has 
 expect "canvas voice the pieces never say"    1 "$W/c-voiceunsaid.html" 'voice says .{1,2}Keep habit.{1,2}, but Components and Application never do' --example
 expect "canvas pieces say what voice replaces" 1 "$W/c-voicebroken.html" 'say .{1,2}Cancel.{1,2}, which the voice replaces' --example
 expect "canvas voice line without a .never"   1 "$W/c-voicenever.html" 'voice line without a .say and a .never' --example
+expect "a press the app dims is measured"      1 "$W/c-pressdim.html" 'text contrast: button\.btn .{1,2}Add habit' --example
+expect "a press the platform dims is noted"   0 "$W/c-pressplat.html" 'Noted as the platform.s \(F5\), not failed: button.btn .{1,2}Add habit.* iOS dims a pressed system button' --example
+expect "data-platform that names nothing"     1 "$W/c-platmisuse.html" 'data-platform without what the platform draws: p.feels' --example
+expect "signature piece that draws nothing"  0 "$W/c-nosig.html" '' --example
 expect "missing file is a usage error"       2 "$W/nope.html" 'No such file'
 
 [ "$fail" = 0 ] && echo "all passed"

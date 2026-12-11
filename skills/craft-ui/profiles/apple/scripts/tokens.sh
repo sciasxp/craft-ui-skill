@@ -13,7 +13,10 @@
 #          deviation). Then one `#` summary line per kind.
 #          String catalogs (.xcstrings): one string row per key and language with no value, system ("key as en",
 #          the source language shows the key) or literal ("no pt-BR", the source text shows instead), and a
-#          `# string` line; stale keys and keys not to translate are left out.
+#          `# string` line; stale keys and keys not to translate are left out. With a catalog, a literal in a
+#          localizable SwiftUI call (Text, Button, Label, Picker, .alert, .navigationTitle, .accessibilityLabel, ...)
+#          that is no key of any catalog: string literal "not in a catalog" (it shows as written in every language).
+#          Not read: interpolated literals, Text(verbatim:), a String the code builds or returns.
 #          The AccentColor colorset tints every control, link and selection with no reference in code: its row
 #          says so in `where` ("... (global tint)"), and its `uses` count only the explicit Color.accentColor.
 # Masked:  #Preview blocks and PreviewProvider types.
@@ -52,7 +55,7 @@ sub rgb { sprintf "#%02x%02x%02x", map { byte($_) } @_ }
 sub num { my $v = shift; $v =~ s/\.0+$//; $v }
 # A string catalog: one row per key and language with no value there. In the source language the key itself shows
 # (system, "key as en"); in another language the source text shows in its place (literal, "no pt-BR"). Stale keys and keys marked not to translate are left out.
-my (%cat, %catKeys, %catSource);
+my (%cat, %catKeys, %catSource, %allKeys);
 sub strings {
     my ($file, $json) = @_;
     require JSON::PP;
@@ -63,6 +66,7 @@ sub strings {
     $langs{$_} = 1 for map { keys %{ $_->{localizations} // {} } } values %{ $c->{strings} // {} };
     for my $key (keys %{ $c->{strings} // {} }) {
         my $e = $c->{strings}{$key};
+        $allKeys{$key} = 1;
         next if ($e->{extractionState} // "") eq "stale" || (exists $e->{shouldTranslate} && !$e->{shouldTranslate});
         $catKeys{$file}++;
         for my $lang (keys %langs) {
@@ -157,6 +161,8 @@ for my $d (values %def) {
 my $styles = qr/largeTitle|title|title2|title3|headline|subheadline|body|callout|footnote|caption|caption2/;
 my $hues = qr/red|orange|yellow|green|mint|teal|cyan|blue|indigo|purple|pink|brown|gray|black|white/;
 my $roles = qr/primary|secondary|tertiary|quaternary|accentColor|tint/;
+# The calls whose first string literal is a LocalizedStringKey (or a String(localized:) key).
+my $localized = qr/(?:\b(?:Text|Button|Label|Toggle|Picker|Section|TextField|SecureField|Link|Menu|NavigationLink|LabeledContent|Stepper|LocalizedStringKey)\(|\.(?:navigationTitle|alert|confirmationDialog|accessibilityLabel|accessibilityHint|help)\(|\bString\(localized:)\s*/;
 for my $file (@swift) {
     my @l = @{ $lines{$file} };
     for my $i (0 .. $#l) {
@@ -191,6 +197,14 @@ for my $file (@swift) {
         # Icons
         while ($l =~ /\b(?:systemName|systemImage):\s*"([^"]+)"/g) { add("icon", "system", $1 =~ /\.fill\b/ ? "sf-symbols.fill" : "sf-symbols", "-", $file, $n) }
         add("icon", "literal", "-", "asset image", $file, $n) while $l =~ /\bImage\(\s*"[^"]+"/g;
+        # Strings: a localizable literal that no catalog holds (interpolated ones are formats: left out)
+        if (%catKeys) {
+            while ($l =~ /$localized"((?:[^"\\]|\\.)*)"/g) {
+                my $k = $1; next if $k eq "" || $k =~ /\\\(/;
+                $k =~ s/\\(["\\])/$1/g;
+                add("string", "literal", $k, "not in a catalog", $file, $n) unless $allKeys{$k};
+            }
+        }
         # Motion
         add("motion", "system", ".$1", "-", $file, $n) while $l =~ /(?:\.animation\(|withAnimation\(|\banimation:)\s*\.(\w+)/g;
         if ($l =~ /\.animation\(|withAnimation\(|\.transition\(|\banimation:/) {
@@ -238,5 +252,7 @@ if (%catKeys) {
         scalar keys %catKeys, keys %catKeys == 1 ? "" : "s", join("+", @src),
         join "; ", map { $catSource{$_} ? sprintf("%s (source) %d shown as the key", $_, $cat{$_}{missing} // 0) : sprintf("%s %d without a value", $_, $cat{$_}{missing} // 0) }
             ((grep { $cat{$_} } @src), sort grep { !$catSource{$_} } keys %cat);
+    my $loose = grep { /^string\tliteral\t.*\tnot in a catalog$/ } keys %row;
+    printf "# string: %d literal%s in code not in a catalog\n", $loose, $loose == 1 ? "" : "s" if $loose;
 }
 '

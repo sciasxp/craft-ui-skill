@@ -11,6 +11,8 @@ xcrun simctl list devices booted
 UDID=<udid>
 ```
 
+A simulator another session is driving is not yours to capture on: it shuts down or brings another app to the front mid-run, and `ios-shots.sh` fails with "not a booted simulator" or a setting it could not restore. Clone it while it is shut down (`xcrun simctl clone <udid> "<device> craft-ui"` needs that; the clone keeps the installed app and its data), or, when it never is, create a device of the same model and install the build; capture on that one, and delete it at the end (`xcrun simctl delete <clone udid>`). Never change the appearance or settings of the shared one.
+
 When the project's run target fails after the build (a common case: `open -a Simulator` cannot find the app on some Xcode installs), install and launch directly instead of retrying it, and never let a run script erase the simulator:
 
 ```bash
@@ -51,7 +53,7 @@ One batched round, all of the verb's shots, before judging any of it. On the Sim
 | `glance` | derived, not captured: `sips -Z 160 "$OUT/<screen>-light.png" --out "$OUT/<screen>-glance.png"` (also from `ipad`). At 160 px the shapes and a large heading survive and body text does not: the half-second view for the Glance question and C12 |
 | states | empty, loading, error, when the app can reach them |
 | success | walk the Orient Success path once with `rocketsim` from its stated start, as a trace: after each interaction write one line, `<N>. <tap, type or swipe> <the element's label as rocketsim names it>`, and take one capture, `<screen>-step<N>.png`. Record planned and measured counts |
-| `risk` | bring about the Orient Risk (the wrong tap, the invalid input; a failed load with `rocketsim network set airplane --bundle-id <bundle-id>`, then `rocketsim network off`) and capture where it lands as `<screen>-risk.png`. When the app cannot reach it, record why |
+| `risk` | bring about the Orient Risk (the wrong tap, the invalid input; a failed load with `rocketsim network set airplane --bundle-id <bundle-id>`, then `rocketsim network off`; the first use answers `network_extension_not_ready` or `needs_user_approval` until the user approves RocketSim's network extension once in its app: ask for it, or reach a failed load another way) and capture where it lands as `<screen>-risk.png`. When the app cannot reach it, record why |
 | `before` (refine only) | in step 1, before the first edit: `SHOTS=light <profile-dir>/scripts/ios-shots.sh $UDID "$OUT" <screen>-before` (writes `<screen>-before-light.png` and `<screen>-before-glance.png`), and, when the verb's row includes success, the Success trace with step captures named `<screen>-before-step<N>.png` |
 | `a11y` | with every `light` capture, on the same screen in light appearance (when the simulator runs dark, `xcrun simctl ui $UDID appearance light` first and `dark` after): the `audit` and `elements` lines below |
 
@@ -75,7 +77,14 @@ jq -r '.elements[] | select(.role == "staticText") | .label' "$OUT/<screen>-stri
 
 Buttons and headings carry voice too: drop the `select` or match `"button"` and `"heading"` for their labels.
 
-Reduce Motion and Reduce Transparency have no `simctl` switch: verify F7 and the glass half of F5 from code (`@Environment(\.accessibilityReduceMotion)`, `accessibilityReduceTransparency`), and say so in the hand-off.
+Reduce Transparency has no `simctl ui` switch, but an Accessibility default turns it on (an undocumented key, seen to work on the iOS 27.2 Simulator: a toolbar band went from 7% to 56% opaque). Set it, relaunch the app, go back to the screen, take the capture (`SHOTS=light <profile-dir>/scripts/ios-shots.sh $UDID "$OUT" <screen>-transparency`), then reset it:
+
+```bash
+xcrun simctl spawn $UDID defaults write com.apple.Accessibility EnhancedBackgroundContrastEnabled -bool true    # relaunch the app after
+xcrun simctl spawn $UDID defaults delete com.apple.Accessibility EnhancedBackgroundContrastEnabled              # reset
+```
+
+When the capture does not change, verify the glass half of F5 from code (`accessibilityReduceTransparency`) and say so in the hand-off. Reduce Motion (`ReduceMotionEnabled`, the same domain) can be set the same way, but a still cannot show motion: verify F7 from code (`@Environment(\.accessibilityReduceMotion)`) and say so.
 
 ## Looking at the shots
 

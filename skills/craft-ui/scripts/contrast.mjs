@@ -5,11 +5,17 @@
 // what the region shows is what is measured.
 //
 // Usage:   node contrast.mjs <capture.png> [<capture.png> ...] <x0,y0,x1,y1[:label]> [...]
-//          Coordinates are the capture's own pixels (a @3x capture has 3 per point), x1 and y1 exclusive. Every region
-//          is measured in every capture, so the light and dark captures of one screen take one call.
+//          Coordinates are the capture's own pixels (a @3x capture has 3 per point), x1 and y1 exclusive. Take them from
+//          the accessibility evidence, not from looking at the image: an element's frame in points times the scale
+//          (rocketsim elements JSON `.frame`), the bounds of a uiautomator dump (already pixels), a Playwright box times
+//          the device scale factor. Every region is measured in every capture, so the light and dark captures of one
+//          screen take one call.
 // Output:  per capture a header, `# <file> <W>x<H> <color space>`, then one row per region:
-//          <file>|<label>|<region>|bg <#hex> <share>|fg <#hex> <share>|<ratio>:1|4.5 pass|fail, 3 pass|fail
-//          The ratio is cut, never rounded up, to two decimals (4.499 prints 4.49).
+//          <file>|<label>|<region>|bg <#hex> <share>|fg <#hex> <share>|<ratio>:1|4.5 pass|fail, 3 pass|fail[|note: …]
+//          The ratio is cut, never rounded up, to two decimals (4.499 prints 4.49). bg is the region's most frequent
+//          color: on a filled icon cut tight it is the icon's fill and fg its mark; measure the fill against the row
+//          with a region that holds more row than icon. A note flags a background under 30% of the region (text on
+//          glass, a gradient, two surfaces): that ratio is not one text on one background.
 // Color:   values are read as sRGB, as WCAG defines them. A PNG tagged with another profile (a Mac window capture
 //          carries its display's) is converted with sips when it is there (macOS), and the header says so; without
 //          sips the header says it was read unconverted. Translucent pixels are composited over white.
@@ -171,6 +177,7 @@ for (const file of files) {
       const cut = Math.floor(best * 100) / 100;
       row.push(`fg ${hex(fg)} ${share(fgN, total)}`, `${cut.toFixed(2)}:1`, `4.5 ${best >= 4.5 ? 'pass' : 'fail'}, 3 ${best >= 3 ? 'pass' : 'fail'}`);
     }
+    if (bgN * 100 < total * 30) row.push(`note: the background covers ${share(bgN, total)} of the region`);
     console.log(row.join('|'));
   }
 }
