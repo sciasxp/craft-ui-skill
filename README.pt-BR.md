@@ -36,6 +36,7 @@ Reinicie o agente e chame a skill pelo nome. No Claude Code:
 /craft-ui identity [telas]           lê a identidade visual do app, ou propõe uma: relatório HTML e um canvas, sem edições
 /craft-ui identity new [telas]       troca a identidade: três esboços, você escolhe um, depois mocks e o canvas dele
 /craft-ui identity <pasta do run> [A] retoma um run de identity dividido em lotes, ou um identity new no esboço escolhido
+/craft-ui motion <alvo>              decide onde a tela se move e onde fica parada: relatório em Markdown, sem edições
 ```
 
 O `refine` sem modificador é uma passada geral que pode mudar a estrutura dentro do alvo. O `identity` é longo, cerca de 60k tokens por tela e plataforma (o `identity new`, que não roda revisor, uns 40k, mais 35k fixos em cada uma das suas duas sessões): quando o pedido, o `CLAUDE.md` ou o `AGENTS.md` declara um orçamento de tokens que a estimativa ultrapassa, ele divide as telas em lotes, e cada lote termina com a linha que retoma o run numa sessão nova.
@@ -153,6 +154,7 @@ Depois, reinicie o agente: as skills são carregadas na inicialização.
 skills/craft-ui/
   SKILL.md        ponto de entrada: os verbos e os oito passos
   IDENTITY.md     o verbo identity: inventário, capturas, leitura, consolidar, propor ou nova, mocks, relatório, canvas
+  MOTION.md       o verbo motion: inventário, momentos, vereditos, spec, filme, revisão, relatório
   PROFILES.md     como as stacks são detectadas, o fallback genérico e o contrato dos perfis
   references/     gates, matriz de capturas, direção e os prompts do leitor cego e do revisor
   assets/         identity.html, o modelo do relatório; canvas.html, o modelo do canvas da identidade

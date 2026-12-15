@@ -100,6 +100,16 @@ if grep -q '^argument-hint:.*identity \[new\]' "$SK/SKILL.md" && grep -qF "| \`i
     && grep -qF "\`/craft-ui identity <run> B\`" "$SK/IDENTITY.md"; then ok "identity new: SKILL.md (hint, § Verbs, Project truth wins), § Path, IDENTITY.md (step 4c, resume) and direction.md agree"
 else bad "identity new: SKILL.md hint, § Verbs or Project truth wins, references/identity.md § Path, IDENTITY.md § 4c or its resume, or direction.md § 4 lacks it"; fi
 
+# motion verb: SKILL.md offers it, MOTION.md has its last step, its reference exists and every file it links resolves
+if grep -q '^argument-hint:.*motion <' "$SK/SKILL.md" && grep -qF "| \`motion <target>\` " "$SK/SKILL.md" \
+    && grep -q '^## 8\. Report' "$SK/MOTION.md" && [[ -r "$SK/references/motion.md" ]]; then ok "motion: SKILL.md (hint, § Verbs), MOTION.md and references/motion.md agree"
+else bad "motion: SKILL.md hint or § Verbs, MOTION.md § 8 or references/motion.md is missing"; fi
+badlink=""
+for f in "$SK/MOTION.md" "$SK/references/motion.md"; do
+    for l in $(grep -oE '\]\(([^)#]+\.md)' "$f" | sed 's/^](//'); do [[ -e "$(dirname "$f")/$l" ]] || badlink="$badlink ${f#"$SK"/}:$l"; done
+done
+if [[ -z "$badlink" ]]; then ok "motion: links of MOTION.md and references/motion.md resolve"; else bad "motion: broken links:$badlink"; fi
+
 # every gate ID a profile reads exists in the core gates
 ids=$(grep -oE '^\| [FRC][0-9]+ ' "$SK/references/gates.md" | tr -d '| ' | sort -u)
 for g in "$SK"/profiles/*/gates.md; do
@@ -110,7 +120,7 @@ done
 # every profile in the registry has the contract's sections
 for p in "$SK"/profiles/*/PROFILE.md; do
     missing=""
-    for s in Detect Platforms 'Project rules' Tokens Identity Direction Build Sweep Verify 'Accessibility evidence'; do
+    for s in Detect Platforms 'Project rules' Tokens Identity Motion Direction Build Sweep Verify 'Accessibility evidence'; do
         grep -q "^## $s\$" "$p" || missing="$missing [$s]"
     done
     if [[ -z "$missing" ]]; then ok "contract of ${p#"$SK"/}"; else bad "${p#"$SK"/} lacks$missing"; fi

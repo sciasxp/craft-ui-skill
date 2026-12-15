@@ -36,6 +36,7 @@ Restart your agent and ask for the skill by name. In Claude Code:
 /craft-ui identity [screens]         read the app's visual identity, or propose one: an HTML report and a canvas, no edits
 /craft-ui identity new [screens]     replace the identity: three sketches, you pick one, then mocks and its canvas
 /craft-ui identity <run folder> [A]  resume an identity run split into batches, or an identity new run on the sketch you picked
+/craft-ui motion <target>            decide where a screen moves and where it holds still: a Markdown report, no edits
 ```
 
 `refine` without a modifier is a general pass that may change the structure inside the target. `identity` is long, about 60k tokens per screen and platform (`identity new`, which runs no reviewer, about 40k, plus 35k fixed in each of its two sessions): when the request, `CLAUDE.md` or `AGENTS.md` states a token budget the estimate passes, it splits the screens into batches, each ending with the line that resumes the run in a fresh session.
@@ -153,6 +154,7 @@ Restart the agent afterwards: skills load at startup.
 skills/craft-ui/
   SKILL.md        entry point: the verbs and the eight steps
   IDENTITY.md     the identity verb: inventory, captures, reading, consolidate, propose or new, mocks, report, canvas
+  MOTION.md       the motion verb: inventory, moments, verdicts, spec, film, review, report
   PROFILES.md     how stacks are detected, the generic fallback, and the profile contract
   references/     gates, capture matrix, direction, and the prompts of the blind reader and the reviewer
   assets/         identity.html, the report template; canvas.html, the identity canvas template

@@ -43,6 +43,15 @@ For the `identity` verb ([IDENTITY.md](../../IDENTITY.md)):
 
 It reads the definitions where they live (`val Name = Color(0x…)`, a role over a Compose constant such as `val Error: Color = Color.Red`, `.dp`, `.sp` and `FontFamily(…)` values, `res/values*/colors.xml` with the night value second, the keys of `Typography(…)`, `Shapes(…)` and `light`/`darkColorScheme(…)`), counts their uses (a scheme role or type style used through `MaterialTheme` counts on its token row), and lists Material roles the project does not redefine, `CircleShape`, the Material icon styles and the Compose easings as `system`, every raw value elsewhere as `literal`. A `val` inside a composable counts as a token: judge it in the reading. Screens come from `composable(…)` destinations and `@Composable fun …Screen`. Not read: dynamic color (Material You, which replaces the palette at runtime: say so on the palette axis), XML layouts and themes beyond `colors.xml`, `strings.xml` (read the voice from the captures' accessibility evidence). Captures: `android-shots.sh` light, dark and the accessibility dump per screen.
 
+## Motion
+
+For the `motion` verb ([MOTION.md](../../MOTION.md)).
+
+- **Tokens**: the `motion` rows of `tokens.sh` (the Compose easings and `MaterialTheme.motionScheme` as `system`, a `tween(durationMillis = …)` as a `literal` in milliseconds, `spring(` as one more curve). The project's own specs or `MotionScheme` are the token source.
+- **APIs** (developer.android.com): `AnimatedVisibility`, `AnimatedContent`, `Crossfade`, `Modifier.animateContentSize()`, `Modifier.animateItem()` in lazy lists (a `key` per item), `SharedTransitionLayout` with `Modifier.sharedElement()` and `sharedBounds()`, `MotionScheme.standard()` and `expressive()` (`expressive` needs `ExperimentalMaterial3ExpressiveApi`). Whether `SharedTransitionLayout` is still experimental is not confirmed: read the Compose version the project pins. Predictive back is on by default from Android 15 for apps that migrated.
+- **Reduced path**: Compose animation follows the system animator duration scale (Remove animations: gates.md F7); give a moment that travels a crossfade or a cut of its own when the scale is 0.
+- **Evidence**: a still cannot show motion, so F7 is read from code and named in the hand-off. The profile has no `film` shot: MOTION.md step 6 applies. Not reachable from the shell: gesture feel, haptics, frame rate.
+
 ## Direction
 
 - **Reference apps**: Google Photos for a grid of media, Play Books for a reader, Files by Google for browsing, Settings for preferences, Keep for an editor, YouTube Music for a library, Gmail for a list and detail (and its tablet two-pane).

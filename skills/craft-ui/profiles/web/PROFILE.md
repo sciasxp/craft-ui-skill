@@ -42,6 +42,15 @@ For the `identity` verb ([IDENTITY.md](../../IDENTITY.md)):
 
 It reads the definitions where they live (CSS custom properties on `:root` and their dark redefinitions, Sass variables, `tailwind.config.*` theme keys, Tailwind 4 `@theme`), counts their uses (`var(--x)`, the utility classes of a theme key), and lists Tailwind's default scale and CSS system colors as `system`, every raw value elsewhere as `literal`. Screens come from file-based routes (`pages/`, `app/**/page.*`, `src/routes/**/+page.svelte`), `<Route path>` and router configs with `path:`, and plain `.html` pages. Not read: CSS-in-JS theme objects (MUI, Chakra, styled-components themes), values built at runtime, copy in i18n catalogs (read the voice from the captures' ARIA snapshots). Captures: `web-shots.mjs` with `SHOTS="light dark a11y"` per screen, on each viewport that ships.
 
+## Motion
+
+For the `motion` verb ([MOTION.md](../../MOTION.md)).
+
+- **Tokens**: the `motion` rows of `tokens.sh` (`--duration-*` and `--ease-*` custom properties, Tailwind `duration-*` and `ease-*` as `system`, a literal `transition` or `animation` time as `literal`).
+- **APIs** (MDN, web.dev, Chrome): `transition`; `@starting-style` for an element that enters (Baseline 2024); `document.startViewTransition()` for a same-document view change (Chrome 111; keep the plain update as the fallback); `animation-timeline` for scroll-linked motion (Baseline 2026, newly available); `interpolate-size` has limited availability, so an animation to or from `auto` needs a fallback. Move with `transform` and `opacity` (web.dev: the compositor runs them off the main thread).
+- **Reduced path**: `@media (prefers-reduced-motion: reduce)` (gates.md F7); a crossfade or a cut. Playwright's `reducedMotion: "reduce"` is what the `motion` shot sets.
+- **Evidence**: the `motion` shot lists the animations still running under reduced motion; `document.getAnimations()` gives each running animation's duration and easing. The profile has no `film` shot yet: MOTION.md step 6 applies. Not reachable from the shell: frame rate on a real device.
+
 ## Direction
 
 - **Reference sites**: GOV.UK for forms and transactional content, Stripe's and MDN's documentation for docs, Linear for an app's list and detail, GitHub for tables of items and their detail, Are.na or Unsplash for a grid of media, the Guardian for long reading.

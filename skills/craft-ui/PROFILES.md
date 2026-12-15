@@ -53,6 +53,7 @@ A `PROFILE.md` carries these sections, under these headings, so every step knows
 | `## Project rules` | where the build commands, the deployment targets and the design rules live | SKILL.md step 0 |
 | `## Tokens` | what "project tokens" means on this stack, and the semantic system values when the project has none | gates.md, SKILL.md step 3 |
 | `## Identity` | the `tokens.sh` command, where the token definitions live, what it reads as system and what it cannot read, the captures per screen | IDENTITY.md |
+| `## Motion` | the token source for motion, the animation APIs and their minimum system, the reduced path, what the evidence can and cannot show | MOTION.md |
 | `## Direction` | the reference apps or sites per problem, the app a prompt gets without trying (the reflex to refuse), the platform's type and color defaults | references/direction.md |
 | `## Build` | specialist skills to hand API detail to, and the platform's escape hatches | SKILL.md step 3 |
 | `## Sweep` | the scanner command per platform, its environment, how to classify a hit | SKILL.md step 4 |
