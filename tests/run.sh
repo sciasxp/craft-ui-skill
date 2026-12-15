@@ -108,6 +108,9 @@ else bad "motion: SKILL.md hint or § Verbs, MOTION.md § 8 or references/motion
 if grep -q '"film", "film-reduced"' "$SK/profiles/web/scripts/web-shots.mjs" && grep -q '^| `film`' "$SK/references/verify.md" \
     && grep -q '^| `film`, `film-reduced`' "$SK/profiles/web/verify.md" && [[ -x "$SK/scripts/filmstrip.sh" ]]; then ok "film: web-shots.mjs, verify.md (core and web) and filmstrip.sh agree"
 else bad "film: web-shots.mjs, references/verify.md, the web verify.md or scripts/filmstrip.sh lacks it"; fi
+if [[ -x "$SK/profiles/apple/scripts/ios-film.sh" ]] && grep -q '^| `film`, `film-reduced`' "$SK/profiles/apple/verify.md" \
+    && ! ( ACT="" bash "$SK/profiles/apple/scripts/ios-film.sh" x y z 2>/dev/null ) && [[ "$(ACT="" bash "$SK/profiles/apple/scripts/ios-film.sh" x y z 2>&1)" == *"ACT is not set"* ]]; then ok "film: ios-film.sh is wired in apple verify.md and stops without ACT"
+else bad "film: ios-film.sh, or its row in the apple verify.md, is missing or does not stop without ACT"; fi
 badlink=""
 for f in "$SK/MOTION.md" "$SK/references/motion.md"; do
     for l in $(grep -oE '\]\(([^)#]+\.md)' "$f" | sed 's/^](//'); do [[ -e "$(dirname "$f")/$l" ]] || badlink="$badlink ${f#"$SK"/}:$l"; done

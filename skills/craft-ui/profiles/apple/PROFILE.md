@@ -44,7 +44,7 @@ For the `motion` verb ([MOTION.md](../../MOTION.md)).
 - **Tokens**: the `motion` rows of `tokens.sh` (an animation preset such as `.snappy` as `system`, a literal `duration:` as `literal`, a `withAnimation` with no animation as `.default`). A project type or modifier that names its animations is the token source; one listed in `REDUCE_MOTION_HELPERS` counts as the reduced path.
 - **APIs** (Apple's documentation): `withAnimation(_:_:)`, `.animation(_:value:)`, `.transition(_:)` (iOS 17), `.contentTransition(_:)` with `.numericText()` (iOS 16), `.matchedTransitionSource(id:in:)` with `.navigationTransition(.zoom(sourceID:in:))` (iOS 18), `.symbolEffect(_:options:isActive:)` and `.sensoryFeedback(_:trigger:)` (iOS 17), `.scrollTransition` and `PhaseAnimator` (iOS 17), `Animation.snappy` (check the minimum system in Xcode: its page lists iOS 13). Check each against the app's oldest supported system before a verdict names it.
 - **Reduced path**: `@Environment(\.accessibilityReduceMotion)`; Apple's page says to avoid large animations, above all those that simulate the third dimension. A crossfade or a cut.
-- **Evidence**: Reduce Motion can be set but a still cannot show motion, so F7 is read from code (verify.md). The profile has no `film` shot: MOTION.md step 6 applies. Not reachable from the shell: gesture feel and haptics.
+- **Evidence**: Reduce Motion can be set but a still cannot show motion, so F7 is read from code (verify.md). The `film` and `film-reduced` shots (`ios-film.sh`, verify.md) record one interaction through `rocketsim video` and cut a strip; there is no animation log, so a duration is read from the strip's frames and from the code. Not reachable from the shell: gesture feel and haptics.
 
 ## Direction
 
