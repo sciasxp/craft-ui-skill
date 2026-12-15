@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Film fixture</title>
+<style>
+  body { font: 16px system-ui; margin: 24px; }
+  .toast { margin-top: 16px; padding: 12px; background: #eef; opacity: 0; transform: translateY(8px);
+           transition: opacity 200ms ease-out, transform 200ms ease-out; }
+  .toast.on { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
+</style>
+<button id="save">Save</button>
+<div class="toast" id="toast">Saved</div>
+<script>document.getElementById("save").addEventListener("click", () => document.getElementById("toast").classList.add("on"));</script>

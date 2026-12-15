@@ -49,7 +49,7 @@ For the `motion` verb ([MOTION.md](../../MOTION.md)).
 - **Tokens**: the `motion` rows of `tokens.sh` (`--duration-*` and `--ease-*` custom properties, Tailwind `duration-*` and `ease-*` as `system`, a literal `transition` or `animation` time as `literal`).
 - **APIs** (MDN, web.dev, Chrome): `transition`; `@starting-style` for an element that enters (Baseline 2024); `document.startViewTransition()` for a same-document view change (Chrome 111; keep the plain update as the fallback); `animation-timeline` for scroll-linked motion (Baseline 2026, newly available); `interpolate-size` has limited availability, so an animation to or from `auto` needs a fallback. Move with `transform` and `opacity` (web.dev: the compositor runs them off the main thread).
 - **Reduced path**: `@media (prefers-reduced-motion: reduce)` (gates.md F7); a crossfade or a cut. Playwright's `reducedMotion: "reduce"` is what the `motion` shot sets.
-- **Evidence**: the `motion` shot lists the animations still running under reduced motion; `document.getAnimations()` gives each running animation's duration and easing. The profile has no `film` shot yet: MOTION.md step 6 applies. Not reachable from the shell: frame rate on a real device.
+- **Evidence**: the `motion` shot lists the animations still running under reduced motion; `document.getAnimations()` gives each running animation's duration and easing. The `film` and `film-reduced` shots record one interaction and log the animations it ran (verify.md). Not reachable from the shell: frame rate on a real device.
 
 ## Direction
 

@@ -37,7 +37,8 @@ jobs:
           test ! -e "$D"
 
   report-checker:
-    # The identity report checker (Playwright) on the template's worked example, which must pass, and on broken copies.
+    # The identity report checker (Playwright) on the template's worked example, which must pass, and on broken copies;
+    # then the film shots of the web profile on a fixture page.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -49,5 +50,7 @@ jobs:
           npm init -y >/dev/null
           npm i playwright
           sudo apt-get update
+          sudo apt-get install -y ffmpeg
           npx playwright install --with-deps chromium
           PLAYWRIGHT_DIR="$PWD" bash "$GITHUB_WORKSPACE/tests/check-report.sh"
+          PLAYWRIGHT_DIR="$PWD" bash "$GITHUB_WORKSPACE/tests/film.sh"

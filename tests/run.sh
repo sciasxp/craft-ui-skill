@@ -104,6 +104,9 @@ else bad "identity new: SKILL.md hint, § Verbs or Project truth wins, reference
 if grep -q '^argument-hint:.*motion <' "$SK/SKILL.md" && grep -qF "| \`motion <target>\` " "$SK/SKILL.md" \
     && grep -q '^## 8\. Report' "$SK/MOTION.md" && [[ -r "$SK/references/motion.md" ]]; then ok "motion: SKILL.md (hint, § Verbs), MOTION.md and references/motion.md agree"
 else bad "motion: SKILL.md hint or § Verbs, MOTION.md § 8 or references/motion.md is missing"; fi
+if grep -q '"film", "film-reduced"' "$SK/profiles/web/scripts/web-shots.mjs" && grep -q '^| `film`' "$SK/references/verify.md" \
+    && grep -q '^| `film`, `film-reduced`' "$SK/profiles/web/verify.md" && [[ -x "$SK/scripts/filmstrip.sh" ]]; then ok "film: web-shots.mjs, verify.md (core and web) and filmstrip.sh agree"
+else bad "film: web-shots.mjs, references/verify.md, the web verify.md or scripts/filmstrip.sh lacks it"; fi
 badlink=""
 for f in "$SK/MOTION.md" "$SK/references/motion.md"; do
     for l in $(grep -oE '\]\(([^)#]+\.md)' "$f" | sed 's/^](//'); do [[ -e "$(dirname "$f")/$l" ]] || badlink="$badlink ${f#"$SK"/}:$l"; done

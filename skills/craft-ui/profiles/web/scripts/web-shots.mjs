@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // Capture a page in headless Chromium (Playwright) as light, dark, largest-text, high-contrast, forced-colors and
 // lengthened-text PNGs, plus text evidence: the ARIA snapshot, the hit targets, the running animations under
-// reduced motion and the Tab focus order.
+// reduced motion, the Tab focus order, and a recording of one interaction with the animations it ran.
 //
 // Usage: [SHOTS="light dark text a11y"] [VIEWPORT=mobile|tablet|desktop|<W>x<H>] [SETTLE=<ms>] [FULL_PAGE=1]
-//        [TABS=<n>] [SETUP=<module.mjs>] [STORAGE_STATE=<auth.json>] [PLAYWRIGHT_DIR=<dir>]
+//        [TABS=<n>] [SETUP=<module.mjs>] [ACT=<module.mjs>] [FILM_TAIL=<ms>] [STORAGE_STATE=<auth.json>] [PLAYWRIGHT_DIR=<dir>]
 //        web-shots.mjs <url or file> <out-dir> <screen>
 // Writes <out-dir>/<screen>-<shot>.png per picture shot, and <screen>-glance.png (scripts/glance.sh) after light.
 //   light     prefers-color-scheme light, no reduced motion, no forced colors, browser font size 16 px
@@ -18,16 +18,23 @@
 //   motion    prefers-reduced-motion: reduce; writes <screen>-motion.txt, the animations still running
 //   a11y      light; writes <screen>-aria.yml (ARIA snapshot) and <screen>-targets.txt (one row per control:
 //             role|name|W x H css px, "<24px" below the WCAG 2.5.8 minimum)
+//   film      the interaction ACT performs, recorded: writes <screen>-film.webm, <screen>-film.txt (every animation that
+//             started during it: type|name|target|duration|easing|delay|iterations|ms after the interaction began) and
+//             <screen>-film-strip.png (scripts/filmstrip.sh, needs ffmpeg). Needs ACT.
+//   film-reduced  the same under prefers-reduced-motion: reduce; files <screen>-film-reduced.*
 //   focus     light; presses Tab TABS times (default 20) and writes <screen>-focus.txt, one row per stop
 // VIEWPORT: mobile 390x844 (touch, 3x), tablet 820x1180 (touch, 2x), desktop 1440x900 (1x); default mobile.
 // Every shot opens its own browser context, so nothing carries over and nothing on the machine changes.
 // SETUP is an ES module whose default export, async (page) => {}, runs after each load: the way to reach a screen
-// that needs clicks or input. SETTLE is the wait after load and setup (default 800 ms).
+// that needs clicks or input. ACT is the same kind of module, run once, during the recording of a film shot: it holds
+// the interaction under study and nothing else; FILM_TAIL (default 600 ms) is the wait after it, so the end of an
+// animation is in the film. SETTLE is the wait after load and setup (default 800 ms).
 // Playwright is resolved from PLAYWRIGHT_DIR, then the current directory, then this script's folder, then the
 // global npm root (the same order as scripts/check-report.mjs).
 import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
-import { accessSync, constants, existsSync, statSync, writeFileSync } from "node:fs";
+import { accessSync, appendFileSync, constants, copyFileSync, existsSync, mkdtempSync, rmSync, statSync, writeFileSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -38,10 +45,14 @@ const die = (msg) => {
 
 const [target, out, screen] = process.argv.slice(2);
 if (!target || !out || !screen) die("usage: web-shots.mjs <url or file> <out-dir> <screen>");
-const KNOWN = ["light", "dark", "text", "contrast", "forced", "long", "min", "wide", "motion", "a11y", "focus"];
+const KNOWN = ["light", "dark", "text", "contrast", "forced", "long", "min", "wide", "motion", "film", "film-reduced", "a11y", "focus"];
 const shots = (process.env.SHOTS ?? "light dark text a11y").split(/\s+/).filter(Boolean);
 if (!shots.length) die("SHOTS is empty");
 for (const s of shots) if (!KNOWN.includes(s)) die(`unknown shot "${s}" (use ${KNOWN.join(", ")})`);
+const isFilm = (s) => s === "film" || s === "film-reduced";
+if (shots.some(isFilm) && !process.env.ACT) die("a film shot needs ACT=<module.mjs>: its default export, async (page) => {}, is the interaction to record");
+const tail = Number(process.env.FILM_TAIL ?? 600);
+if (!Number.isFinite(tail) || tail < 0) die(`FILM_TAIL must be milliseconds, got "${process.env.FILM_TAIL}"`);
 const settle = Number(process.env.SETTLE ?? 800);
 if (!Number.isFinite(settle) || settle < 0) die(`SETTLE must be milliseconds, got "${process.env.SETTLE}"`);
 const tabs = Number(process.env.TABS ?? 20);
@@ -68,6 +79,7 @@ if (!device) {
 const url = existsSync(target) ? pathToFileURL(path.resolve(target)).href : target;
 const here = path.dirname(fileURLToPath(import.meta.url));
 const glance = path.join(here, "../../../scripts/glance.sh");
+const filmstrip = path.join(here, "../../../scripts/filmstrip.sh");
 
 function loadPlaywright() {
   const bases = [process.env.PLAYWRIGHT_DIR, process.cwd(), here];
@@ -88,6 +100,8 @@ function loadPlaywright() {
 const { chromium } = loadPlaywright();
 const setup = process.env.SETUP ? (await import(pathToFileURL(path.resolve(process.env.SETUP)).href)).default : null;
 if (process.env.SETUP && typeof setup !== "function") die(`SETUP ${process.env.SETUP} has no default export function`);
+const act = process.env.ACT ? (await import(pathToFileURL(path.resolve(process.env.ACT)).href)).default : null;
+if (process.env.ACT && typeof act !== "function") die(`ACT ${process.env.ACT} has no default export function`);
 
 // Lengthen every visible text node by about 40%, bracketed so clipping shows at either end.
 const LENGTHEN = () => {
@@ -133,6 +147,31 @@ const MOTION = () => document.getAnimations()
     return `${a.constructor.name}|${name}|${where}|${Math.round(t.duration || 0)} ms|iterations ${t.iterations}`;
   });
 
+// Film: log every animation (CSS transition, CSS animation, script) the frame it first shows up in
+// document.getAnimations(), with the timing it was given. One that starts and ends inside a single frame is missed.
+const FILM_START = () => {
+  const f = (window.__film = { seen: new WeakSet(), rows: [], t0: performance.now(), stop: false });
+  const tick = () => {
+    for (const a of document.getAnimations()) {
+      if (f.seen.has(a)) continue;
+      f.seen.add(a);
+      const tm = a.effect?.getTiming?.() ?? {};
+      const el = a.effect?.target;
+      const where = el ? el.tagName.toLowerCase() + (el.id ? `#${el.id}` : "") +
+        (typeof el.className === "string" && el.className.trim() ? "." + el.className.trim().split(/\s+/).slice(0, 2).join(".") : "") : "?";
+      const name = a.animationName || a.transitionProperty || a.id || "(script)";
+      const dur = typeof tm.duration === "number" ? `${Math.round(tm.duration)} ms` : String(tm.duration);
+      f.rows.push(`${a.constructor.name}|${name}|${where}|${dur}|${tm.easing}|${Math.round(tm.delay || 0)} ms|${tm.iterations}|${Math.round(performance.now() - f.t0)}`);
+    }
+    if (!f.stop) requestAnimationFrame(tick);
+  };
+  tick();
+};
+const FILM_STOP = () => {
+  window.__film.stop = true;
+  return window.__film.rows;
+};
+
 const FOCUSED = () => {
   const el = document.activeElement;
   if (!el || el === document.body) return null;
@@ -158,12 +197,18 @@ try {
     if (shot === "dark") opts.colorScheme = "dark";
     if (shot === "contrast") opts.contrast = "more";
     if (shot === "forced") opts.forcedColors = "active";
-    if (shot === "motion") opts.reducedMotion = "reduce";
+    if (shot === "motion" || shot === "film-reduced") opts.reducedMotion = "reduce";
+    let filmDir = null;
+    if (isFilm(shot)) {
+      filmDir = mkdtempSync(path.join(os.tmpdir(), "web-shots-film-"));
+      opts.recordVideo = { dir: filmDir, size: { ...device.viewport } };
+    }
     if (shot === "min") opts.viewport = { width: 320, height: device.viewport.height };
     if (shot === "wide") Object.assign(opts, { viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1, isMobile: false, hasTouch: false });
     if (process.env.STORAGE_STATE) opts.storageState = process.env.STORAGE_STATE;
     const context = await browser.newContext(opts);
     const page = await context.newPage();
+    const openedAt = Date.now();
     if (shot === "text") {
       const cdp = await context.newCDPSession(page);
       await cdp.send("Page.setFontSizes", { fontSizes: { standard: 32, fixed: 26 } });
@@ -175,6 +220,7 @@ try {
     await page.waitForTimeout(settle);
 
     const base = path.join(out, `${screen}-${shot}`);
+    let film = null;
     if (shot === "a11y") {
       write(`${base.replace(/-a11y$/, "")}-aria.yml`, (await page.locator("body").ariaSnapshot()) + "\n");
       const rows = await page.evaluate(TARGETS);
@@ -182,6 +228,16 @@ try {
     } else if (shot === "motion") {
       const rows = await page.evaluate(MOTION);
       write(`${base}.txt`, `# running under prefers-reduced-motion: reduce, ${settle} ms after load\n# type|name|target|duration|iterations\n` +
+        (rows.length ? rows.join("\n") : "none") + "\n");
+    } else if (isFilm(shot)) {
+      await page.evaluate(FILM_START);
+      film = { from: Date.now() - openedAt };
+      await act(page);
+      await page.waitForTimeout(tail);
+      film.to = Date.now() - openedAt;
+      const rows = await page.evaluate(FILM_STOP);
+      write(`${base}.txt`, `# ${shot}: ACT ${path.basename(process.env.ACT)}, ${shot === "film" ? "motion allowed" : "prefers-reduced-motion: reduce"}; ` +
+        `interaction ${film.from} to ${film.to} ms of the recording\n# type|name|target|duration|easing|delay|iterations|started ms after the interaction began\n` +
         (rows.length ? rows.join("\n") : "none") + "\n");
     } else if (shot === "focus") {
       const rows = [];
@@ -204,6 +260,23 @@ try {
       }
     }
     await context.close();
+    if (film) {
+      const video = await page.video().path();
+      copyFileSync(video, `${base}.webm`);
+      rmSync(filmDir, { recursive: true, force: true });
+      written.push(`${base}.webm`);
+      // 0.1 s before the interaction, so the first frame is the state it starts from
+      const from = Math.max(0, film.from - 100) / 1000;
+      try {
+        const frames = execFileSync(filmstrip, [`${base}.webm`, `${base}-strip.png`, String(from), String((film.to - film.from + 100) / 1000)],
+          { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] }).trim().split("\n").slice(1).map((l) => l.replace(/^frame /, "").replace(": ", " at "));
+        appendFileSync(`${base}.txt`, `# strip ${path.basename(base)}-strip.png, one row of frames, in seconds of the recording: ${frames.join(", ")}\n`);
+        written.push(`${base}-strip.png`);
+      } catch {
+        console.error(`web-shots: no strip for ${shot}: the video and its text file are written, filmstrip.sh failed`);
+        process.exitCode = 1;
+      }
+    }
   }
 } finally {
   await browser.close();

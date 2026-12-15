@@ -158,7 +158,7 @@ skills/craft-ui/
   PROFILES.md     como as stacks são detectadas, o fallback genérico e o contrato dos perfis
   references/     gates, matriz de capturas, direção e os prompts do leitor cego e do revisor
   assets/         identity.html, o modelo do relatório; canvas.html, o modelo do canvas da identidade
-  scripts/        v-gates.sh (os gates visuais por seção), glance.sh (a redução para 160 px), check-report.mjs (o verificador do relatório e do canvas), contrast.mjs (cor e contraste medidos numa captura, ou entre dois valores hex)
+  scripts/        v-gates.sh (os gates visuais por seção), glance.sh (a redução para 160 px), filmstrip.sh (uma gravação cortada numa tira de quadros), check-report.mjs (o verificador do relatório e do canvas), contrast.mjs (cor e contraste medidos numa captura, ou entre dois valores hex)
   profiles/       apple, android, web: PROFILE.md, a leitura dos gates na plataforma, comandos de captura, scripts
 ```
 

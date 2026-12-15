@@ -10,6 +10,7 @@ The verb sets the matrix; the reviewer runs for every verb, since the V verdicts
 |---|---|---|---|
 | `build`, `audit` | the whole matrix below | the whole matrix below | up to two (`audit`: one, no fixes) |
 | `refine` with no modifier, `bolder`, `distill`, `quieter` | `light`, `dark`, `text`, `glance`, `large` when it ships, success | `light`, `dark`, `min`, `wide`, `glance`, keyboard success path | up to two |
+| `motion` | the `film` of each moment to animate or fix (up to five per screen), plain and under reduced motion | the same | one |
 | `refine polish` | `light`, `dark`, `text`, `glance`, the states it touched | `light`, `dark`, `min`, `glance`, the states it touched | one, unless a Floor gate failed |
 | `refine clarify` | `light`, `long`, the states whose copy changed | `light`, the states whose copy changed | one, unless a Floor gate failed |
 
@@ -32,6 +33,7 @@ One batched round, all of the verb's shots, before judging any of it. Launch the
 | success | walk the Orient Success path once from its stated start, as a trace: after each interaction write one line, `<N>. <tap, click, key or type> <the element's label as the accessibility tree names it>`, and take one capture, `<screen>-step<N>.png`. Record planned and measured counts |
 | `risk` | bring about the Orient Risk (the wrong tap, the invalid input, a failed load) and capture where it lands as `<screen>-risk.png`. When the app cannot reach it, record why. Never bring it about in a way that writes the user's own data |
 | `before` (refine only) | in step 1, before the first edit: `light` and its `glance`, named `<screen>-before-*`, and the Success trace when the verb's row includes it |
+| `film` | `motion` verb only: a recording of one interaction, plain and under the platform's reduced-motion setting, with its strip (`scripts/filmstrip.sh`, frames in order with their times) and, where the profile can read it, the animations that ran with their durations. What moved, in which order, how long. A profile without the shot says so, and MOTION.md step 6 applies |
 | `a11y` | with every `light` capture, the text accessibility evidence the profile names (a tree or element list, an audit, the keyboard focus order) |
 
 Name captures `<screen>-<shot>.png`. Write them under the scratchpad or a temp directory, never into the repo. A profile script that changes a system setting restores it when it exits, on failure too.

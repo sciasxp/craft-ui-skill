@@ -47,11 +47,13 @@ One batched round, all of the verb's shots, before judging any of it. Every shot
 | `before` (refine only) | in step 1, before the first edit: `SHOTS=light web-shots.mjs "$URL" "$OUT" <screen>-before` (writes `<screen>-before-light.png` and `<screen>-before-glance.png`), and the Success trace when the verb's row includes it, step captures named `<screen>-before-step<N>.png` |
 | `a11y` | with every `light` capture: `<screen>-aria.yml` and `<screen>-targets.txt` (PROFILE.md § Accessibility evidence) |
 | `motion` | with the whole matrix (`build`, `audit`): `<screen>-motion.txt`, the animations still running under reduced motion (F7) |
+| `film`, `film-reduced` | `motion` verb: `ACT=<module.mjs>`, whose default export `async (page) => {}` is the interaction under study, run once while the page is recorded (the page is loaded and `SETUP` has run first). Writes `<screen>-film.webm`, `<screen>-film.txt` (each animation that started during it: type, name, target, duration, easing, delay, iterations, start in ms after the interaction began; the frame times of the strip) and `<screen>-film-strip.png`; `film-reduced` the same under `prefers-reduced-motion: reduce`, where `none` is the passing answer. An animation that starts and ends inside one frame is not logged; the duration of a script-driven motion that sets styles frame by frame is not in the text file: read it off the strip. Needs ffmpeg |
 
 ```bash
 SHOTS="light dark text a11y" VIEWPORT=mobile <profile-dir>/scripts/web-shots.mjs "$URL" "$OUT" <screen>              # the default; add contrast when it applies
 SHOTS="light dark text a11y min wide focus forced" VIEWPORT=desktop <profile-dir>/scripts/web-shots.mjs "$URL" "$OUT" <screen>-desktop
 SHOTS="long motion" <profile-dir>/scripts/web-shots.mjs "$URL" "$OUT" <screen>
+ACT="$SCRATCH/act-save.mjs" SHOTS="film film-reduced" <profile-dir>/scripts/web-shots.mjs "$URL" "$OUT" <screen>-save   # the motion verb: one interaction
 SETUP="$SCRATCH/setup-error.mjs" SHOTS=light <profile-dir>/scripts/web-shots.mjs "$URL" "$OUT" <screen>-error         # a state
 ```
 
