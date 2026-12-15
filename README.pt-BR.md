@@ -31,7 +31,7 @@ Reinicie o agente e chame a skill pelo nome. No Claude Code:
 
 ```text
 /craft-ui build <tela ou fluxo>      constrói uma tela nova no piso, com todos os estados
-/craft-ui refine <alvo> [modificador] melhora uma tela: polish, quieter, bolder, distill, clarify ou nenhum
+/craft-ui refine <alvo> [modificador] melhora uma tela: polish, quieter, bolder, distill, clarify, motion ou nenhum
 /craft-ui audit <alvo>               só relatório: achados e vereditos, sem edições
 /craft-ui identity [telas]           lê a identidade visual do app, ou propõe uma: relatório HTML e um canvas, sem edições
 /craft-ui identity new [telas]       troca a identidade: três esboços, você escolhe um, depois mocks e o canvas dele

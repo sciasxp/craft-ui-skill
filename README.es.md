@@ -31,7 +31,7 @@ Reinicia el agente y pide la skill por su nombre. En Claude Code:
 
 ```text
 /craft-ui build <pantalla o flujo>   construye una pantalla nueva sobre el piso, con todos los estados
-/craft-ui refine <destino> [modificador] mejora una pantalla: polish, quieter, bolder, distill, clarify o ninguno
+/craft-ui refine <destino> [modificador] mejora una pantalla: polish, quieter, bolder, distill, clarify, motion o ninguno
 /craft-ui audit <destino>            solo informe: hallazgos y veredictos, sin ediciones
 /craft-ui identity [pantallas]       lee la identidad visual de la app, o propone una: informe HTML y un canvas, sin ediciones
 /craft-ui identity new [pantallas]   cambia la identidad: tres bocetos, eliges uno, luego mocks y su canvas

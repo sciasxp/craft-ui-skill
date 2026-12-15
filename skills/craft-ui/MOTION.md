@@ -53,7 +53,7 @@ References/motion.md § 5. First the table of tokens: the project's own duration
 
 ## 6. Film
 
-Motion cannot be read from a still. When the profile's `verify.md` has a `film` shot, record each `fix` moment and each `animate` moment that jumps today, as it behaves now, and the same under the platform's reduced-motion setting, at most five per screen; then cut each into a strip with `<skill-dir>/scripts/filmstrip.sh`. Read the duration of an existing animation from the page's animation timing where the profile gives it, else from the first and last frame that changed (±1 frame). The thread that builds does not open the strips: it confirms each film from the accessibility evidence and gives the paths to the reviewer (verify.md § Looking at the shots).
+Motion cannot be read from a still. When the profile's `verify.md` has a `film` shot, record each `fix` moment and each `animate` moment that jumps today, as it behaves now, and the same under the platform's reduced-motion setting, at most five per screen; then cut each into a strip with `<skill-dir>/scripts/filmstrip.sh`. Keep the interaction of each filmed moment as a module in `<run>/act/M<n>.mjs` (web: the `ACT` of the shot), so that applying the verdicts films the same thing. Read the duration of an existing animation from the page's animation timing where the profile gives it, else from the first and last frame that changed (±1 frame). The thread that builds does not open the strips: it confirms each film from the accessibility evidence and gives the paths to the reviewer (verify.md § Looking at the shots).
 
 A profile without a `film` shot: no film is taken, the verdicts rest on the code and the accessibility evidence, and the report says so.
 
@@ -77,4 +77,16 @@ Act on the findings once, in one batch, then go to step 8; there is no second ro
 
 Write `<run>/motion.md` in this order: the profile line; the Motion axis status with its numbers; the spec; the verdict table (`#`, where, trigger, function, verdict, reason, spec, evidence); the reviewer's findings and what was done with each; what the films showed; what is not verified (moments not reachable, a platform with no film, feel, haptics and frame rate on a real device, an API the profile does not name); the next step.
 
-The next step is the user's: approve all the verdicts or some by number, then `/craft-ui refine <target> motion` applies them. Offer, once, to write the spec in `DESIGN.md` as rules with exact values (references/direction.md § 4 step 5: "Durations 100, 200 and 300 ms; one standard curve; a spring for what a finger drives"). Until the user approves, nothing is written.
+The next step is the user's: approve all the verdicts or some by number, then `/craft-ui refine <target> motion <run folder> [numbers]` applies them (§ Applying). Offer, once, to write the spec in `DESIGN.md` as rules with exact values (references/direction.md § 4 step 5: "Durations 100, 200 and 300 ms; one standard curve; a spring for what a finger drives"). Until the user approves, nothing is written.
+
+## Applying
+
+`refine <target> motion <run folder> [numbers]`: SKILL.md's `refine` steps 0, 1 and 3 to 7, with these changes. The input is `<run>/motion.md` of a `motion` run on this target and the verdicts the user approved (all, or the numbers given). Without a report, run the verb and stop at its step 8: nothing is applied unapproved.
+
+- **Stale check, before any edit.** The code may have moved since the report. Re-read each approved verdict's `file:line` and trigger; one that no longer matches is listed as **stale** and skipped, never guessed at.
+- **Step 1, `before`**: the report's strips and film text files are the before of each moment; take `light` and its `glance` once more. No new before film.
+- **Step 3, build**: only the approved verdicts. `animate`: the spec's duration token and curve through the profile's API, the token added beside the project's own (C15), and the reduced path in the same change (F7). `fix`: the change the verdict names. `remove`: delete the loop and keep the state it signaled. Nothing structural, and no moment outside the list: one found on the way goes to the hand-off as a candidate for the next `motion` run.
+- **Step 4, sweep**: as written, and recount the `motion` rows of `tokens.tsv`: the durations and curves after the change against the three and two of C15.
+- **Step 5, verify**: `light`, and for each applied moment the `film` and `film-reduced` of the same interaction (`<run>/act/M<n>.mjs`). The duration the film text file gives for each animation is set against its spec token; where the profile has no `film` shot, the code and the accessibility evidence stand in, and the hand-off says so.
+- **Step 6, review**: as written, with the strips passed as captures, each labelled with its moment and whether it is the reduced film, and the modifier quoted as `motion`. The reviewer's question for this modifier is whether each applied moment does what its verdict says and nothing else changed.
+- **Hand-off**: per approved verdict, applied, stale or skipped; spec against measured duration; what the reduced film showed; what stays unverified (feel, haptics, frame rate, a platform with no film).

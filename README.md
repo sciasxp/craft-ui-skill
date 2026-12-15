@@ -31,7 +31,7 @@ Restart your agent and ask for the skill by name. In Claude Code:
 
 ```text
 /craft-ui build <screen or flow>     build a new screen to the floor, every state included
-/craft-ui refine <target> [modifier] improve a screen: polish, quieter, bolder, distill, clarify, or none
+/craft-ui refine <target> [modifier] improve a screen: polish, quieter, bolder, distill, clarify, motion, or none
 /craft-ui audit <target>             report only: findings and verdicts, no edits
 /craft-ui identity [screens]         read the app's visual identity, or propose one: an HTML report and a canvas, no edits
 /craft-ui identity new [screens]     replace the identity: three sketches, you pick one, then mocks and its canvas

@@ -12,6 +12,7 @@ The verb sets the matrix; the reviewer runs for every verb, since the V verdicts
 | `refine` with no modifier, `bolder`, `distill`, `quieter` | `light`, `dark`, `text`, `glance`, `large` when it ships, success | `light`, `dark`, `min`, `wide`, `glance`, keyboard success path | up to two |
 | `motion` | the `film` of each moment to animate or fix (up to five per screen), plain and under reduced motion | the same | one |
 | `refine polish` | `light`, `dark`, `text`, `glance`, the states it touched | `light`, `dark`, `min`, `glance`, the states it touched | one, unless a Floor gate failed |
+| `refine motion` | `light`, `glance`, the states it touched, and the `film` and `film-reduced` of each moment it changed (the report's strips are its `before`) | `light`, `glance`, the states it touched, the same films | one, unless a Floor gate failed |
 | `refine clarify` | `light`, `long`, the states whose copy changed | `light`, the states whose copy changed | one, unless a Floor gate failed |
 
 Every `refine` row also takes `before`, in step 1.

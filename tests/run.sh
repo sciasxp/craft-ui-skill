@@ -102,7 +102,8 @@ else bad "identity new: SKILL.md hint, § Verbs or Project truth wins, reference
 
 # motion verb: SKILL.md offers it, MOTION.md has its last step, its reference exists and every file it links resolves
 if grep -q '^argument-hint:.*motion <' "$SK/SKILL.md" && grep -qF "| \`motion <target>\` " "$SK/SKILL.md" \
-    && grep -q '^## 8\. Report' "$SK/MOTION.md" && [[ -r "$SK/references/motion.md" ]]; then ok "motion: SKILL.md (hint, § Verbs), MOTION.md and references/motion.md agree"
+    && grep -q '^## 8\. Report' "$SK/MOTION.md" && grep -q '^## Applying' "$SK/MOTION.md" && [[ -r "$SK/references/motion.md" ]] \
+    && grep -qF '**motion** (apply the verdicts' "$SK/SKILL.md" && grep -qF '| `refine motion` |' "$SK/references/verify.md"; then ok "motion: SKILL.md (hint, § Verbs, the refine modifier), MOTION.md § Applying, verify.md and references/motion.md agree"
 else bad "motion: SKILL.md hint or § Verbs, MOTION.md § 8 or references/motion.md is missing"; fi
 if grep -q '"film", "film-reduced"' "$SK/profiles/web/scripts/web-shots.mjs" && grep -q '^| `film`' "$SK/references/verify.md" \
     && grep -q '^| `film`, `film-reduced`' "$SK/profiles/web/verify.md" && [[ -x "$SK/scripts/filmstrip.sh" ]]; then ok "film: web-shots.mjs, verify.md (core and web) and filmstrip.sh agree"
