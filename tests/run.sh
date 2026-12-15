@@ -111,6 +111,9 @@ else bad "film: web-shots.mjs, references/verify.md, the web verify.md or script
 if [[ -x "$SK/profiles/apple/scripts/ios-film.sh" ]] && grep -q '^| `film`, `film-reduced`' "$SK/profiles/apple/verify.md" \
     && ! ( ACT="" bash "$SK/profiles/apple/scripts/ios-film.sh" x y z 2>/dev/null ) && [[ "$(ACT="" bash "$SK/profiles/apple/scripts/ios-film.sh" x y z 2>&1)" == *"ACT is not set"* ]]; then ok "film: ios-film.sh is wired in apple verify.md and stops without ACT"
 else bad "film: ios-film.sh, or its row in the apple verify.md, is missing or does not stop without ACT"; fi
+if [[ -x "$SK/profiles/android/scripts/android-film.sh" && -x "$SK/profiles/android/scripts/android-tap.sh" ]] && grep -q '^| `film`, `film-reduced`' "$SK/profiles/android/verify.md" \
+    && [[ "$(ACT="" bash "$SK/profiles/android/scripts/android-film.sh" x y z 2>&1)" == *"ACT is not set"* ]]; then ok "film: android-film.sh and android-tap.sh are wired in android verify.md and stop without ACT"
+else bad "film: android-film.sh, android-tap.sh or the android verify.md row is missing, or the script does not stop without ACT"; fi
 badlink=""
 for f in "$SK/MOTION.md" "$SK/references/motion.md"; do
     for l in $(grep -oE '\]\(([^)#]+\.md)' "$f" | sed 's/^](//'); do [[ -e "$(dirname "$f")/$l" ]] || badlink="$badlink ${f#"$SK"/}:$l"; done
