@@ -269,8 +269,9 @@ try {
       const from = Math.max(0, film.from - 100) / 1000;
       try {
         const frames = execFileSync(filmstrip, [`${base}.webm`, `${base}-strip.png`, String(from), String((film.to - film.from + 100) / 1000)],
-          { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] }).trim().split("\n").slice(1).map((l) => l.replace(/^frame /, "").replace(": ", " at "));
-        appendFileSync(`${base}.txt`, `# strip ${path.basename(base)}-strip.png, one row of frames, in seconds of the recording: ${frames.join(", ")}\n`);
+          { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"],
+            env: { ...process.env, ...(device.viewport.width > device.viewport.height ? { ROWS: "2", WIDTH: "360" } : {}) } }).trim().split("\n").slice(1).map((l) => l.replace(/^frame /, "").replace(": ", " at "));
+        appendFileSync(`${base}.txt`, `# strip ${path.basename(base)}-strip.png, frames in reading order, in seconds of the recording: ${frames.join(", ")}\n`);
         written.push(`${base}-strip.png`);
       } catch {
         console.error(`web-shots: no strip for ${shot}: the video and its text file are written, filmstrip.sh failed`);
