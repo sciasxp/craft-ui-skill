@@ -46,6 +46,9 @@ S below means `profiles/web/scripts/web-scan.sh` has a rule for the gate.
 | C6 | `autocomplete` tokens on every personal-data field (WCAG 1.3.5), `inputmode` and `type` for the right keyboard, `enterkeyhint`, a visible `<label>` per field, and the focused field scrolled into view (`scroll-margin`). |
 | C7 | `:hover` and `:active` states on custom controls, inside `@media (hover: hover)` so touch does not stick. |
 | C8 | Placeholders and images reserve their size (`width` / `height` or `aspect-ratio`): no layout shift (CLS). |
+| C14 | A `transition` on the properties that change; `@starting-style` for an element that enters; `document.startViewTransition()` for a same-document view change, with the plain update as the fallback where it is missing. Move with `transform` and `opacity`, which the browser runs off the main thread; an animation to or from `height: auto` needs a fallback, since `interpolate-size` is not Baseline. |
+| C15 | The `motion` rows of `tokens.tsv`: durations and easings as custom properties, at most three durations and two easings; a literal `transition` or `animation` time is a deviation. |
+| C16 | No `pointer-events: none` held for the length of a transition; script-driven motion that follows the pointer updates on the pointer's events and can be interrupted. |
 
 ## Desktop browser
 

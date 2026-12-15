@@ -43,6 +43,9 @@ S below means `profiles/android/scripts/compose-scan.sh` has a rule for the gate
 | C3 | `LocalHapticFeedback.current.performHapticFeedback(…)` on significant outcomes (`Confirm`, `Reject` from Compose 1.8); none doubled on components that already give it. |
 | C6 | `KeyboardOptions(imeAction = ImeAction.Next or Done, keyboardType = …)`, `KeyboardActions` moving focus with `FocusManager`, autofill through `semantics { contentType = … }` (Compose 1.8+), `imePadding()` so the field stays visible. |
 | C7 | Material components show hover, focus and pressed state layers; a custom `clickable` keeps an `indication`, and `pointerHoverIcon` where the pointer changes meaning. |
+| C14 | `AnimatedVisibility` for appear and disappear, `AnimatedContent` for a value or state swap, `Modifier.animateContentSize()` for a resize, `Modifier.animateItem()` in lazy lists (each item with a `key`), `SharedTransitionLayout` with `sharedElement` or `sharedBounds` for a list to a detail with a visible cover. |
+| C15 | The `motion` rows of `tokens.tsv`: `MaterialTheme.motionScheme` or the project's specs; at most three durations and two curves, a `tween(durationMillis = …)` literal counting as a deviation and `spring()` as one more curve. |
+| C16 | No input swallowed while an animation runs (no `pointerInput` that consumes events until it ends); back is predictive where the app has migrated (on by default from Android 15), so the back gesture's own motion follows the finger. |
 
 ## Desktop window
 

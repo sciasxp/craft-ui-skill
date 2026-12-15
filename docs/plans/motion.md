@@ -2,7 +2,7 @@
 
 Status: planejado, não implementado (2026-12-15). Confirmadas pelo usuário em 2026-12-15: verbo `motion` mais modificador `refine motion`; v1 com processo, gates e web; relatório em Markdown. As demais decisões abaixo continuam recomendações.
 
-Passo 1 da ordem de implementação feito em 2026-12-15: `references/motion.md` e `MOTION.md` escritos, APIs confirmadas (§ APIs por perfil). Os passos 2 a 6 seguem pendentes; `MOTION.md` cita C14 a C16, o shot `film`, `filmstrip.sh` e `## Motion` dos perfis, que só existem depois deles, e por isso não está ligado ao `SKILL.md`.
+Passo 1 da ordem de implementação feito em 2026-12-15: `references/motion.md` e `MOTION.md` escritos, APIs confirmadas (§ APIs por perfil). Passo 2 feito no mesmo dia: C14 a C16 e a nota em F7 em `references/gates.md` e nos três `gates.md`, `tests/run.sh` com 46 `ok`. Desvio do plano: os três são classe **J**, não J,V. Um gate V entraria na lista de todo `build` e `audit` (e quebraria o teste `v-gates core`) sem que uma captura parada possa mostrá-lo; o revisor do `motion` os julga pelas tiras (MOTION.md passo 7). Os passos 3 a 6 seguem pendentes; `MOTION.md` cita C14 a C16, o shot `film`, `filmstrip.sh` e `## Motion` dos perfis, que só existem depois deles, e por isso não está ligado ao `SKILL.md`.
 
 **v1** = passos 1 a 5 da ordem de implementação, com o shot `film` e a execução real só no perfil web. Apple e Android: processo, gates e `## Motion` escritos, captura de filme adiada para a v2.
 
@@ -115,9 +115,9 @@ Nenhum gate novo é Floor ou Reflex: a skill já pune o excesso. Entram três de
 
 | ID | Gate | Classe |
 |---|---|---|
-| C14 | Continuidade: o que aparece, some, move ou redimensiona por mudança de estado (inserir ou remover linha, expandir, erro que empurra o layout) não salta: transição de até ~300 ms, saída mais curta que a entrada | J, V |
+| C14 | Continuidade: o que aparece, some, move ou redimensiona por mudança de estado (inserir ou remover linha, expandir, erro que empurra o layout) não salta: transição de até ~300 ms, saída mais curta que a entrada | J |
 | C15 | Motion como sistema: no máximo 3 durações e 2 curvas, vindas de tokens; frequente = nenhuma ou ≤~150 ms | J |
-| C16 | Movimento não bloqueia: a ação seguinte vale durante a animação; movimento de gesto segue o dedo e pode ser redirecionado | J, V |
+| C16 | Movimento não bloqueia: a ação seguinte vale durante a animação; movimento de gesto segue o dedo e pode ser redirecionado | J |
 | nota em F7 | O movimento nunca é o único portador de informação (HIG) | — |
 
 Tocam: `references/gates.md`, `gates.md` dos três perfis (leitura por plataforma), `scripts/v-gates.sh` (lê a coluna Classe; rodar após editar), `tests/run.sh`.

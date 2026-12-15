@@ -37,6 +37,9 @@ S below means `profiles/apple/scripts/ios-scan.sh` has a rule for the gate.
 | C3 | `.sensoryFeedback` on significant outcomes. |
 | C6 | `.submitLabel`, `@FocusState` moving to the next field, `textContentType` and `keyboardType`. |
 | C7 | iPad pointer: `.hoverEffect` on custom controls when iPad ships. |
+| C14 | The state change sits inside `withAnimation` or `.animation(_:value:)`; inserted and removed views carry `.transition`; text and numbers `.contentTransition`; a list to a detail with a visible cover uses `.matchedTransitionSource` with `.navigationTransition(.zoom(sourceID:in:))` (iOS 18 and later). |
+| C15 | The `motion` rows of `tokens.tsv`: at most three durations and two curves, a bare `withAnimation` counting as the system default (`.default`); a literal `duration:` is a deviation. |
+| C16 | No `allowsHitTesting(false)` or `disabled` held while an animation runs; a gesture-driven move updates with the finger (`DragGesture`) and ends on a spring that keeps its velocity. |
 
 ## macOS
 
