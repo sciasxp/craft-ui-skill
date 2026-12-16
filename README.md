@@ -170,6 +170,7 @@ The skill's instructions are in English because the agent reads them.
 tests/run.sh            # each profile's scanner on its fixtures, the gate lists, the profile contract, the contrast meter, the installer
 tests/run.sh --update   # rewrite the expected scanner output, then check `git diff tests` against the fixture comments
 PLAYWRIGHT_DIR=<dir> tests/check-report.sh   # the report and canvas checker on the templates' examples and on broken copies
+PLAYWRIGHT_DIR=<dir> tests/film.sh           # the web `film` and `film-reduced` shots on a fixture (the Apple and Android film scripts need a simulator or an emulator, so `tests/run.sh` only checks their usage)
 ```
 
 CI runs `tests/run.sh` on Linux and macOS, `shellcheck` on every shell script, the one-line install, and `tests/check-report.sh` with Playwright.
