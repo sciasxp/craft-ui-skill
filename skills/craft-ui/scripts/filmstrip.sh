@@ -13,7 +13,7 @@ in="$1" out="$2" start="${3:-0}" dur="${4:-}" frames="${FRAMES:-8}" width="${WID
 [[ -r "$in" ]] || { echo "filmstrip: cannot read $in" >&2; exit 1; }
 command -v ffmpeg >/dev/null 2>&1 || { echo "filmstrip: needs ffmpeg" >&2; exit 1; }
 [[ "$frames" =~ ^[1-9][0-9]*$ ]] || { echo "filmstrip: FRAMES must be a positive integer, got $frames" >&2; exit 2; }
-[[ "$rows" =~ ^[1-9][0-9]*$ ]] && (( frames % rows == 0 )) || { echo "filmstrip: ROWS must be a positive integer that divides FRAMES ($frames), got $rows" >&2; exit 2; }
+if ! [[ "$rows" =~ ^[1-9][0-9]*$ ]] || (( frames % rows != 0 )); then echo "filmstrip: ROWS must be a positive integer that divides FRAMES ($frames), got $rows" >&2; exit 2; fi
 [[ "$width" =~ ^[1-9][0-9]*$ ]] || { echo "filmstrip: WIDTH must be a positive integer, got $width" >&2; exit 2; }
 
 if [[ -z "$dur" ]]; then

@@ -107,7 +107,7 @@ else bad "routing: SKILL.md § Routing or the argument-hint lacks:$miss"; fi
 at="$SK/AUTO.md"; miss=
 grep -qF '[AUTO.md](AUTO.md)' "$SK/SKILL.md" || miss+=" the link in SKILL.md"
 grep -qF "the repo's absolute path" "$SK/IDENTITY.md" || miss+=" the repo path in IDENTITY.md § State"
-stages=$(section "$at" '## 2. Diagnose' | awk -F'|' 'NF > 4 { print $4 }' | grep -oE '`(build|refine|audit|identity|motion)[ `]' | tr -d '` ' | sort -u)
+stages=$(section "$at" '## 2. Diagnose' | awk -F'|' 'NF > 4 { print $4 }' | grep -oE "\`(build|refine|audit|identity|motion)[ \`]" | tr -d "\` " | sort -u)
 for v in build identity motion refine; do grep -qx "$v" <<<"$stages" || miss+=" stage:$v"; done
 while read -r v; do grep -q "^| \`$v " <<<"$vb" || miss+=" no verb:$v"; done <<<"$stages"
 AT=$(mktemp -d); cp "$ROOT/tests/web/expected/web.txt" "$AT/scan.txt"
@@ -131,20 +131,20 @@ else bad "identity new: SKILL.md § Verbs or Project truth wins, references/iden
 # motion verb: SKILL.md offers it, MOTION.md has its last step, its reference exists and every file it links resolves
 if grep -qF "| \`motion <target>\` " "$SK/SKILL.md" \
     && grep -q '^## 8\. Report' "$SK/MOTION.md" && grep -q '^## Applying' "$SK/MOTION.md" && [[ -r "$SK/references/motion.md" ]] \
-    && grep -qF '**motion** (apply the verdicts' "$SK/SKILL.md" && grep -qF '| `refine motion` |' "$SK/references/verify.md"; then ok "motion: SKILL.md (§ Verbs, the refine modifier), MOTION.md § Applying, verify.md and references/motion.md agree"
+    && grep -qF '**motion** (apply the verdicts' "$SK/SKILL.md" && grep -qF "| \`refine motion\` |" "$SK/references/verify.md"; then ok "motion: SKILL.md (§ Verbs, the refine modifier), MOTION.md § Applying, verify.md and references/motion.md agree"
 else bad "motion: SKILL.md § Verbs, MOTION.md § 8 or references/motion.md is missing"; fi
-if grep -q '"film", "film-reduced"' "$SK/profiles/web/scripts/web-shots.mjs" && grep -q '^| `film`' "$SK/references/verify.md" \
-    && grep -q '^| `film`, `film-reduced`' "$SK/profiles/web/verify.md" && [[ -x "$SK/scripts/filmstrip.sh" ]]; then ok "film: web-shots.mjs, verify.md (core and web) and filmstrip.sh agree"
+if grep -q '"film", "film-reduced"' "$SK/profiles/web/scripts/web-shots.mjs" && grep -q "^| \`film\`" "$SK/references/verify.md" \
+    && grep -q "^| \`film\`, \`film-reduced\`" "$SK/profiles/web/verify.md" && [[ -x "$SK/scripts/filmstrip.sh" ]]; then ok "film: web-shots.mjs, verify.md (core and web) and filmstrip.sh agree"
 else bad "film: web-shots.mjs, references/verify.md, the web verify.md or scripts/filmstrip.sh lacks it"; fi
-if [[ -x "$SK/profiles/apple/scripts/ios-film.sh" ]] && grep -q '^| `film`, `film-reduced`' "$SK/profiles/apple/verify.md" \
+if [[ -x "$SK/profiles/apple/scripts/ios-film.sh" ]] && grep -q "^| \`film\`, \`film-reduced\`" "$SK/profiles/apple/verify.md" \
     && ! ( ACT="" bash "$SK/profiles/apple/scripts/ios-film.sh" x y z 2>/dev/null ) && [[ "$(ACT="" bash "$SK/profiles/apple/scripts/ios-film.sh" x y z 2>&1)" == *"ACT is not set"* ]]; then ok "film: ios-film.sh is wired in apple verify.md and stops without ACT"
 else bad "film: ios-film.sh, or its row in the apple verify.md, is missing or does not stop without ACT"; fi
-if [[ -x "$SK/profiles/android/scripts/android-film.sh" && -x "$SK/profiles/android/scripts/android-tap.sh" ]] && grep -q '^| `film`, `film-reduced`' "$SK/profiles/android/verify.md" \
+if [[ -x "$SK/profiles/android/scripts/android-film.sh" && -x "$SK/profiles/android/scripts/android-tap.sh" ]] && grep -q "^| \`film\`, \`film-reduced\`" "$SK/profiles/android/verify.md" \
     && [[ "$(ACT="" bash "$SK/profiles/android/scripts/android-film.sh" x y z 2>&1)" == *"ACT is not set"* ]]; then ok "film: android-film.sh and android-tap.sh are wired in android verify.md and stop without ACT"
 else bad "film: android-film.sh, android-tap.sh or the android verify.md row is missing, or the script does not stop without ACT"; fi
 badlink=""
 for f in "$SK/MOTION.md" "$SK/references/motion.md"; do
-    for l in $(grep -oE '\]\(([^)#]+\.md)' "$f" | sed 's/^](//'); do [[ -e "$(dirname "$f")/$l" ]] || badlink="$badlink ${f#"$SK"/}:$l"; done
+    while read -r l; do [[ -e "$(dirname "$f")/$l" ]] || badlink="$badlink ${f#"$SK"/}:$l"; done < <(grep -oE '\]\(([^)#]+\.md)' "$f" | sed 's/^](//')
 done
 if [[ -z "$badlink" ]]; then ok "motion: links of MOTION.md and references/motion.md resolve"; else bad "motion: broken links:$badlink"; fi
 

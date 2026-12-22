@@ -48,7 +48,7 @@ for shot in $shots; do
 done
 command -v adb >/dev/null 2>&1 || die "needs adb"
 command -v ffmpeg >/dev/null 2>&1 || die "needs ffmpeg"
-adb devices | awk 'NR > 1 && $2 == "device" { print $1 }' | grep -Fxq -- "$serial" ||
+grep -Fxq -- "$serial" < <(adb devices | awk 'NR > 1 && $2 == "device" { print $1 }') ||
     die "\"$serial\" is not a connected device; pass a serial from adb devices"
 
 now() { python3 -c 'import time; print(f"{time.time():.3f}")'; }
