@@ -1,6 +1,6 @@
 # Plano: comando único `/craft-ui`
 
-Status: passo 1 (roteamento do pedido em palavras) feito em 2026-12-22; o resto planejado. Confirmado pelo usuário em 2026-12-22: sem pedido, a skill propõe e confirma uma vez; os verbos continuam como atalhos; as etapas são encadeadas, com paradas. O resto são recomendações.
+Status: passos 1 (roteamento do pedido em palavras) e 3 (`AUTO.md`: diagnóstico e proposta, uma etapa por OK) feitos em 2026-12-22; passos 2, 4 e 5 planejados. No passo 3 a migração em aberto aparece como não automatizada até o passo 2, e o estado da cadeia não é gravado até o passo 4: cada chamada diagnostica de novo. Confirmado pelo usuário em 2026-12-22: sem pedido, a skill propõe e confirma uma vez; os verbos continuam como atalhos; as etapas são encadeadas, com paradas. O resto são recomendações.
 
 ## Objetivo
 

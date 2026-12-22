@@ -1,7 +1,7 @@
 ---
 name: craft-ui
-description: Design, refine, or audit app screens so they read as crafted, not generated, on any UI stack through profiles detected from the repo (apple: SwiftUI on iOS, iPadOS, macOS; android: Jetpack Compose on phones, tablets, foldables; web: HTML/CSS and React, Vue, Svelte; others fall back to a generic profile), with a tiered quality floor, evidence captured from the running app and a fresh-eyes review. Use for a new screen or flow, a screen that looks generic or "AI-made", a phone layout that needs a real tablet or desktop version, a design audit of a view, deciding where a screen should and should not animate, or reading an app's visual identity and proposing one when it has none, or a new one when the user asks. Not for API correctness (the platform's specialist skill) or a design question answered without building and capturing the screen.
-argument-hint: "<what you want, in your own words> | build, refine, audit, identity or motion <target>"
+description: Design, refine, or audit app screens so they read as crafted, not generated, on any UI stack through profiles detected from the repo (apple: SwiftUI on iOS, iPadOS, macOS; android: Jetpack Compose on phones, tablets, foldables; web: HTML/CSS and React, Vue, Svelte; others fall back to a generic profile), with a tiered quality floor, evidence captured from the running app and a fresh-eyes review. Use for a new screen or flow, a screen that looks generic or "AI-made", a phone layout that needs a real tablet or desktop version, a design audit of a view, deciding where a screen should and should not animate, or reading an app's visual identity and proposing one when it has none, or a new one when the user asks. Called with no request, it finds what the project needs and proposes it. Not for API correctness (the platform's specialist skill) or a design question answered without building and capturing the screen.
+argument-hint: "nothing, to see what the project needs | <what you want, in your own words> | build, refine, audit, identity or motion <target>"
 ---
 
 # Craft UI
@@ -12,7 +12,7 @@ Everything that depends on the stack (how to tell what ships, the tokens, the sc
 
 **Request**: $ARGUMENTS
 
-When the request above is empty (the skill was loaded without arguments), the user's last message is the request.
+When the request above is empty (the skill was loaded without arguments), the user's last message is the request. When that message asks for nothing either (`/craft-ui` typed alone), read [AUTO.md](AUTO.md) and follow it: it finds what the project needs and proposes it before anything runs.
 
 ## Routing
 

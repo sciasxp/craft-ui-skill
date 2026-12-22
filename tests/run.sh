@@ -102,6 +102,23 @@ for m in quieter clarify; do grep -qF "\`$m\`" <<<"$rt" && grep -qF "**$m**" <<<
 if [[ -n "$rt" && -n "$vb" && -z "$miss" ]]; then ok "routing: plain words reach every verb of § Verbs"
 else bad "routing: SKILL.md § Routing or the argument-hint lacks:$miss"; fi
 
+# auto: an empty request reaches AUTO.md, every stage it runs is a verb of § Verbs, a run's state names its repo, and the
+# per-file count of its step 2 (run here as written) reads the scanner's output
+at="$SK/AUTO.md"; miss=
+grep -qF '[AUTO.md](AUTO.md)' "$SK/SKILL.md" || miss+=" the link in SKILL.md"
+grep -qF "the repo's absolute path" "$SK/IDENTITY.md" || miss+=" the repo path in IDENTITY.md § State"
+stages=$(section "$at" '## 2. Diagnose' | awk -F'|' 'NF > 4 { print $4 }' | grep -oE '`(build|refine|audit|identity|motion)[ `]' | tr -d '` ' | sort -u)
+for v in build identity motion refine; do grep -qx "$v" <<<"$stages" || miss+=" stage:$v"; done
+while read -r v; do grep -q "^| \`$v " <<<"$vb" || miss+=" no verb:$v"; done <<<"$stages"
+AT=$(mktemp -d); cp "$ROOT/tests/web/expected/web.txt" "$AT/scan.txt"
+awk '/^sed -nE/ { on = 1 } on && /^```/ { exit } on' "$at" | sed "s|<run>|$AT|g" > "$AT/count.sh"
+top=$(bash "$AT/count.sh" | awk -F'\t' '{ f += $1; r += $2 } NR == 1 { t = $3 } END { print t, f, r }')
+want="./src/components/Card.tsx $(grep -cE '^[^ ]+:[0-9]+  \[F' "$AT/scan.txt") $(grep -cE '^[^ ]+:[0-9]+  \[R' "$AT/scan.txt")"
+[[ "$top" == "$want" ]] || miss+=" count: got '$top', want '$want'"
+rm -rf "$AT"
+if [[ -z "$miss" ]]; then ok "auto: AUTO.md is linked, its stages are verbs and its count reads the scanner"
+else bad "auto: missing or wrong:$miss"; fi
+
 # identity new: SKILL.md offers it, § Path sends only the user's request to step 4c, IDENTITY.md has that step and
 # direction.md § 4 knows the verb sketches three there
 if grep -qF "| \`identity [new] " "$SK/SKILL.md" \
