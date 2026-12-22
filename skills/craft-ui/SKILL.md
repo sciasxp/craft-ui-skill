@@ -1,7 +1,7 @@
 ---
 name: craft-ui
 description: Design, refine, or audit app screens so they read as crafted, not generated, on any UI stack through profiles detected from the repo (apple: SwiftUI on iOS, iPadOS, macOS; android: Jetpack Compose on phones, tablets, foldables; web: HTML/CSS and React, Vue, Svelte; others fall back to a generic profile), with a tiered quality floor, evidence captured from the running app and a fresh-eyes review. Use for a new screen or flow, a screen that looks generic or "AI-made", a phone layout that needs a real tablet or desktop version, a design audit of a view, deciding where a screen should and should not animate, or reading an app's visual identity and proposing one when it has none, or a new one when the user asks. Not for API correctness (the platform's specialist skill) or a design question answered without building and capturing the screen.
-argument-hint: "build <screen or flow> | refine <target> [polish|quieter|bolder|distill|clarify|motion <run folder> [numbers]] | audit <target> | identity [new] [screens | <run folder to resume> [A|B|C]] | motion <screen or flow>"
+argument-hint: "<what you want, in your own words> | build, refine, audit, identity or motion <target>"
 ---
 
 # Craft UI
@@ -14,6 +14,26 @@ Everything that depends on the stack (how to tell what ships, the tokens, the sc
 
 When the request above is empty (the skill was loaded without arguments), the user's last message is the request.
 
+## Routing
+
+A request whose first word is a verb of § Verbs runs that verb as written. Any other request is in plain words, in any language: take the first row that fits.
+
+| The request | Runs |
+|---|---|
+| answers a stop a run is waiting on ("B", "apply 1 and 3") | that run: a sketch pick resumes `identity <run folder> <letter>`, approved motion verdicts run `refine <target> motion <run folder> [numbers]` |
+| only asks for a judgment ("what is wrong with...", "review this screen") | `audit` |
+| asks to replace the look of the whole app (a new identity, a rebrand, an app redesign) | `identity new`, only when the user's words ask for it, never on your own reading |
+| asks what the app's identity is, or to define one | `identity` |
+| is only about animation or transitions on a screen that exists | `motion` |
+| names a screen or flow the code does not have | `build` |
+| names a screen that exists, a redesign of that one screen or a new part of it included | `refine`, with the modifier its words mean ("calmer" is `quieter`, "the texts are confusing" is `clarify`), else none |
+
+- **Search before choosing.** Whether the screen exists is read from the code (its name, its route, its visible strings), never assumed from the wording: "create the settings screen" is a `refine` when one is already there, and the line below says so.
+- **The run a stop belongs to** is the one in this conversation, else the `state.md` under `${XDG_STATE_HOME:-$HOME/.local/state}/craft-ui/identity-<app>/` whose next step is the user's pick. With neither, ask for the run folder.
+- **Ask once** only when the search leaves more than one plausible target, or the request names none and its verb needs one: offer the screens found.
+- **Say it first.** Before anything else runs, one line: the verb, the modifier when there is one, the target with its file, and the words that chose it, e.g. `refine quieter, Settings (SettingsView.swift): "calmer"`. Then go on without waiting for an answer.
+- **The request is the scope.** One that fits two rows for the same screen ("fix the home and animate it") runs the one that changes structure first, and the hand-off gives the line that starts the other. A missing identity is one line in the hand-off of `build` and `refine`, never a run nobody asked for.
+
 ## Verbs
 
 | Verb | Steps | Edits code |
@@ -24,7 +44,7 @@ When the request above is empty (the skill was loaded without arguments), the us
 | `identity [new] [screens \| <run folder> [A\|B\|C]]` | its own flow: [IDENTITY.md](IDENTITY.md) | no, an HTML report; `DESIGN.md` only after the user approves |
 | `motion <target>` | its own flow: [MOTION.md](MOTION.md) | no, a Markdown report; `DESIGN.md` only after the user approves |
 
-No verb: infer it from the request; ask once only when `build` and `refine` both fit. Refine modifiers: **polish** (finish checks and states, nothing structural), **quieter** (remove decoration, lower contrast of secondary layers), **bolder** (strengthen the one signature, never add a second), **distill** (remove elements until the primary action stands alone), **clarify** (copy, labels, errors, empty states only), **motion** (apply the verdicts the user approved in a `motion` report, nothing else: [MOTION.md](MOTION.md) § Applying; it takes the report's run folder, and without one the `motion` verb runs first and stops for approval). No modifier: a general refine that may change structure inside the target; it fixes what the sweep and the review find, and captures and reviews as the `bolder`, `distill`, `quieter` row of verify.md § How much to capture.
+Refine modifiers: **polish** (finish checks and states, nothing structural), **quieter** (remove decoration, lower contrast of secondary layers), **bolder** (strengthen the one signature, never add a second), **distill** (remove elements until the primary action stands alone), **clarify** (copy, labels, errors, empty states only), **motion** (apply the verdicts the user approved in a `motion` report, nothing else: [MOTION.md](MOTION.md) § Applying; it takes the report's run folder, and without one the `motion` verb runs first and stops for approval). No modifier: a general refine that may change structure inside the target; it fixes what the sweep and the review find, and captures and reviews as the `bolder`, `distill`, `quieter` row of verify.md § How much to capture.
 
 ## Project truth wins
 

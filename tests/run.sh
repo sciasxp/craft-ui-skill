@@ -91,20 +91,31 @@ if grep -q 'a link to the canvas' <<<"$ho" && grep -qF "\`design/canvas.html\` b
     && grep -qF '](design/canvas.html)' "$ROOT/tests/identity/DESIGN.md"; then ok "canvas: the identity hand-off writes design/canvas.html and its link"
 else bad "canvas: IDENTITY.md § Hand-off or tests/identity/DESIGN.md lacks design/canvas.html or the link to it"; fi
 
+# routing: a request in plain words reaches every verb of § Verbs, the hint names each, and its example modifiers exist
+rt=$(section "$SK/SKILL.md" '## Routing'); vb=$(section "$SK/SKILL.md" '## Verbs'); miss=
+runs=$(awk -F'|' '{ print $3 }' <<<"$rt")
+while read -r v; do
+    grep -qE "\`${v}[ \`]" <<<"$runs" || miss+=" $v"
+    grep -q "^argument-hint:.*$v" "$SK/SKILL.md" || miss+=" hint:$v"
+done < <(sed -nE 's/^\| `([a-z]+) .*/\1/p' <<<"$vb")
+for m in quieter clarify; do grep -qF "\`$m\`" <<<"$rt" && grep -qF "**$m**" <<<"$vb" || miss+=" $m"; done
+if [[ -n "$rt" && -n "$vb" && -z "$miss" ]]; then ok "routing: plain words reach every verb of § Verbs"
+else bad "routing: SKILL.md § Routing or the argument-hint lacks:$miss"; fi
+
 # identity new: SKILL.md offers it, § Path sends only the user's request to step 4c, IDENTITY.md has that step and
 # direction.md § 4 knows the verb sketches three there
-if grep -q '^argument-hint:.*identity \[new\]' "$SK/SKILL.md" && grep -qF "| \`identity [new] " "$SK/SKILL.md" \
+if grep -qF "| \`identity [new] " "$SK/SKILL.md" \
     && grep -q '^## 4c\. New' "$SK/IDENTITY.md" && grep -q "(\`identity new\`): \*\*new\*\* (IDENTITY.md step 4c)" <<<"$(section "$SK/references/identity.md" '## Path')" \
     && grep -q 'step 4c), it sketches three' "$SK/references/direction.md" \
     && grep -q "One exception: \`identity new\`" <<<"$(section "$SK/SKILL.md" '## Project truth wins')" \
-    && grep -qF "\`/craft-ui identity <run> B\`" "$SK/IDENTITY.md"; then ok "identity new: SKILL.md (hint, § Verbs, Project truth wins), § Path, IDENTITY.md (step 4c, resume) and direction.md agree"
-else bad "identity new: SKILL.md hint, § Verbs or Project truth wins, references/identity.md § Path, IDENTITY.md § 4c or its resume, or direction.md § 4 lacks it"; fi
+    && grep -qF "\`/craft-ui identity <run> B\`" "$SK/IDENTITY.md"; then ok "identity new: SKILL.md (§ Verbs, Project truth wins), § Path, IDENTITY.md (step 4c, resume) and direction.md agree"
+else bad "identity new: SKILL.md § Verbs or Project truth wins, references/identity.md § Path, IDENTITY.md § 4c or its resume, or direction.md § 4 lacks it"; fi
 
 # motion verb: SKILL.md offers it, MOTION.md has its last step, its reference exists and every file it links resolves
-if grep -q '^argument-hint:.*motion <' "$SK/SKILL.md" && grep -qF "| \`motion <target>\` " "$SK/SKILL.md" \
+if grep -qF "| \`motion <target>\` " "$SK/SKILL.md" \
     && grep -q '^## 8\. Report' "$SK/MOTION.md" && grep -q '^## Applying' "$SK/MOTION.md" && [[ -r "$SK/references/motion.md" ]] \
-    && grep -qF '**motion** (apply the verdicts' "$SK/SKILL.md" && grep -qF '| `refine motion` |' "$SK/references/verify.md"; then ok "motion: SKILL.md (hint, § Verbs, the refine modifier), MOTION.md § Applying, verify.md and references/motion.md agree"
-else bad "motion: SKILL.md hint or § Verbs, MOTION.md § 8 or references/motion.md is missing"; fi
+    && grep -qF '**motion** (apply the verdicts' "$SK/SKILL.md" && grep -qF '| `refine motion` |' "$SK/references/verify.md"; then ok "motion: SKILL.md (§ Verbs, the refine modifier), MOTION.md § Applying, verify.md and references/motion.md agree"
+else bad "motion: SKILL.md § Verbs, MOTION.md § 8 or references/motion.md is missing"; fi
 if grep -q '"film", "film-reduced"' "$SK/profiles/web/scripts/web-shots.mjs" && grep -q '^| `film`' "$SK/references/verify.md" \
     && grep -q '^| `film`, `film-reduced`' "$SK/profiles/web/verify.md" && [[ -x "$SK/scripts/filmstrip.sh" ]]; then ok "film: web-shots.mjs, verify.md (core and web) and filmstrip.sh agree"
 else bad "film: web-shots.mjs, references/verify.md, the web verify.md or scripts/filmstrip.sh lacks it"; fi

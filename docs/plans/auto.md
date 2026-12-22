@@ -1,6 +1,6 @@
 # Plano: comando único `/craft-ui`
 
-Status: planejado, não implementado (2026-12-22). Confirmado pelo usuário em 2026-12-22: sem pedido, a skill propõe e confirma uma vez; os verbos continuam como atalhos; as etapas são encadeadas, com paradas. O resto são recomendações.
+Status: passo 1 (roteamento do pedido em palavras) feito em 2026-12-22; o resto planejado. Confirmado pelo usuário em 2026-12-22: sem pedido, a skill propõe e confirma uma vez; os verbos continuam como atalhos; as etapas são encadeadas, com paradas. O resto são recomendações.
 
 ## Objetivo
 
