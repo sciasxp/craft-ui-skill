@@ -60,7 +60,7 @@ Restart your agent and ask for the skill by name. In Claude Code:
 
 The scanners need `bash` and `perl`; the `glance` downscale needs `sips` (macOS) or ImageMagick; the contrast meter needs Node, and `sips` to convert a capture tagged with a profile other than sRGB. A capture script restores every setting it changes, on failure too.
 
-To add a stack, add a folder under `skills/craft-ui/profiles/`. The contract is in [PROFILES.md](skills/craft-ui/PROFILES.md). Add fixtures for its scanner under `tests/<profile>/` and a case in `tests/run.sh`, which CI runs on Linux and macOS.
+To add a stack, add a folder under `skills/craft-ui/profiles/`. The contract is in [PROFILES.md](skills/craft-ui/PROFILES.md). Add fixtures for its scanner under `tests/<profile>/` and a case in `tests/run.sh`, which CI runs on Linux and you run on macOS.
 
 ## Install
 
@@ -173,7 +173,7 @@ PLAYWRIGHT_DIR=<dir> tests/check-report.sh   # the report and canvas checker on 
 PLAYWRIGHT_DIR=<dir> tests/film.sh           # the web `film` and `film-reduced` shots on a fixture (the Apple and Android film scripts need a simulator or an emulator, so `tests/run.sh` only checks their usage)
 ```
 
-CI runs `tests/run.sh` on Linux and macOS, `shellcheck` on every shell script, the one-line install, and `tests/check-report.sh` with Playwright.
+CI runs `tests/run.sh` on Linux, `shellcheck` on every shell script, the one-line install, and `tests/check-report.sh` with Playwright. On macOS, run `tests/run.sh` by hand before a push: the BSD tools and the Display P3 conversion are tested only there.
 
 ## Credits
 

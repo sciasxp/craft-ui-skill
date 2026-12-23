@@ -60,7 +60,7 @@ O `refine` sem modificador é uma passada geral que pode mudar a estrutura dentr
 
 Os scanners precisam de `bash` e `perl`; a redução `glance` precisa de `sips` (macOS) ou ImageMagick; o medidor de contraste precisa de Node, e de `sips` para converter uma captura marcada com outro perfil que não o sRGB. Um script de captura restaura todo ajuste que muda, inclusive quando falha.
 
-Para adicionar uma stack, crie uma pasta em `skills/craft-ui/profiles/`. O contrato está em [PROFILES.md](skills/craft-ui/PROFILES.md). Adicione fixtures do scanner em `tests/<perfil>/` e um caso em `tests/run.sh`, que o CI roda em Linux e macOS.
+Para adicionar uma stack, crie uma pasta em `skills/craft-ui/profiles/`. O contrato está em [PROFILES.md](skills/craft-ui/PROFILES.md). Adicione fixtures do scanner em `tests/<perfil>/` e um caso em `tests/run.sh`, que o CI roda em Linux e você roda no macOS.
 
 ## Instalação
 
@@ -172,7 +172,7 @@ tests/run.sh --update   # regrava a saída esperada dos scanners; depois confira
 PLAYWRIGHT_DIR=<pasta> tests/check-report.sh   # o verificador do relatório e do canvas nos exemplos dos modelos e em cópias quebradas
 ```
 
-O CI roda `tests/run.sh` em Linux e macOS, `shellcheck` em todos os scripts shell, a instalação de uma linha e `tests/check-report.sh` com Playwright.
+O CI roda `tests/run.sh` em Linux, `shellcheck` em todos os scripts shell, a instalação de uma linha e `tests/check-report.sh` com Playwright. No macOS, rode `tests/run.sh` à mão antes do push: as ferramentas BSD e a conversão de Display P3 só são testadas ali.
 
 ## Créditos
 

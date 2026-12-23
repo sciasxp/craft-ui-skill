@@ -1,3 +1,4 @@
+# macOS is tested by hand before a push: GitHub's macOS runners queue for too long. See Development in the README.
 name: CI
 
 on:
@@ -16,12 +17,8 @@ jobs:
       - run: shellcheck install.sh tests/run.sh tests/check-report.sh skills/craft-ui/scripts/*.sh skills/craft-ui/profiles/*/scripts/*.sh
 
   tests:
-    # GNU and BSD tools differ (find, sort, sed); the scanners must give the same output on both.
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
+    # GNU tools here; BSD tools (find, sort, sed) differ and must give the same output, so this also runs by hand on macOS.
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - run: tests/run.sh

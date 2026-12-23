@@ -60,7 +60,7 @@ Reinicia el agente y pide la skill por su nombre. En Claude Code:
 
 Los scanners necesitan `bash` y `perl`; la reducción `glance` necesita `sips` (macOS) o ImageMagick; el medidor de contraste necesita Node, y `sips` para convertir una captura marcada con un perfil distinto de sRGB. Un script de captura restaura todo ajuste que cambia, también cuando falla.
 
-Para añadir una stack, crea una carpeta en `skills/craft-ui/profiles/`. El contrato está en [PROFILES.md](skills/craft-ui/PROFILES.md). Añade fixtures del scanner en `tests/<perfil>/` y un caso en `tests/run.sh`, que el CI ejecuta en Linux y macOS.
+Para añadir una stack, crea una carpeta en `skills/craft-ui/profiles/`. El contrato está en [PROFILES.md](skills/craft-ui/PROFILES.md). Añade fixtures del scanner en `tests/<perfil>/` y un caso en `tests/run.sh`, que el CI ejecuta en Linux y tú en macOS.
 
 ## Instalación
 
@@ -172,7 +172,7 @@ tests/run.sh --update   # reescribe la salida esperada de los scanners; luego co
 PLAYWRIGHT_DIR=<carpeta> tests/check-report.sh   # el verificador del informe y del canvas sobre los ejemplos de las plantillas y copias rotas
 ```
 
-El CI ejecuta `tests/run.sh` en Linux y macOS, `shellcheck` en todos los scripts de shell, la instalación de una línea y `tests/check-report.sh` con Playwright.
+El CI ejecuta `tests/run.sh` en Linux, `shellcheck` en todos los scripts de shell, la instalación de una línea y `tests/check-report.sh` con Playwright. En macOS, ejecuta `tests/run.sh` a mano antes del push: las herramientas BSD y la conversión de Display P3 solo se prueban ahí.
 
 ## Créditos
 
